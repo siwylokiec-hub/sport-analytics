@@ -24,15 +24,20 @@ def read_csv_rows(filename: str):
 
 def fetch_api_sports(url: str, date_str: str):
     if not API_KEY:
+        print("Brak APISPORTS_KEY — pomijam zapytanie.")
         return []
     try:
         r = requests.get(url, headers=HEADERS, params={"date": date_str}, timeout=15)
         r.raise_for_status()
-        return r.json().get("response", [])
+        payload = r.json()
+        errors = payload.get("errors")
+        if errors:
+            print(f"API errors dla {url}: {errors}")
+        response = payload.get("response", [])
+        return response if isinstance(response, list) else []
     except Exception as e:
         print(f"Błąd pobierania z {url}: {e}")
         return []
-
 
 def format_football(items):
     out = []
