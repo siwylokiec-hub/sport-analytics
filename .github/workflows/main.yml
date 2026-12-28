@@ -37,7 +37,7 @@ jobs:
 
       - name: Testy parserow i zabezpieczen
         run: |
-          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights
+          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights test_advanced_stats
 
       - name: Pobierz publiczne dane
         run: python update_stats.py
@@ -50,6 +50,9 @@ jobs:
 
       - name: Oblicz statystyki lig i ranking dnia
         run: python daily_insights.py
+
+      - name: Profile sportowe i test historyczny
+        run: python advanced_stats.py
 
       - name: Zapisz bazy danych
         run: |
@@ -78,8 +81,9 @@ jobs:
           cp dashboard.html _site/analysis.html
 
           cp theme.css _site/theme.css
+          cp profiles.html _site/profiles.html
 
-          cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json _site/
+          cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_profiles.json advanced_stats.json _site/
 
           python - <<'PY'
           from pathlib import Path
@@ -94,6 +98,12 @@ jobs:
               html = html.replace(
                   "</head>",
                   '<link rel="stylesheet" href="./theme.css">\n</head>',
+                  1
+              )
+
+              html = html.replace(
+                  "<main>",
+                  '<main><p><a href="profiles.html">Profile i wykresy / test historyczny TOP 5</a></p>',
                   1
               )
 
