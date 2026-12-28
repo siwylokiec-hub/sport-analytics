@@ -20,7 +20,7 @@ jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 18
+    timeout-minutes: 25
 
     steps:
       - name: Pobierz repozytorium
@@ -35,7 +35,7 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Testy parserow i zabezpieczen
-        run: python -m unittest -v test_update_stats test_history_stats
+        run: python -m unittest -v test_update_stats test_history_stats test_extra_stats
 
       - name: Pobierz publiczne dane
         run: python update_stats.py
@@ -43,11 +43,14 @@ jobs:
       - name: Rozbuduj archiwum i statystyki
         run: python history_stats.py
 
+      - name: Pobierz dodatkowe statystyki
+        run: python extra_stats.py
+
       - name: Zapisz bazy danych
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json history.json football_openligadb.json
+          git add data.json history.json football_openligadb.json extras.json dart_openligadb.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public sports data"
             git pull --rebase origin main
@@ -60,8 +63,11 @@ jobs:
       - name: Przygotuj strone
         run: |
           mkdir -p _site
-          cp index.html data.json analysis.html history.json football_openligadb.json _site/
-          python -c 'from pathlib import Path; p=Path("_site/index.html"); s=p.read_text(); p.write_text(s.replace("<main id=\"sports\"></main>", "<p><a href=\"analysis.html\">Historia i statystyki — analiza drużyn i zawodników</a></p><main id=\"sports\"></main>"), encoding="utf-8")'
+          cp index.html _site/legacy.html
+          cp analysis.html _site/history-legacy.html
+          cp dashboard.html _site/index.html
+          cp dashboard.html _site/analysis.html
+          cp data.json history.json football_openligadb.json extras.json dart_openligadb.json _site/
 
       - name: Przekaz pakiet strony
         uses: actions/upload-pages-artifact@v3
