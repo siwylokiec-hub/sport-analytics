@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Sport Analytics — Historia i statystyki</title>
+
+<style>
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    background: #0f172a;
+    color: #f1f5f9;
+    font: 15px system-ui, sans-serif;
+    margin: auto;
+    max-width: 1250px;
+    padding: 24px 16px;
+}
+
+a {
+    color: #93c5fd;
+}
+
+h1 {
+    font-size: clamp(25px, 4vw, 36px);
+}
+
+label {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    color: #a3b4ca;
+}
+
+select, input {
+    font: inherit;
+    color: #f1f5f9;
+    background: #1e293b;
+    border: 1px solid #536781;
+    border-radius: 8px;
+    padding: 10px;
+    max-width: 100%;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.table {
+    overflow: auto;
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 12px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 620px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #334155;
+}
+
+th {
+    color: #a3b4ca;
+}
+
+p, small {
+    color: #a3b4ca;
+    line-height: 1.55;
+}
+
+.error {
+    color: #fbbf24;
+}
+
+button {
+    background: #243449;
+    color: white;
+    border: 1px solid #536781;
+    padding: 9px 14px;
+    border-radius: 8px;
+    font: inherit;
+    cursor: pointer;
+    margin: 12px 0;
+}
+
+</style>
+</head>
+
+<body>
+
+<a href="./index.html">← Terminarz</a>
+
+<h1>Historia i statystyki</h1>
+
+<p id="info">Wczytywanie danych...</p>
+
+<div class="filters">
+
+<label>
+    Źródło / sport
+
+    <select id="sport">
+
+        <option value="ol">
+            ⚽ Piłka — OpenLigaDB
+        </option>
+
+        <option value="football">
+            ⚽ Piłka — OpenFootball
+        </option>
+
+        <option value="nba">
+            🏀 NBA — drużyny
+        </option>
+
+        <option value="players">
+            🏀 NBA — zawodnicy
+        </option>
+
+        <option value="nhl">
+            🏒 NHL — drużyny
+        </option>
+
+        <option value="dart">
+            🎯 Dart
+        </option>
+
+    </select>
+</label>
+
+<label>
+    Widok
+
+    <select id="mode">
+
+        <option value="stats">
+            Statystyki
+        </option>
+
+        <option value="matches">
+            Wyniki meczów
+        </option>
+
+    </select>
+</label>
+
+<label>
+    Liga
+
+    <select id="league">
+        <option value="">Wszystkie</option>
+    </select>
+</label>
+
+<label>
+    Zakres
+
+    <select id="window">
+
+        <option value="Ostatnie 10">
+            Ostatnie 10
+        </option>
+
+        <option value="all">
+            Cała dostępna historia
+        </option>
+
+    </select>
+</label>
+
+<label>
+    Szukaj
+
+    <input
+        id="search"
+        placeholder="Drużyna lub zawodnik"
+    >
+</label>
+
+</div>
+
+<p id="count"></p>
+
+<div id="output" class="table"></div>
+
+<button id="more" hidden>
+    Pokaż więcej
+</button>
+
+<p>
+    Średnie liczone tylko z dostępnych, potwierdzonych wyników.
+    Ostatnie 10 oznacza do 10 występów dostępnych w bazie.
+    Konflikty wyników nie wchodzą do średnich.
+    W piłce są gole, w NBA punkty, w NHL bramki,
+    w darcie sety. Brak danych nie jest zerem.
+    Nie jest to prognoza.
+</p>
+
+<details>
+
+    <summary>Źródła i ograniczenia</summary>
+
+    <p>
+
+        <a href="https://openligadb.de">
+            Data: OpenLigaDB
+        </a>
+
+        —
+
+        <a href="https://opendatacommons.org/licenses/odbl/1-0/">
+            ODbL 1.0
+        </a>
+
+        —
+
+        <a href="./football_openligadb.json">
+            Baza do pobrania
+        </a>.
+
+        Osobny wybór źródła, bez sumowania z OpenFootball.
+
+        <a href="https://github.com/openfootball/football.json">
+            OpenFootball
+        </a>
+
+        (domena publiczna), Wikipedia (CC BY-SA 4.0),
+
+        <a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
+            NBA Game Logs
+        </a>,
+
+        <a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
+            NHL Analytics
+        </a>.
+
+        Średnie NBA do osobistego, niekomercyjnego użytku.
+        Licencja opakowania danych nie obejmuje praw NBA.
+
+        <a href="./history.json">
+            Pozostała baza
+        </a>.
+
+    </p>
+
+    <ul id="warnings"></ul>
+
+</details>
+
+<script>
+
+"use strict";
+
+let archive = {};
+let ol = {};
+let limit = 100;
+
+const by = id => document.getElementById(id);
+
+
+function tag(name, value) {
+
+    const e = document.createElement(name);
+
+    if (value != null) {
+        e.textContent = String(value);
+    }
+
+    return e;
+}
+
+
+function safe(s) {
+
+    try {
+
+        const u = new URL(s);
+
+        return u.protocol === "https:" &&
+            [
+                "api.openligadb.de",
+                "raw.githubusercontent.com",
+                "en.wikipedia.org",
+                "huggingface.co"
+            ].includes(u.hostname)
+            ? u.href
+            : null;
+
+    } catch {
+
+        return null;
+    }
+}
+
+
+const teamCols = [
+
+    ["league", "Liga"],
+    ["team", "Drużyna / zawodnik"],
+    ["games", "Mecze"],
+    ["wins", "Wygrane"],
+    ["draws", "Remisy"],
+    ["losses", "Przegrane"],
+    ["for_avg", "Śr. zdobyte"],
+    ["against_avg", "Śr. stracone"],
+    ["total_avg", "Śr. suma"],
+    ["latest", "Ostatni wynik"]
+
+];
+
+
+const playerCols = [
+
+    ["player", "Zawodnik"],
+    ["team", "Drużyna"],
+    ["games", "Mecze"],
+    ["minutes", "Minuty"],
+    ["pts", "Punkty"],
+    ["reb", "Zbiórki"],
+    ["ast", "Asysty"],
+    ["stl", "Przechwyty"],
+    ["blk", "Bloki"],
+    ["fg3m", "Trójki"],
+    ["tov", "Straty"]
+
+];
+
+
+const matchCols = [
+
+    ["date", "Data"],
+    ["league", "Liga"],
+    ["home", "Gospodarz"],
+    ["away", "Gość"],
+    ["half_time", "Do przerwy"],
+    ["score", "Wynik"],
+    ["status", "Status"],
+    ["source", "Źródło"]
+
+];
+
+
+function rows() {
+
+    let sport = by("sport").value;
+
+    let matches = by("mode").value === "matches";
+
+    if (sport === "players") {
+
+        return archive.nba_players || [];
+    }
+
+    if (sport === "ol") {
+
+        return (
+            matches
+                ? ol.matches
+                : ol.team_stats
+        ) || [];
+    }
+
+    return (
+        matches
+            ? archive.matches?.[sport]
+            : archive.team_stats?.[sport]
+    ) || [];
+}
+
+
+function leagues() {
+
+    let old = by("league").value;
+
+    by("league").replaceChildren(
+        new Option("Wszystkie", "")
+    );
+
+    let names = [
+        ...new Set(
+            rows()
+                .map(r => r.league)
+                .filter(Boolean)
+        )
+    ].sort();
+
+    names.forEach(
+        n => by("league").append(new Option(n, n))
+    );
+
+    if (names.includes(old)) {
+
+        by("league").value = old;
+    }
+}
+
+
+function render() {
+
+    let sport = by("sport").value;
+
+    if (sport === "players") {
+
+        by("mode").value = "stats";
+    }
+
+    let mode = by("mode").value;
+    let league = by("league").value;
+    let window = by("window").value;
+
+    let search = by("search").value.toLocaleLowerCase("pl");
+
+    by("mode").disabled = sport === "players";
+
+    by("window").disabled = mode === "matches";
+
+    let all = rows().filter(r =>
+
+        (!league || r.league === league)
+
+        &&
+
+        (
+            !search
+            ||
+            [r.team, r.player, r.home, r.away]
+                .join(" ")
+                .toLocaleLowerCase("pl")
+                .includes(search)
+        )
+    );
+
+    if (mode === "stats") {
+
+        all = all.filter(r =>
+
+            window === "Ostatnie 10"
+                ? r.window === window
+                : r.window !== "Ostatnie 10"
+        );
+
+    } else {
+
+        all.sort(
+            (a, b) => b.date.localeCompare(a.date)
+        );
+    }
+
+    let columns =
+
+        sport === "players"
+            ? playerCols
+            : mode === "matches"
+            ? matchCols
+            : teamCols;
+
+    if (sport === "dart" && mode === "stats") {
+
+        columns = [
+
+            ...teamCols,
+
+            ["dart_avg", "Śr. 3 lotek"],
+
+            ["dart_avg_n", "Próbka średniej"]
+        ];
+    }
+
+    if (sport === "dart" && mode === "matches") {
+
+        columns = [
+
+            ...matchCols,
+
+            ["avg_home", "Śr. 1"],
+
+            ["avg_away", "Śr. 2"]
+        ];
+    }
+
+    const table = tag("table");
+
+    const head = tag("thead");
+
+    const tr = tag("tr");
+
+    for (let [, label] of columns) {
+
+        tr.append(tag("th", label));
+    }
+
+    head.append(tr);
+    table.append(head);
+
+    let tbody = tag("tbody");
+
+    for (let r of all.slice(0, limit)) {
+
+        let tr = tag("tr");
+
+        for (let [k] of columns) {
+
+            let td = tag("td");
+
+            let val = r[k];
+
+            if (k === "source" && safe(val)) {
+
+                let a = tag("a", "Źródło");
+
+                a.href = safe(val);
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+
+                td.append(a);
+
+                if (new URL(val).hostname === "en.wikipedia.org") {
+
+                    let h = tag("a", " · autorzy");
+
+                    h.href = val + "?action=history";
+
+                    td.append(h);
+                }
+
+            } else {
+
+                td.textContent =
+
+                    k === "score" && r.status === "CONFLICT"
+
+                        ? "—"
+
+                        : val == null || val === ""
+
+                        ? "—"
+
+                        : String(val);
+            }
+
+            tr.append(td);
+        }
+
+        tbody.append(tr);
+    }
+
+    table.append(tbody);
+
+    by("output").replaceChildren(table);
+
+    by("count").textContent =
+        all.length
+        + " pozycji · wyświetlono "
+        + Math.min(limit, all.length);
+
+    by("more").hidden = all.length <= limit;
+}
+
+
+for (let id of [
+    "sport",
+    "mode",
+    "league",
+    "window",
+    "search"
+]) {
+
+    by(id).addEventListener(
+
+        id === "search" ? "input" : "change",
+
+        () => {
+
+            limit = 100;
+
+            if (id === "sport" || id === "mode") {
+
+                if (by("sport").value === "players") {
+
+                    by("mode").value = "stats";
+                }
+
+                leagues();
+            }
+
+            render();
+        }
+    );
+}
+
+
+by("more").onclick = () => {
+
+    limit += 100;
+
+    render();
+};
+
+
+Promise.allSettled(
+
+    [
+        "history.json",
+        "football_openligadb.json"
+    ].map(f =>
+
+        fetch("./" + f + "?t=" + Date.now())
+
+            .then(r => {
+
+                if (!r.ok) {
+                    throw Error(r.status);
+                }
+
+                return r.json();
+            })
+    )
+
+).then(results => {
+
+    if (results[0].status === "fulfilled") {
+
+        archive = results[0].value;
+    }
+
+    if (results[1].status === "fulfilled") {
+
+        ol = results[1].value;
+    }
+
+    by("info").textContent =
+
+        "Ostatnia próba aktualizacji: "
+
+        + (
+            ol.checked_at
+            || archive.checked_at
+            || "brak"
+        )
+
+        + ". Historia do 365 dni, zależnie od dostępności źródła.";
+
+    for (let w of [
+        ...(archive.warnings || []),
+        ...(ol.warnings || [])
+    ]) {
+
+        by("warnings").append(tag("li", w));
+    }
+
+    if (results.some(r => r.status === "rejected")) {
+
+        by("warnings").append(
+            tag(
+                "li",
+                "Nie udało się wczytać jednej z baz."
+            )
+        );
+    }
+
+    leagues();
+    render();
+});
+
+</script>
+
+</body>
+</html>
