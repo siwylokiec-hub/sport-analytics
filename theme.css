@@ -1,0 +1,316 @@
+/* SPORT ANALYTICS — BLACK EDITION 1.5 */
+
+:root {
+    color-scheme: dark;
+
+    --bg: #000000;
+    --panel: #141414;
+    --edge: #2b2b2b;
+    --text: #ffffff;
+    --muted: #a3a3a3;
+    --accent: #8b7cff;
+    --blue: #a99cff;
+    --bad: #ef4444;
+    --success: #22c55e;
+    --warning: #eab308;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background: #000000;
+    color: var(--text);
+}
+
+header {
+    background: #080808;
+    border-bottom: 1px solid #252525;
+}
+
+.brand {
+    font-weight: 850;
+    letter-spacing: -0.5px;
+}
+
+.mark {
+    background: linear-gradient(135deg, #a99cff, #6554e8);
+    color: #080808;
+    box-shadow: 0 0 20px #8b7cff22;
+}
+
+h1 {
+    color: #ffffff;
+    font-weight: 850;
+}
+
+h2, h3 {
+    color: #f5f5f5;
+}
+
+a {
+    color: #a99cff;
+}
+
+nav a {
+    background: #141414;
+    border: 1px solid #292929;
+    color: #d4d4d4;
+    transition: background 0.18s, border-color 0.18s;
+}
+
+nav a:hover {
+    border-color: #8b7cff;
+    background: #211d35;
+}
+
+nav a.active {
+    background: #241e40;
+    color: #b7adff;
+    border-color: #8b7cff66;
+}
+
+.panel {
+    background: #141414;
+    border: 1px solid #292929;
+    border-radius: 16px;
+    box-shadow: 0 8px 25px #00000040;
+}
+
+.pick {
+    background: #191919;
+    border: 1px solid #303030;
+    border-radius: 14px;
+    transition: border-color 0.18s, background 0.18s;
+}
+
+.pick:hover {
+    border-color: #8b7cff;
+    background: #1d1b25;
+}
+
+.tag {
+    background: #261f40;
+    border: 1px solid #8b7cff44;
+    color: #b7adff;
+    border-radius: 7px;
+    font-weight: 650;
+}
+
+.market {
+    color: #b7adff;
+    font-weight: 750;
+}
+
+.bar,
+.track {
+    background: #303030;
+    height: 7px;
+    border-radius: 10px;
+}
+
+.bar > div,
+.fill {
+    background: linear-gradient(
+        90deg,
+        #6554e8,
+        #a99cff
+    );
+    border-radius: 10px;
+}
+
+.fill.away {
+    background: #38bdf8;
+}
+
+button,
+input,
+select {
+    background: #1c1c1c;
+    color: #ffffff;
+    border: 1px solid #333333;
+    border-radius: 10px;
+    transition: background 0.18s, border-color 0.18s;
+}
+
+button:hover {
+    background: #211e31;
+    border-color: #8b7cff;
+}
+
+button:active {
+    background: #30264f;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible,
+summary:focus-visible {
+    outline: 2px solid #a99cff;
+    outline-offset: 3px;
+}
+
+button[aria-pressed="true"],
+.club[aria-pressed="true"] {
+    background: #261f40;
+    border-color: #8b7cff;
+    color: #b7adff;
+    font-weight: 700;
+}
+
+input::placeholder {
+    color: #929292;
+}
+
+.league {
+    background: #101010;
+    border: 1px solid #2b2b2b;
+    border-radius: 12px;
+}
+
+.league summary {
+    color: #f5f5f5;
+}
+
+.league summary:hover {
+    color: #b7adff;
+}
+
+.club {
+    background: #1a1a1a;
+    min-height: 48px;
+}
+
+.metric,
+.teamcard {
+    background: #191919;
+    border: 1px solid #2c2c2c;
+    border-radius: 12px;
+}
+
+.metric strong {
+    color: #a99cff;
+    font-weight: 750;
+}
+
+.statline strong {
+    color: #ffffff;
+}
+
+.matchdot {
+    background: #262626;
+}
+
+.W,
+.win,
+.hit {
+    color: #4ade80;
+}
+
+.W,
+.win {
+    background: #122c1b;
+    border: 1px solid #22c55e33;
+}
+
+.P,
+.loss,
+.miss {
+    color: #f87171;
+}
+
+.P,
+.loss {
+    background: #351919;
+    border: 1px solid #ef444433;
+}
+
+.R,
+.draw {
+    color: #facc15;
+    background: #302711;
+    border: 1px solid #eab30833;
+}
+
+.warning {
+    color: #facc15;
+}
+
+table {
+    background: #141414;
+}
+
+th {
+    background: #1c1c1c;
+    color: #a3a3a3;
+}
+
+td,
+th {
+    border-bottom: 1px solid #292929;
+}
+
+tr:hover td {
+    background: #1c1926;
+}
+
+.detail {
+    border-top: 1px solid #303030;
+}
+
+.footer,
+.foot,
+.sub,
+small,
+label,
+.empty,
+.status {
+    color: #a3a3a3;
+}
+
+::selection {
+    background: #8b7cff;
+    color: #000000;
+}
+
+* {
+    scrollbar-color: #454545 #111111;
+    scrollbar-width: thin;
+}
+
+@media (max-width: 600px) {
+
+    .panel {
+        padding: 14px;
+        border-radius: 12px;
+    }
+
+    .metric {
+        padding: 11px;
+    }
+
+    .metric strong {
+        font-size: 22px;
+    }
+
+    button,
+    select,
+    input {
+        min-height: 44px;
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    html {
+        scroll-behavior: auto;
+    }
+
+    * {
+        transition: none !important;
+    }
+
+}
