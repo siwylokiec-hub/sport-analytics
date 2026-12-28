@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sport Analytics</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
+    h1, h2 { color: #f8fafc; }
+    .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+    section { background: #1e293b; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
+    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #334155; font-size: 0.95rem; }
+    .empty { color: #94a3b8; font-style: italic; }
+  </style>
+</head>
+<body>
+  <h1>Sport Analytics</h1>
+  <div class="meta" id="updated">Ładowanie danych...</div>
+
+  <section>
+    <h2>Piłka nożna</h2>
+    <div id="football"></div>
+  </section>
+
+  <section>
+    <h2>NBA</h2>
+    <div id="nba"></div>
+  </section>
+
+  <section>
+    <h2>NHL</h2>
+    <div id="nhl"></div>
+  </section>
+
+  <section>
+    <h2>Dart — nadchodzące</h2>
+    <div id="dart-events"></div>
+    <h2 style="margin-top:1rem;">Dart — ręczne statystyki</h2>
+    <div id="dart-manual"></div>
+  </section>
+
+  <script>
+    function renderTable(rows, columns) {
+      if (!rows || rows.length === 0) return '<p class="empty">Brak danych w data.json.</p>';
+      const head = '<tr>' + columns.map(c => `<th>${c.label}</th>`).join('') + '</tr>';
+      const body = rows.map(r => '<tr>' + columns.map(c => `<td>${r[c.key] ?? '-'}</td>`).join('') + '</tr>').join('');
+      return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    }
+
+    fetch('./data.json?t=' + Date.now())
+      .then(r => { if (!r.ok) throw new Error('Brak data.json'); return r.json(); })
+      .then(data => {
+        document.getElementById('updated').textContent = 'Ostatnia aktualizacja: ' + (data.updated_at || 'brak');
+        document.getElementById('football').innerHTML = renderTable(data.football, [
+          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
+          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
+        ]);
+        document.getElementById('nba').innerHTML = renderTable(data.nba, [
+          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
+          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
+        ]);
+        document.getElementById('nhl').innerHTML = renderTable(data.nhl, [
+          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
+          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
+        ]);
+        const dart = data.dart || {};
+        document.getElementById('dart-events').innerHTML = renderTable(dart.upcoming_events, [
+          { key: 'date', label: 'Data' }, { key: 'match', label: 'Mecz' },
+          { key: 'league', label: 'Liga' }, { key: 'score', label: 'Wynik' }
+        ]);
+        document.getElementById('dart-manual').innerHTML = renderTable(dart.manual_stats, [
+          { key: 'date', label: 'Data' }, { key: 'player', label: 'Zawodnik' },
+          { key: 'opponent', label: 'Rywal' }, { key: 'avg_3_darts', label: 'Średnia' },
+          { key: 'checkout_pct', label: 'Checkout' }, { key: 'max_180s', label: '180' }, { key: 'result', label: 'Wynik' }
+        ]);
+      })
+      .catch(() => {
+        document.getElementById('updated').textContent = 'Nie znaleziono jeszcze data.json — uruchom najpierw workflow w zakładce Actions.';
+      });
+  </script>
+</body>
+</html>
