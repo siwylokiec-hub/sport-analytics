@@ -2,125 +2,102 @@ import csv
 import json
 import os
 from datetime import datetime, timezone
-import urllib.error
-import urllib.request
+from pathlib import Path
+import requests
 
-FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "")
-APISPORTS_KEY = os.getenv("APISPORTS_KEY", "")
+API_KEY = os.environ.get("APISPORTS_KEY", "").strip()
+HEADERS = {"x-apisports-key": API_KEY} if API_KEY else {}
 
 
-def fetch_json(url, headers=None):
-    req = urllib.request.Request(url, headers=headers or {"User-Agent": "SportAnalyticsBot/1.0"})
+def read_csv_rows(filename: str):
+    path = Path(filename)
+    if not path.exists():
+        return []
+    with path.open("r", encoding="utf-8", newline="") as f:
+        rows = []
+        for row in csv.DictReader(f):
+            cleaned = {k.strip(): (v.strip() if isinstance(v, str) else "") for k, v in row.items() if k}
+            if any(cleaned.values()):
+                rows.append(cleaned)
+        return rows
+
+
+def fetch_api_sports(url: str, date_str: str):
+    if not API_KEY:
+        return []
     try:
-        with urllib.request.urlopen(req, timeout=15) as resp:
-            return json.loads(resp.read().decode("utf-8"))
-    except urllib.error.HTTPError as e:
-        print(f"Błąd HTTP {e.code} dla {url}: {e.reason}")
-        return None
+        r = requests.get(url, headers=HEADERS, params={"date": date_str}, timeout=15)
+        r.raise_for_status()
+        return r.json().get("response", [])
     except Exception as e:
-        print(f"Błąd połączenia dla {url}: {e}")
-        return None
+        print(f"Błąd pobierania z {url}: {e}")
+        return []
 
 
-def get_football_matches():
-    if not FOOTBALL_API_KEY:
-        return []
-    url = "https://api.football-data.org/v4/competitions/PL/matches?status=SCHEDULED,FINISHED"
-    data = fetch_json(url, headers={"X-Auth-Token": FOOTBALL_API_KEY})
-    if not data or "matches" not in data:
-        return []
-    matches = []
-    for m in data["matches"][-15:]:
-        matches.append({
-            "date": m.get("utcDate"),
-            "home": m.get("homeTeam", {}).get("shortName") or m.get("homeTeam", {}).get("name"),
-            "away": m.get("awayTeam", {}).get("shortName") or m.get("awayTeam", {}).get("name"),
-            "status": m.get("status"),
-            "score": f"{m.get('score', {}).get('fullTime', {}).get('home', '-')}:{m.get('score', {}).get('fullTime', {}).get('away', '-')}",
+def format_football(items):
+    out = []
+    for m in items[:20]:
+        teams = m.get("teams", {})
+        goals = m.get("goals", {})
+        status = m.get("fixture", {}).get("status", {}).get("short", "")
+        date = m.get("fixture", {}).get("date", "")[:10]
+        score = f"{goals.get('home', '-')}:{goals.get('away', '-')}" if goals.get("home") is not None else ""
+        out.append({
+            "date": date,
+            "home": teams.get("home", {}).get("name", ""),
+            "away": teams.get("away", {}).get("name", ""),
+            "status": status,
+            "score": score,
         })
-    return matches
+    return out
 
 
-def get_nba_games():
-    if not APISPORTS_KEY:
-        return []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    url = f"https://v2.nba.api-sports.io/games?date={today}"
-    data = fetch_json(url, headers={"x-apisports-key": APISPORTS_KEY})
-    if not data or "response" not in data:
-        return []
-    games = []
-    for g in data["response"]:
+def format_generic_games(items):
+    out = []
+    for g in items[:20]:
         teams = g.get("teams", {})
         scores = g.get("scores", {})
-        games.append({
-            "date": g.get("date", {}).get("start"),
-            "home": teams.get("home", {}).get("name"),
-            "away": teams.get("visitors", {}).get("name"),
-            "status": g.get("status", {}).get("long"),
-            "score": f"{scores.get('home', {}).get('points', '-')}:{scores.get('visitors', {}).get('points', '-')}",
+        status = g.get("status", {}).get("short", "") if isinstance(g.get("status"), dict) else ""
+        date = str(g.get("date", ""))[:10]
+        home_score = scores.get("home", {}).get("total") if isinstance(scores.get("home"), dict) else scores.get("home")
+        away_score = scores.get("away", {}).get("total") if isinstance(scores.get("away"), dict) else scores.get("away")
+        score = f"{home_score}:{away_score}" if home_score is not None and away_score is not None else ""
+        out.append({
+            "date": date,
+            "home": teams.get("home", {}).get("name", ""),
+            "away": teams.get("away", {}).get("name", ""),
+            "status": status,
+            "score": score,
         })
-    return games
-
-
-def get_nhl_games():
-    if not APISPORTS_KEY:
-        return []
-    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-    url = f"https://v1.hockey.api-sports.io/games?date={today}&league=57"
-    data = fetch_json(url, headers={"x-apisports-key": APISPORTS_KEY})
-    if not data or "response" not in data:
-        return []
-    games = []
-    for g in data["response"]:
-        teams = g.get("teams", {})
-        scores = g.get("scores", {})
-        games.append({
-            "date": g.get("date"),
-            "home": teams.get("home", {}).get("name"),
-            "away": teams.get("away", {}).get("name"),
-            "status": g.get("status", {}).get("long"),
-            "score": f"{scores.get('home', '-')}:{scores.get('away', '-')}",
-        })
-    return games
-
-
-def get_dart_data():
-    events = []
-    url = "https://www.thesportsdb.com/api/v1/json/3/eventsnextleague.php?id=4554"
-    data = fetch_json(url)
-    if data and data.get("events"):
-        for e in data["events"][:10]:
-            events.append({
-                "date": e.get("dateEvent"),
-                "match": e.get("strEvent"),
-                "league": e.get("strLeague"),
-                "score": f"{e.get('intHomeScore') or '-'}:{e.get('intAwayScore') or '-'}",
-            })
-    manual_stats = []
-    if os.path.exists("dart_manual.csv"):
-        with open("dart_manual.csv", mode="r", encoding="utf-8") as f:
-            reader = csv.DictReader(f)
-            for row in reader:
-                manual_stats.append(row)
-    return {
-        "upcoming_events": events,
-        "manual_stats": manual_stats,
-    }
+    return out
 
 
 def main():
-    output = {
-        "updated_at": datetime.now(timezone.utc).isoformat(),
-        "football": get_football_matches(),
-        "nba": get_nba_games(),
-        "nhl": get_nhl_games(),
-        "dart": get_dart_data(),
+    today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    dart_manual = read_csv_rows("dart_manual.csv")
+
+    football_raw = fetch_api_sports("https://v3.football.api-sports.io/fixtures", today)
+    nba_raw = fetch_api_sports("https://v1.basketball.api-sports.io/games", today)
+    nhl_raw = fetch_api_sports("https://v1.hockey.api-sports.io/games", today)
+
+    data = {
+        "updated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC"),
+        "football": format_football(football_raw) if football_raw else read_csv_rows("football_manual.csv"),
+        "nba": format_generic_games(nba_raw) if nba_raw else read_csv_rows("nba_manual.csv"),
+        "nhl": format_generic_games(nhl_raw) if nhl_raw else read_csv_rows("nhl_manual.csv"),
+        "dart": {
+            "upcoming_events": [],
+            "manual_stats": dart_manual,
+        },
     }
-    with open("data.json", "w", encoding="utf-8") as f:
-        json.dump(output, f, ensure_ascii=False, indent=2)
-    print("Sukces! Plik data.json został zaktualizowany.")
+
+    Path("data.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+    print(f"Sukces! football={len(data['football'])}, nba={len(data['nba'])}, nhl={len(data['nhl'])}, dart_manual={len(dart_manual)}")
 
 
 if __name__ == "__main__":
     main()
+
