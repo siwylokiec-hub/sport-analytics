@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 22:32 UTC",
+  "updated_at": "2026-12-28 22:52 UTC",
   "football": [
     {
       "date": "2026-11-28",
@@ -10714,21 +10714,6 @@
   "dart": {
     "upcoming_events": [
       {
-        "date": "2026-12-28",
-        "home": "Gian van Veen",
-        "away": "Daryl Gurney",
-        "score": "",
-        "status": "NS",
-        "league": "PDC World Championship",
-        "source": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship",
-        "license": "CC BY-SA 4.0",
-        "event_id": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship#108",
-        "match": "Gian van Veen – Daryl Gurney",
-        "avg_home": "",
-        "avg_away": "",
-        "date_basis": "tournament-local"
-      },
-      {
         "date": "2026-12-29",
         "home": "Beau Greaves",
         "away": "Rob Cross",
@@ -12404,15 +12389,15 @@
         "date": "2026-12-28",
         "home": "Gian van Veen",
         "away": "Daryl Gurney",
-        "score": "",
-        "status": "NS",
+        "score": "3:4",
+        "status": "FT",
         "league": "PDC World Championship",
         "source": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship",
         "license": "CC BY-SA 4.0",
         "event_id": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship#108",
         "match": "Gian van Veen – Daryl Gurney",
-        "avg_home": "",
-        "avg_away": "",
+        "avg_home": "94.83",
+        "avg_away": "96.36",
         "date_basis": "tournament-local"
       },
       {
@@ -12555,8 +12540,8 @@
   "source_status": {
     "football": {
       "state": "partial",
-      "checked_at": "2026-12-28T22:30:49+00:00",
-      "last_success": "2026-12-28T22:30:49+00:00",
+      "checked_at": "2026-12-28T22:50:45+00:00",
+      "last_success": "2026-12-28T22:50:45+00:00",
       "rows": 423,
       "fresh_rows": 423,
       "latest_result": null,
@@ -12567,8 +12552,8 @@
     },
     "nba": {
       "state": "partial",
-      "checked_at": "2026-12-28T22:30:49+00:00",
-      "last_success": "2026-12-28T22:30:49+00:00",
+      "checked_at": "2026-12-28T22:50:45+00:00",
+      "last_success": "2026-12-28T22:50:45+00:00",
       "rows": 249,
       "fresh_rows": 501,
       "latest_result": "2026-12-27",
@@ -12583,8 +12568,8 @@
     },
     "nhl": {
       "state": "partial",
-      "checked_at": "2026-12-28T22:30:49+00:00",
-      "last_success": "2026-12-28T22:30:49+00:00",
+      "checked_at": "2026-12-28T22:50:45+00:00",
+      "last_success": "2026-12-28T22:50:45+00:00",
       "rows": 258,
       "fresh_rows": 446,
       "latest_result": "2026-12-27",
@@ -12600,8 +12585,8 @@
     },
     "dart": {
       "state": "ok",
-      "checked_at": "2026-12-28T22:30:49+00:00",
-      "last_success": "2026-12-28T22:30:49+00:00",
+      "checked_at": "2026-12-28T22:50:45+00:00",
+      "last_success": "2026-12-28T22:50:45+00:00",
       "rows": 114,
       "fresh_rows": 114,
       "latest_result": "2026-12-28",
