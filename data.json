@@ -1,0 +1,29 @@
+{
+  "updated_at": "2026-12-28T18:03:30.126253+00:00",
+  "football": [],
+  "nba": [],
+  "nhl": [],
+  "dart": {
+    "upcoming_events": [],
+    "manual_stats": [
+      {
+        "date": "2026-12-27",
+        "player": "Luke Littler",
+        "opponent": "Michael van Gerwen",
+        "avg_3_darts": "102.4",
+        "checkout_pct": "44%",
+        "max_180s": "12",
+        "result": "Win"
+      },
+      {
+        "date": "2026-12-26",
+        "player": "Luke Humphries",
+        "opponent": "Gerwyn Price",
+        "avg_3_darts": "98.9",
+        "checkout_pct": "39%",
+        "max_180s": "8",
+        "result": "Win"
+      }
+    ]
+  }
+}
