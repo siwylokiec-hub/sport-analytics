@@ -36,7 +36,8 @@ jobs:
         run: python -m pip install -r requirements.txt
 
       - name: Testy parserow i zabezpieczen
-        run: python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights
+        run: |
+          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights
 
       - name: Pobierz publiczne dane
         run: python update_stats.py
@@ -66,7 +67,7 @@ jobs:
       - name: Konfiguracja GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Przygotuj strone
+      - name: Przygotuj strone Black Edition
         run: |
           mkdir -p _site
 
@@ -76,9 +77,37 @@ jobs:
           cp insights.html _site/index.html
           cp dashboard.html _site/analysis.html
 
-          python -c 'from pathlib import Path; p=Path("_site/analysis.html"); s=p.read_text(encoding="utf-8"); p.write_text(s.replace("<main>", "<main><p><a href=\"index.html\">Ligi i typy dnia</a></p>", 1), encoding="utf-8")'
+          cp theme.css _site/theme.css
 
           cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json _site/
+
+          python - <<'PY'
+          from pathlib import Path
+
+          for page in ("index.html", "analysis.html"):
+              path = Path("_site") / page
+              html = path.read_text(encoding="utf-8")
+
+              if "</head>" not in html:
+                  raise RuntimeError(f"Brak sekcji head w {page}")
+
+              html = html.replace(
+                  "</head>",
+                  '<link rel="stylesheet" href="./theme.css">\n</head>',
+                  1
+              )
+
+              if page == "analysis.html":
+                  html = html.replace(
+                      "<main>",
+                      '<main><p><a href="index.html">← Ligi i typy dnia</a></p>',
+                      1
+                  )
+
+              path.write_text(html, encoding="utf-8")
+
+          print("Black Edition: kolorystyka zostala podlaczona.")
+          PY
 
       - name: Przekaz pakiet strony
         uses: actions/upload-pages-artifact@v3
