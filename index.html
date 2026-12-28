@@ -1,83 +1,583 @@
 <!DOCTYPE html>
 <html lang="pl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sport Analytics</title>
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 960px; margin: 2rem auto; padding: 0 1rem; background: #0f172a; color: #e2e8f0; }
-    h1, h2 { color: #f8fafc; }
-    .meta { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
-    section { background: #1e293b; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
-    table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; }
-    th, td { text-align: left; padding: 0.5rem; border-bottom: 1px solid #334155; font-size: 0.95rem; }
-    .empty { color: #94a3b8; font-style: italic; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport Analytics</title>
+
+<style>
+:root {
+    color-scheme: dark;
+    --bg: #0f172a;
+    --panel: #1e293b;
+    --border: #334155;
+    --muted: #a3b4ca;
+    --ink: #f1f5f9;
+    --green: #4ade80;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px 16px;
+    background: var(--bg);
+    color: var(--ink);
+}
+
+h1 {
+    font-size: clamp(28px, 5vw, 42px);
+    margin: 0 0 8px;
+}
+
+h2 {
+    font-size: 19px;
+    margin: 0 0 12px;
+}
+
+.meta, small {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.55;
+}
+
+section {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px;
+    margin: 16px 0;
+}
+
+.filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin: 20px 0;
+}
+
+button, select {
+    background: #243449;
+    border: 1px solid #536781;
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 9px 12px;
+    font: inherit;
+    cursor: pointer;
+}
+
+button[aria-pressed=true] {
+    background: #14532d;
+    border-color: #4ade80;
+    color: #dcfce7;
+}
+
+.table {
+    overflow: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 640px;
+}
+
+th, td {
+    text-align: left;
+    padding: 9px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+th {
+    color: var(--muted);
+}
+
+a {
+    color: #93c5fd;
+}
+
+footer {
+    margin-top: 24px;
+}
+
+.status {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 10px;
+}
+
+.warn {
+    color: #fbbf24;
+}
+
+.good {
+    color: var(--green);
+}
+
+.empty {
+    color: var(--muted);
+    font-size: 14px;
+    padding: 10px 0;
+}
+
+details {
+    margin: 8px 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+summary {
+    cursor: pointer;
+}
+
+ul {
+    padding-left: 22px;
+}
+</style>
 </head>
+
 <body>
-  <h1>Sport Analytics</h1>
-  <div class="meta" id="updated">Ładowanie danych...</div>
 
-  <section>
-    <h2>Piłka nożna</h2>
-    <div id="football"></div>
-  </section>
+<header>
+    <h1>Sport Analytics</h1>
+    <div id="updated" class="meta">Ładowanie danych...</div>
+    <div class="meta">
+        Daty według kalendarza rozgrywek.
+        Wyniki mogą być opóźnione; to nie jest serwis live.
+    </div>
+</header>
 
-  <section>
-    <h2>NBA</h2>
-    <div id="nba"></div>
-  </section>
+<div class="filters" aria-label="Zakres dat">
 
-  <section>
-    <h2>NHL</h2>
-    <div id="nhl"></div>
-  </section>
+    <button data-filter="today" aria-pressed="false">
+        Dzisiaj
+    </button>
 
-  <section>
-    <h2>Dart — nadchodzące</h2>
-    <div id="dart-events"></div>
-    <h2 style="margin-top:1rem;">Dart — ręczne statystyki</h2>
-    <div id="dart-manual"></div>
-  </section>
+    <button data-filter="next" aria-pressed="true">
+        7 dni
+    </button>
 
-  <script>
-    function renderTable(rows, columns) {
-      if (!rows || rows.length === 0) return '<p class="empty">Brak danych w data.json.</p>';
-      const head = '<tr>' + columns.map(c => `<th>${c.label}</th>`).join('') + '</tr>';
-      const body = rows.map(r => '<tr>' + columns.map(c => `<td>${r[c.key] ?? '-'}</td>`).join('') + '</tr>').join('');
-      return `<table><thead>${head}</thead><tbody>${body}</tbody></table>`;
+    <button data-filter="past" aria-pressed="false">
+        Historia (30 dni)
+    </button>
+
+    <button data-filter="all" aria-pressed="false">
+        Wszystkie
+    </button>
+
+</div>
+
+<main id="sports"></main>
+
+<section>
+    <h2>Dart — statystyki ręczne</h2>
+
+    <p class="meta">
+        Dane wpisane do CSV; nie są potwierdzone automatycznie.
+    </p>
+
+    <div id="manual"></div>
+</section>
+
+<footer class="meta">
+
+    Źródła:
+
+    <a href="https://github.com/openfootball/football.json">
+        OpenFootball (domena publiczna / CC0)
+    </a>
+
+    ·
+
+    <a href="https://en.wikipedia.org/">
+        Wikipedia, autorzy w historiach artykułów
+    </a>
+
+    (przetworzone tabele:
+    <a href="https://creativecommons.org/licenses/by-sa/4.0/">
+        CC BY-SA 4.0
+    </a>)
+
+    ·
+
+    <a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
+        NBA Game Logs
+    </a>
+
+    (CC0 opakowania, użycie osobiste i niekomercyjne)
+
+    ·
+
+    <a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
+        NHL Analytics
+    </a>
+
+    (MIT deklarowane przez wydawcę zbioru).
+
+    <p>
+        Brak danych nie oznacza braku meczu.
+        Sport Analytics nie jest oficjalną aplikacją lig ani dostawców danych.
+    </p>
+
+</footer>
+
+<script>
+
+"use strict";
+
+let data = {};
+let current = "next";
+
+const today = () => new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Europe/Warsaw",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+}).format(new Date());
+
+
+function shift(d, n) {
+    let t = new Date(d + "T12:00:00Z");
+    t.setUTCDate(t.getUTCDate() + n);
+    return t.toISOString().slice(0, 10);
+}
+
+
+function el(tag, text, cls) {
+
+    let n = document.createElement(tag);
+
+    if (text != null) {
+        n.textContent = String(text);
     }
 
-    fetch('./data.json?t=' + Date.now())
-      .then(r => { if (!r.ok) throw new Error('Brak data.json'); return r.json(); })
-      .then(data => {
-        document.getElementById('updated').textContent = 'Ostatnia aktualizacja: ' + (data.updated_at || 'brak');
-        document.getElementById('football').innerHTML = renderTable(data.football, [
-          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
-          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
-        ]);
-        document.getElementById('nba').innerHTML = renderTable(data.nba, [
-          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
-          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
-        ]);
-        document.getElementById('nhl').innerHTML = renderTable(data.nhl, [
-          { key: 'date', label: 'Data' }, { key: 'home', label: 'Gospodarz' },
-          { key: 'away', label: 'Gość' }, { key: 'score', label: 'Wynik' }, { key: 'status', label: 'Status' }
-        ]);
-        const dart = data.dart || {};
-        document.getElementById('dart-events').innerHTML = renderTable(dart.upcoming_events, [
-          { key: 'date', label: 'Data' }, { key: 'match', label: 'Mecz' },
-          { key: 'league', label: 'Liga' }, { key: 'score', label: 'Wynik' }
-        ]);
-        document.getElementById('dart-manual').innerHTML = renderTable(dart.manual_stats, [
-          { key: 'date', label: 'Data' }, { key: 'player', label: 'Zawodnik' },
-          { key: 'opponent', label: 'Rywal' }, { key: 'avg_3_darts', label: 'Średnia' },
-          { key: 'checkout_pct', label: 'Checkout' }, { key: 'max_180s', label: '180' }, { key: 'result', label: 'Wynik' }
-        ]);
-      })
-      .catch(() => {
-        document.getElementById('updated').textContent = 'Nie znaleziono jeszcze data.json — uruchom najpierw workflow w zakładce Actions.';
-      });
-  </script>
+    if (cls) {
+        n.className = cls;
+    }
+
+    return n;
+}
+
+
+function urlSafe(s) {
+
+    try {
+
+        let u = new URL(s);
+
+        return u.protocol === "https:" &&
+            [
+                "en.wikipedia.org",
+                "raw.githubusercontent.com",
+                "huggingface.co"
+            ].includes(u.hostname)
+            ? u.href
+            : null;
+
+    } catch {
+        return null;
+    }
+}
+
+
+const statusNames = {
+    FT: "Zakończony",
+    NS: "Zaplanowany",
+    UNKNOWN: "Niepotwierdzony",
+    POST: "Przełożony",
+    CANC: "Odwołany",
+    AOT: "Po dogrywce",
+    AP: "Po rzutach karnych",
+    CONFLICT: "Sprzeczne dane"
+};
+
+
+const gameColumns = [
+    ["date", "Data"],
+    ["league", "Liga"],
+    ["home", "Gospodarz"],
+    ["away", "Gość"],
+    ["score", "Wynik"],
+    ["status", "Status"],
+    ["source", "Źródło"]
+];
+
+
+function grid(rows, columns) {
+
+    if (!rows.length) {
+        return el(
+            "p",
+            "Brak danych w wybranym zakresie.",
+            "empty"
+        );
+    }
+
+    let wrap = el("div", null, "table");
+    let t = el("table");
+    let head = el("thead");
+    let h = el("tr");
+
+    for (let [, label] of columns) {
+        h.append(el("th", label));
+    }
+
+    head.append(h);
+    t.append(head);
+
+    let body = el("tbody");
+
+    for (let r of rows) {
+
+        let tr = el("tr");
+
+        for (let [k] of columns) {
+
+            let td = el("td");
+            let value = r[k];
+
+            if (k === "source" && urlSafe(value)) {
+
+                let a = el(
+                    "a",
+                    new URL(value).hostname === "en.wikipedia.org"
+                        ? "Wikipedia"
+                        : new URL(value).hostname === "huggingface.co"
+                        ? "Zbiór danych"
+                        : "OpenFootball"
+                );
+
+                a.href = urlSafe(value);
+                a.target = "_blank";
+                a.rel = "noopener noreferrer";
+
+                td.append(a);
+
+                if (new URL(value).hostname === "en.wikipedia.org") {
+
+                    let history = el("a", " · autorzy");
+
+                    history.href = value + "?action=history";
+                    history.target = "_blank";
+                    history.rel = "noopener noreferrer";
+
+                    td.append(history);
+                }
+
+            } else if (k === "source") {
+
+                td.textContent = "Dane historyczne / niezweryfikowane";
+
+            } else {
+
+                td.textContent =
+                    k === "score" && r.status === "CONFLICT"
+                    ? "—"
+                    : k === "status"
+                    ? (statusNames[value] || value || "—")
+                    : (value ?? "—") || "—";
+            }
+
+            tr.append(td);
+        }
+
+        body.append(tr);
+    }
+
+    t.append(body);
+    wrap.append(t);
+
+    return wrap;
+}
+
+
+function selected(r) {
+
+    let t = today();
+
+    if (current === "all") {
+        return true;
+    }
+
+    if (current === "today") {
+        return r.date === t;
+    }
+
+    if (current === "past") {
+        return r.date < t && r.date >= shift(t, -30);
+    }
+
+    return r.date >= t && r.date <= shift(t, 6);
+}
+
+
+function section(key, title, rows, columns) {
+
+    let s = el("section");
+
+    s.append(el("h2", title));
+
+    let state = data.source_status?.[key];
+
+    let valid = state?.state === "ok";
+
+    let text = state
+        ? (
+            valid
+                ? "Pobrano dane"
+                : state.state === "stale"
+                ? "Nie udało się odświeżyć; zachowano poprzednie dane"
+                : "Częściowa aktualizacja"
+        )
+        + " · ostatnia udana: "
+        + (state.last_success || "brak")
+        + (
+            state.latest_result
+                ? " · ostatni wynik: " + state.latest_result
+                : ""
+        )
+        : "Poprzednia baza — źródła niepotwierdzone";
+
+    s.append(
+        el("p", text, "status " + (valid ? "good" : "warn"))
+    );
+
+    if (state?.warnings?.length) {
+
+        let details = el("details");
+        let list = el("ul");
+
+        details.append(
+            el(
+                "summary",
+                "Informacje o ograniczeniach źródeł ("
+                + state.warnings.length + ")"
+            )
+        );
+
+        for (let w of state.warnings) {
+            list.append(el("li", w));
+        }
+
+        details.append(list);
+        s.append(details);
+    }
+
+    s.append(grid(rows.filter(selected), columns));
+
+    return s;
+}
+
+
+function render() {
+
+    const root = document.getElementById("sports");
+
+    root.replaceChildren();
+
+    for (let [key, title] of [
+        ["football", "⚽ Piłka nożna"],
+        ["nba", "🏀 NBA"],
+        ["nhl", "🏒 NHL"]
+    ]) {
+
+        root.append(
+            section(
+                key,
+                title,
+                Array.isArray(data[key]) ? data[key] : [],
+                gameColumns
+            )
+        );
+    }
+
+    let dart = data.dart || {};
+
+    root.append(
+        section(
+            "dart",
+            "🎯 Dart — mecze",
+            dart.matches || dart.upcoming_events || [],
+            [
+                ["date", "Data"],
+                ["match", "Mecz"],
+                ["score", "Wynik"],
+                ["avg_home", "Średnia 1"],
+                ["avg_away", "Średnia 2"],
+                ["status", "Status"],
+                ["source", "Źródło"]
+            ]
+        )
+    );
+
+    document.getElementById("manual").replaceChildren(
+        grid(
+            dart.manual_stats || [],
+            [
+                ["date", "Data"],
+                ["player", "Zawodnik"],
+                ["opponent", "Rywal"],
+                ["avg_3_darts", "Średnia"],
+                ["checkout_pct", "Checkout"],
+                ["max_180s", "180"],
+                ["result", "Wynik"]
+            ]
+        )
+    );
+}
+
+
+document.querySelectorAll("button[data-filter]").forEach(b => {
+
+    b.addEventListener("click", () => {
+
+        current = b.dataset.filter;
+
+        document.querySelectorAll("button[data-filter]")
+            .forEach(n => n.setAttribute(
+                "aria-pressed",
+                String(n === b)
+            ));
+
+        render();
+    });
+});
+
+
+fetch("./data.json?t=" + Date.now(), {cache: "no-store"})
+
+    .then(r => {
+
+        if (!r.ok) {
+            throw Error(r.status);
+        }
+
+        return r.json();
+    })
+
+    .then(x => {
+
+        data = x;
+
+        document.getElementById("updated").textContent =
+            "Ostatni zapis bazy: " + (data.updated_at || "brak");
+
+        render();
+    })
+
+    .catch(() => {
+
+        document.getElementById("updated").textContent =
+            "Nie udało się wczytać data.json. Sprawdź GitHub Actions.";
+    });
+
+</script>
+
 </body>
 </html>
