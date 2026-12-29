@@ -939,6 +939,61 @@ function choices(i){
 }
 
 
+let h2hRequest;
+function showH2H(where,a,b,ra,rb){
+    if(!isTeam(a.type) || !ra.id || !rb.id) return;
+    const section = node("section",null,"h2h-section");
+    section.style.cssText="margin-top:24px;padding-top:16px;border-top:1px solid #333";
+    section.append(node("h3","Mecze bezpośrednie"));
+    const status = node("p","Pobieranie historii…","tools-note");
+    section.append(status);
+    where.append(section);
+    if(!h2hRequest) h2hRequest=fetch("./h2h.json",{cache:"no-store"}).then(r=>{
+        if(!r.ok) throw Error("Brak archiwum");
+        return r.json();
+    }).catch(e=>{h2hRequest=null;throw e;});
+    h2hRequest.then(data=>{
+        if(!section.isConnected) return;
+        const matches=(data.matches[a.type]||[]).filter(r=>
+            (a.type==="football" || r[1]===a.group) &&
+            ((r[2]===ra.id && r[3]===rb.id)||(r[2]===rb.id && r[3]===ra.id)));
+        if(!matches.length){status.textContent="Brak potwierdzonych spotkań w dostępnym archiwum.";return;}
+        const filter=node("select");
+        filter.setAttribute("aria-label","Liczba meczów bezpośrednich");
+        for(const [v,t] of [["5","Ostatnie 5"],["10","Ostatnie 10"],["20","Ostatnie 20"],["all","Cała historia"]]){
+            const opt=node("option",t);opt.value=v;filter.append(opt);
+        }
+        filter.value="10";
+        const results=node("div");
+        section.append(filter,results);
+        const render=()=>{
+            results.replaceChildren();
+            const sample=filter.value==="all"?matches:matches.slice(0,Number(filter.value));
+            let wins=0,draws=0,losses=0;
+            for(const r of sample){
+                const x=r[2]===ra.id?r[6]:r[7],y=r[2]===ra.id?r[7]:r[6];
+                if(x>y)wins++;else if(x===y)draws++;else losses++;
+            }
+            status.textContent=a.name+" — "+wins+" W · "+draws+" R · "+losses+" P ("+sample.length+" z "+matches.length+" meczów)";
+            for(const r of sample){
+                const x=r[2]===ra.id?r[6]:r[7],y=r[2]===ra.id?r[7]:r[6];
+                const line=node("div");
+                line.style.cssText="display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #292929";
+                const score=node("strong",r[6]+" : "+r[7]);
+                score.style.color=x>y?"#58d98a":x<y?"#ff6868":"#aaa";
+                line.append(node("span",r[4]),score,node("span",r[5]));
+                const date=node("small",r[0]+" · "+r[1]+(r[9]?" · data z terminarza":""));
+                date.style.cssText="grid-column:1/-1;color:#aaa";
+                if(/^https:\/\//.test(r[8]||"")){
+                    const link=node("a"," · źródło");link.href=r[8];link.target="_blank";link.rel="noopener noreferrer";date.append(link);
+                }
+                line.append(date);results.append(line);
+            }
+        };
+        filter.onchange=render;render();
+    }).catch(()=>{status.textContent="Nie udało się odczytać archiwum H2H.";});
+}
+
 function showComparison(){
 
     pair.replaceChildren();
@@ -1235,6 +1290,7 @@ function showComparison(){
             "tools-note"
         )
     );
+    showH2H(output,a,b,ra,rb);
 }
 
 

@@ -56,6 +56,8 @@ def matches(root):
 
     ol = h.load(root / "football_openligadb.json")
 
+    wiki = h.load(root / "football_wiki_results.json")
+
     dart = h.load(root / "dart_openligadb.json")
 
     groups = {}
@@ -84,6 +86,7 @@ def matches(root):
             sources += [
 
                 ("OpenLigaDB", ol.get("matches", [])),
+                ("Wikipedia results grid", wiki.get("matches", [])),
 
                 ("La Liga", ex.get("laliga", []))
 
@@ -613,3 +616,4 @@ def run(root=ROOT, today=None):
 if __name__ == "__main__":
 
     run()
+

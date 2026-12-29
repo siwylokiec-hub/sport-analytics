@@ -203,6 +203,8 @@ def run(root=ROOT, today=None):
 
     ol = h.load(root / "football_openligadb.json")
 
+    wiki = h.load(root / "football_wiki_results.json")
+
     extra = h.load(root / "extras.json")
 
     fixtures = d.get("football", [])
@@ -221,6 +223,7 @@ def run(root=ROOT, today=None):
             ("Current", fixtures),
 
             ("OpenLigaDB", ol.get("matches", [])),
+                ("Wikipedia results grid", wiki.get("matches", [])),
 
             ("La Liga", extra.get("laliga", []))
 
@@ -358,3 +361,4 @@ def run(root=ROOT, today=None):
 if __name__ == "__main__":
 
     run()
+

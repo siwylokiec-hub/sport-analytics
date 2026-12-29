@@ -617,6 +617,7 @@ def run(root=ROOT, today=None):
 
 
         seen = set()
+        finished_keys = {di.match_key(s,r) for r in hist[s]}
 
 
         for f in fixtures[s]:
@@ -656,7 +657,7 @@ def run(root=ROOT, today=None):
             key = di.match_key(s, f)
 
 
-            if key in seen:
+            if key in seen or key in finished_keys:
 
                 continue
 
@@ -820,3 +821,4 @@ def run(root=ROOT, today=None):
 if __name__ == "__main__":
 
     run()
+

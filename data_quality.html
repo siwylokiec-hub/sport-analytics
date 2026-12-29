@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport Analytics — Dane i jakość</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#eee;font:15px/1.5 system-ui,sans-serif;color-scheme:dark}header{border-bottom:1px solid #333}header>div,main{max-width:1180px;margin:auto;padding:20px}h1{font-size:26px;margin:12px 0}p{color:#bbb}.panel{padding:18px;border:1px solid #333;background:#131313;border-radius:12px;margin:16px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #333}th{color:#b5aaff;font-size:13px}select{background:#181818;color:white;padding:8px;border:1px solid #555;border-radius:6px}.warn{color:#ffbc75}.ok{color:#58d98a}a{color:#b5aaff}
+</style>
+</head>
+<body>
+<header><div><strong>Sport Analytics</strong><nav></nav></div></header>
+<main><h1>Aktualność i jakość danych</h1>
+<p id="stamp">Wczytywanie danych…</p>
+<div class="panel"><label>Dyscyplina <select id="sport"><option value="">Wszystkie</option><option value="football">Piłka nożna</option><option value="nba">NBA</option><option value="nhl">NHL</option><option value="dart">Dart</option></select></label>
+<div class="scroll"><table><thead><tr><th>Liga</th><th>Wyniki</th><th>Najstarszy</th><th>Najnowszy</th><th>Bez wyniku*</th><th>Sprzeczne</th><th>Nadchodzące</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p>* Znane przeszłe spotkania bez potwierdzonego wyniku. Nie obejmuje meczów, których źródła w ogóle nie udostępniły.</p></div>
+<div class="panel"><h2>Uzupełnianie wyników piłki nożnej</h2><ul id="coverage"></ul><h2>Ostrzeżenia pobierania</h2><ul id="warnings"></ul><p>Źródła: <a href="https://github.com/openfootball/football.json">OpenFootball</a>, <a href="https://www.openligadb.de/">OpenLigaDB</a> (ODbL), <a href="https://en.wikipedia.org/">Wikipedia</a> (CC BY-SA). Aktualna data uruchomienia nie oznacza aktualnych wyników we wszystkich ligach.</p></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function el(tag,txt){const n=document.createElement(tag);n.textContent=txt;return n;}
+fetch("./data_quality.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(d=>{
+ $("stamp").textContent="Ostatnia kontrola: "+d.checked_at+" · Terminarz: "+(d.fixture_updated_at||"brak daty");
+ function draw(){ $("rows").replaceChildren(); for(const r of d.leagues.filter(x=>!$("sport").value||$("sport").value===x.sport)){const tr=el("tr","");for(const v of [r.league,r.confirmed,r.oldest||"—",r.latest||"—",r.past_without_result,r.conflicts,r.upcoming])tr.append(el("td",v));$("rows").append(tr);}}
+ $("sport").onchange=draw;draw();
+ for(const r of d.wiki_coverage){const li=el("li",r.league+": "+({updated:"pobrano",cached:"zachowano kopię",unavailable:"brak danych"}[r.state]||r.state)+" · wyniki: "+r.confirmed+" · ostatni: "+(r.latest_result||"—")+(r.warning?" · "+r.warning:""));li.className=r.state==="updated"?"ok":"warn";$("coverage").append(li);}
+ for(const w of d.warnings)$("warnings").append(el("li",w));
+ if(!d.warnings.length)$("warnings").append(el("li","Brak zgłoszonych błędów źródeł archiwalnych."));
+}).catch(()=>{$("stamp").textContent="Nie udało się wczytać raportu jakości.";});
+</script>
+</body></html>

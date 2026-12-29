@@ -19,6 +19,8 @@ OL_LEAGUES = {
 }
 
 SPORTS = ("football", "nba", "nhl", "dart")
+HISTORY_DAYS = 5 * 366
+HISTORY_SEASONS = 5
 
 
 def load(p):
@@ -69,7 +71,7 @@ def archive_key(r):
 
 def archive_merge(old, new, today):
 
-    start = today - timedelta(days=365)
+    start = today - timedelta(days=HISTORY_DAYS)
     result = {}
 
     for r in list(old) + list(new):
@@ -140,7 +142,7 @@ def openfootball_rows(blob, url, league, today):
 
         d = base.iso_day(r["date"])
 
-        if not today - timedelta(days=365) <= d <= today:
+        if not today - timedelta(days=HISTORY_DAYS) <= d <= today:
             continue
 
         raw = r.get("score")
@@ -189,7 +191,7 @@ def ol_rows(blob, url, league, today):
 
         d = base.iso_day(m["matchDateTime"])
 
-        if not today - timedelta(days=365) <= d <= today:
+        if not today - timedelta(days=HISTORY_DAYS) <= d <= today:
             continue
 
         results = m.get("matchResults") or []
@@ -268,7 +270,7 @@ def team_stats(rows):
         )
 
         for label, g in (
-            ("365 dni", games),
+            ("Całe archiwum", games),
             ("Ostatnie 10", games[:10])
         ):
 
@@ -459,15 +461,18 @@ def run(root=ROOT, today=None, dl=None):
 
     issues = []
 
-    successful = set(
-        old.get("completed_openfootball", [])
-    )
+    successful = set()
+    checked = dict(old.get("archive_checked_v2", {}))
+
+    def recently_checked(url, yr):
+        stamp = checked.get(url)
+        return yr < y and stamp and stamp >= (today - timedelta(days=14)).isoformat()
 
     y = base.season_start(today)
 
     # ARCHIWUM PILKI NOZNEJ
 
-    for yr in (y - 1, y):
+    for yr in range(y - HISTORY_SEASONS, y + 1):
 
         for code, league in base.FOOT_LEAGUES.items():
 
@@ -476,7 +481,7 @@ def run(root=ROOT, today=None, dl=None):
                 f"{base.season_label(yr)}/{code}.json"
             )
 
-            if yr < y and url in successful:
+            if recently_checked(url, yr):
                 continue
 
             try:
@@ -491,6 +496,7 @@ def run(root=ROOT, today=None, dl=None):
                 fresh["football"].extend(rows)
 
                 if yr < y and rows:
+                    checked[url] = today.isoformat()
                     successful.add(url)
 
             except Exception as e:
@@ -507,17 +513,20 @@ def run(root=ROOT, today=None, dl=None):
     try:
 
         base.in_window = lambda d, t: (
-            t - timedelta(days=365)
+            t - timedelta(days=HISTORY_DAYS)
             <= base.iso_day(d)
             <= t
         )
 
-        for yr in (y - 1, y):
+        for yr in range(y - HISTORY_SEASONS, y + 1):
 
             url = (
                 base.NBA_DATA
                 + f"game_logs_{base.season_label(yr)}.parquet"
             )
+
+            if recently_checked(url, yr):
+                continue
 
             try:
 
@@ -530,6 +539,9 @@ def run(root=ROOT, today=None, dl=None):
                 )
 
                 fresh["nba"].extend(rows)
+
+                if yr < y and rows:
+                    checked[url] = today.isoformat()
 
                 if yr == y and rows:
 
@@ -561,6 +573,23 @@ def run(root=ROOT, today=None, dl=None):
                 f"NHL: {str(e)[:120]}"
             )
 
+        # Previous championships use the same validated session-table parser.
+        # Older editions may have a different layout; never guess scores.
+        dart_year = today.year + (today.month >= 11)
+        for yr in range(dart_year - HISTORY_SEASONS, dart_year + 1):
+            url = base.wiki_url(f"{yr} PDC World Darts Championship")
+            if yr < dart_year and checked.get(url, "") >= (today - timedelta(days=14)).isoformat():
+                continue
+            try:
+                rows = [r for r in base.dart_rows(dl.wiki(url), url, today) if valid(r)]
+                if not rows:
+                    raise ValueError("No compatible finished matches")
+                fresh["dart"].extend(rows)
+                if yr < dart_year:
+                    checked[url] = today.isoformat()
+            except Exception as e:
+                issues.append(f"Dart {yr}: {str(e)[:120]}")
+
     finally:
 
         base.in_window = original_window
@@ -583,9 +612,12 @@ def run(root=ROOT, today=None, dl=None):
     ol_new = []
     ol_errors = []
 
-    for code, league in OL_LEAGUES.items():
+    for yr in range(y - HISTORY_SEASONS, y + 1):
+      for code, league in OL_LEAGUES.items():
 
-        url = f"{OL_BASE}/{code}/{y}"
+        url = f"{OL_BASE}/{code}/{yr}"
+        if recently_checked(url, yr):
+            continue
 
         try:
 
@@ -603,6 +635,8 @@ def run(root=ROOT, today=None, dl=None):
                 )
 
             ol_new.extend(rows)
+            if yr < y:
+                checked[url] = today.isoformat()
 
         except Exception as e:
 
@@ -659,6 +693,8 @@ def run(root=ROOT, today=None, dl=None):
 
             "completed_openfootball":
                 sorted(successful),
+            "archive_checked_v2": checked,
+            "history_days": HISTORY_DAYS,
 
             "nba_player_source":
                 "https://huggingface.co/datasets/cbratkovics/nba-game-logs",
@@ -688,3 +724,4 @@ def run(root=ROOT, today=None, dl=None):
 
 if __name__ == "__main__":
     run()
+

@@ -697,6 +697,8 @@ def run(root=ROOT, today=None):
 
     ol = h.load(root / "football_openligadb.json")
 
+    wiki = h.load(root / "football_wiki_results.json")
+
     extra = h.load(root / "extras.json")
 
     dart = h.load(root / "dart_openligadb.json")
@@ -728,6 +730,7 @@ def run(root=ROOT, today=None):
         [
             ("OpenFootball", hist["football"]),
             ("OpenLigaDB", ol.get("matches", [])),
+                ("Wikipedia results grid", wiki.get("matches", [])),
             ("La Liga", extra.get("laliga", []))
         ]
     )
@@ -761,7 +764,7 @@ def run(root=ROOT, today=None):
     today_key = today.isoformat()
 
     start = (
-        today - timedelta(days=90)
+        today - timedelta(days=366)
     ).isoformat()
 
     snapshots = {
@@ -853,3 +856,4 @@ def run(root=ROOT, today=None):
 
 if __name__ == "__main__":
     run()
+
