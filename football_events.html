@@ -2,45 +2,50 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sport Analytics — Archiwum piłkarskie</title>
+<link rel="stylesheet" href="./theme.css">
 
 <style>
 :root{
     color-scheme:dark;
     --panel:#141414;
     --edge:#303030;
-    --muted:#aaa;
+    --muted:#b0b0b8;
     --accent:#a99cff;
+    --win:#57df9b;
+    --loss:#ff8585;
 }
 
 *{box-sizing:border-box}
 
 body{
     margin:0;
-    background:#000;
-    color:#fff;
-    font:14px/1.6 system-ui,sans-serif;
+    background:#090909;
+    color:#f4f4f5;
+    font:15px/1.5 system-ui,sans-serif;
 }
 
 header{
-    background:#080808;
+    background:#101010;
     border-bottom:1px solid var(--edge);
 }
 
 main,.inside{
-    max-width:1450px;
+    max-width:1350px;
     margin:auto;
-    padding:20px 24px;
+    padding:20px;
+}
+
+.inside,.toolbar,nav{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
 }
 
 .inside,.toolbar{
-    display:flex;
-    align-items:center;
     justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
 }
 
 .brand{
@@ -48,12 +53,15 @@ main,.inside{
     font-weight:800;
 }
 
-nav{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
+h1{
+    font-size:clamp(28px,4vw,36px);
+    margin:0;
 }
 
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:17px;margin:16px 0 10px}
+
+p,small,label{color:var(--muted)}
 a{color:var(--accent)}
 
 nav a{
@@ -68,24 +76,12 @@ nav a.active{
     border-color:var(--accent);
 }
 
-h1{
-    font-size:clamp(28px,4vw,40px);
-    margin:0;
-}
-
-h2{font-size:21px;margin:0 0 12px}
-h3{margin:15px 0 8px}
-
-p,label,small{
-    color:var(--muted);
-}
-
 .panel{
     margin:16px 0;
     background:var(--panel);
     border:1px solid var(--edge);
-    padding:20px;
-    border-radius:16px;
+    padding:18px;
+    border-radius:15px;
 }
 
 .filters,.metrics{
@@ -99,12 +95,13 @@ label{
     display:flex;
     flex-direction:column;
     gap:5px;
+    font-size:13px;
 }
 
 input,select,button{
     font:inherit;
     color:#fff;
-    background:#1a1a1a;
+    background:#1c1c1c;
     border:1px solid var(--edge);
     border-radius:8px;
     padding:10px;
@@ -120,7 +117,7 @@ button:hover,button:focus-visible{
 }
 
 .metric{
-    padding:12px;
+    padding:14px;
     background:#1b1b1b;
     border:1px solid var(--edge);
     border-radius:10px;
@@ -128,46 +125,36 @@ button:hover,button:focus-visible{
 
 .metric strong{
     display:block;
-    color:var(--accent);
-    font-size:24px;
+    font-size:25px;
+    font-variant-numeric:tabular-nums;
 }
 
 .metric small{display:block}
+
+.win{color:var(--win)!important}
+.loss{color:var(--loss)!important}
+.draw{color:var(--muted)!important}
+.warning{color:#facc15}
 
 .table{overflow:auto}
 
 table{
     width:100%;
     border-collapse:collapse;
-    min-width:580px;
+    min-width:400px;
 }
 
 th,td{
     text-align:left;
-    padding:10px;
+    padding:11px 9px;
     border-bottom:1px solid var(--edge);
-    white-space:nowrap;
     font-variant-numeric:tabular-nums;
 }
 
-th{color:var(--muted)}
-
-.win{
-    color:#4ade80;
-    font-weight:800;
+th{
+    color:var(--muted);
+    font-size:13px;
 }
-
-.loss{
-    color:#f87171;
-    font-weight:800;
-}
-
-.draw{
-    color:#aaa;
-    font-weight:800;
-}
-
-.warning{color:#facc15}
 
 .comparison table{
     min-width:0;
@@ -175,9 +162,50 @@ th{color:var(--muted)}
 }
 
 .comparison td,.comparison th{
-    white-space:normal;
     overflow-wrap:anywhere;
 }
+
+details{margin-top:12px}
+
+summary{
+    cursor:pointer;
+    padding:9px 0;
+    font-weight:600;
+}
+
+.match{
+    border-bottom:1px solid var(--edge);
+    padding-bottom:10px;
+}
+
+.match summary{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    list-style:none;
+}
+
+.match summary small{
+    display:block;
+    font-weight:400;
+}
+
+.match summary strong{
+    white-space:nowrap;
+    font-size:19px;
+}
+
+.match summary::after{
+    content:"＋";
+    color:var(--muted);
+}
+
+.match[open] summary::after{
+    content:"−";
+}
+
+[hidden]{display:none!important}
 
 @media(max-width:600px){
 
@@ -195,35 +223,36 @@ th{color:var(--muted)}
 <body>
 
 <header>
+
 <div class="inside">
 
-<div class="brand">Sport Analytics</div>
+    <div class="brand">Sport Analytics</div>
 
-<nav>
-    <a href="index.html">Profile</a>
-    <a href="leagues.html">Ligi i TOP 5</a>
-    <a href="analysis.html">Terminarz / H2H</a>
-    <a href="match_center.html">Centrum meczowe</a>
-    <a href="tennis.html">Tenis</a>
-    <a href="football_events.html" class="active">
-        Archiwum piłkarskie
-    </a>
-</nav>
+    <nav>
+        <a href="index.html">Profile</a>
+        <a href="leagues.html">Ligi i TOP 5</a>
+        <a href="analysis.html">Terminarz / H2H</a>
+        <a href="match_center.html">Centrum meczowe</a>
+        <a href="tennis.html">Tenis</a>
+        <a href="football_events.html" class="active">
+            Archiwum piłkarskie
+        </a>
+    </nav>
 
 </div>
+
 </header>
 
 <main>
 
-<h1>Piłka nożna — archiwum zdarzeń</h1>
+<h1>Archiwum piłkarskie</h1>
 
 <p id="status" role="status">
     Wczytywanie danych…
 </p>
 
 <p class="warning">
-    Sezon 2017/18. Dane historyczne,
-    nie bieżąca forma klubów.
+    Sezon 2017/18. Dane historyczne, nie aktualna forma klubów.
     Nie są używane do rankingu dnia.
 </p>
 
@@ -233,39 +262,41 @@ th{color:var(--muted)}
 
 <div class="filters">
 
-<label>
-    Liga
-    <select id="league"></select>
-</label>
+    <label>
+        Liga
+        <select id="league"></select>
+    </label>
 
-<label>
-    Wyszukiwanie
-    <input id="search" type="search" placeholder="Nazwa klubu">
-</label>
+    <label>
+        Wyszukiwanie
+        <input id="search" type="search" placeholder="Nazwa klubu">
+    </label>
 
-<label>
-    Klub
-    <select id="club"></select>
-</label>
+    <label>
+        Klub
+        <select id="club"></select>
+    </label>
 
-<label>
-    Miejsce
-    <select id="venue">
-        <option value="">Wszystkie</option>
-        <option value="home">Dom</option>
-        <option value="away">Wyjazd</option>
-    </select>
-</label>
+    <label>
+        Miejsce
 
-<label>
-    Zakres archiwum
-    <select id="window">
-        <option value="0">Cały sezon</option>
-        <option value="5">Ostatnie 5</option>
-        <option value="10">Ostatnie 10</option>
-        <option value="20">Ostatnie 20</option>
-    </select>
-</label>
+        <select id="venue">
+            <option value="">Wszystkie</option>
+            <option value="home">Dom</option>
+            <option value="away">Wyjazd</option>
+        </select>
+    </label>
+
+    <label>
+        Zakres archiwum
+
+        <select id="window">
+            <option value="0">Cały sezon</option>
+            <option value="5">Ostatnie 5</option>
+            <option value="10" selected>Ostatnie 10</option>
+            <option value="20">Ostatnie 20</option>
+        </select>
+    </label>
 
 </div>
 
@@ -275,19 +306,61 @@ th{color:var(--muted)}
 
 <div id="metrics" class="metrics"></div>
 
-<h3>Średnie klubu i rywali</h3>
+<h3>Średnio na mecz</h3>
 
-<div id="opponents" class="table"></div>
+<div id="basic" class="metrics"></div>
+
+<details>
+
+    <summary>
+        Pozostałe statystyki — podania, kartki i strzały
+    </summary>
+
+    <div id="advanced" class="metrics"></div>
+
+</details>
+
+<details>
+
+    <summary>Średnie klubu i rywali</summary>
+
+    <div id="opponents" class="table"></div>
+
+</details>
 
 </section>
+
+
+<section class="panel">
+
+<h2>Historia spotkań</h2>
+
+<p>
+    Wyniki od strony wybranego klubu.
+    Kliknij mecz, aby rozwinąć statystyki obu stron.
+</p>
+
+<p>
+    <span class="win">Wygrana</span> ·
+    <span class="loss">Przegrana</span> ·
+    <span class="draw">Remis</span>
+</p>
+
+<div id="history"></div>
+
+</section>
+
 
 <section class="panel comparison">
 
 <h2>Porównanie klubów</h2>
 
 <label>
+
     Drugi klub z tej samej ligi
+
     <select id="club2"></select>
+
 </label>
 
 <p>
@@ -296,7 +369,16 @@ th{color:var(--muted)}
 
 <div id="compare"></div>
 
+<details>
+
+    <summary>Rozszerzone porównanie</summary>
+
+    <div id="compareExtra"></div>
+
+</details>
+
 </section>
+
 
 <section class="panel">
 
@@ -304,185 +386,231 @@ th{color:var(--muted)}
 
 <div class="filters">
 
-<label>
-    Statystyka
-    <select id="metric"></select>
-</label>
+    <label>
 
-<label>
-    Kolejność
-    <select id="order">
-        <option value="desc">Najwyższa średnia</option>
-        <option value="asc">Najniższa średnia</option>
-    </select>
-</label>
+        Statystyka
+
+        <select id="metric"></select>
+
+    </label>
+
+    <label>
+
+        Kolejność
+
+        <select id="order">
+            <option value="desc">Najwyższa średnia</option>
+            <option value="asc">Najniższa średnia</option>
+        </select>
+
+    </label>
 
 </div>
 
 <p>
-    Ranking opisowy, nie prognoza zwycięstwa.
-    Liczony na podstawie wybranego zakresu sezonu
-    dla każdego klubu.
+    Ranking opisowy dla wybranego okresu sezonu, nie prognoza.
 </p>
 
 <div id="ranking" class="table"></div>
 
 </section>
 
-<section class="panel">
-
-<h2>Historia spotkań</h2>
-
-<p>
-    Wyniki od strony wybranego klubu.
-    Kliknij mecz, aby rozwinąć statystyki jego rywala.
-</p>
-
-<div id="history" class="table"></div>
-
-<div id="detail" class="comparison"></div>
-
-</section>
 
 <section class="panel">
 
-<h2>Źródło i pokrycie danych</h2>
+<details>
+
+<summary>Źródła i kompletność danych</summary>
 
 <div id="coverage" class="table"></div>
 
 <p>
     Wyscout / Pappalardo et al. (2019) ·
+
     <a href="https://doi.org/10.6084/m9.figshare.c.4415000">
         Zbiór danych
     </a> ·
+
     <a href="https://doi.org/10.1038/s41597-019-0247-7">
         Publikacja naukowa
     </a> ·
+
     <a href="https://creativecommons.org/licenses/by/4.0/">
         CC BY 4.0
     </a>.
 </p>
 
 <p>
-    Wartości zostały przeliczone z archiwum zdarzeń.
-    Faule obejmują też inne przewinienia.
+    Faule obejmują również inne przewinienia.
     Celne strzały oznaczają znacznik Wyscout,
     a nie oficjalne statystyki strzałów na bramkę.
-    Brak danych xG.
+    Brak xG.
     Celność podań obejmuje zdarzenia typu podanie,
     bez doliczania rzutów wolnych i rożnych.
+    Brak danych oznacza „—”, nie zero.
 </p>
+
+</details>
 
 </section>
 
 </main>
 
+
 <script>
+
 "use strict";
 
 const $ = id => document.getElementById(id);
 
 let clubs = [];
+
 let byId = new Map();
-let currentRows = [];
+
 
 const F = [
+
     ["goals","Gole"],
+
     ["corners","Rzuty rożne"],
+
     ["foul_events","Faule i przewinienia"],
+
     ["shots","Strzały"],
-    ["accurate_shots","Strzały celne wg tagu"],
+
+    ["accurate_shots","Celne strzały wg tagu Wyscout"],
+
     ["yellow_cards","Żółte kartki"],
+
     ["second_yellows","Drugie żółte kartki"],
+
     ["red_cards","Bezpośrednie czerwone kartki"],
+
     ["passes","Podania"],
+
     ["accurate_passes","Celne podania"],
+
     ["pass_accuracy_pct","Celność podań (%)"]
 ];
 
+
 const K = c => c.league+":"+c.id;
 
+
 const fmt = v => v == null
+
     ? "—"
+
     : Number(v).toLocaleString("pl-PL",{
+
         maximumFractionDigits:2
     });
 
+
 const norm = s => String(s || "")
+
     .normalize("NFD")
+
     .replace(/[\u0300-\u036f]/g,"")
+
     .toLowerCase();
+
+
+const valid = v =>
+
+    typeof v === "number"
+
+    && Number.isFinite(v);
+
+
+const result = r =>
+
+    valid(r.goals)
+
+    && valid(r.conceded);
+
+
+const ratio = (a,b) =>
+
+    valid(a) && valid(b) && b > 0
+
+        ? 100*a/b
+
+        : null;
 
 
 function el(tag,text,cls){
 
     const e = document.createElement(tag);
 
-    if(text != null)e.textContent = text;
-    if(cls)e.className = cls;
+    if(text != null){
+
+        e.textContent = String(text);
+    }
+
+    if(cls){
+
+        e.className = cls;
+    }
 
     return e;
 }
 
 
-function opt(value,label){
+function opt(v,l){
 
-    const e = el("option",label);
+    const e = el("option",l);
 
-    e.value = value;
+    e.value = v;
 
     return e;
 }
 
 
-function tbl(where,headers,rows,click){
+function tbl(where,headers,rows){
+
+    if(!rows.length){
+
+        where.replaceChildren(
+
+            el("p","Brak danych.")
+        );
+
+        return;
+    }
 
     const t = el("table");
+
     const head = el("thead");
+
     const tr = el("tr");
+
     const body = el("tbody");
 
     for(const h of headers){
+
         tr.append(el("th",h));
     }
 
     head.append(tr);
+
     t.append(head);
 
-    rows.forEach((row,i) => {
+    for(const row of rows){
 
         const line = el("tr");
 
-        for(const cell of row){
+        for(const c of row){
 
-            if(Array.isArray(cell)){
-                line.append(el("td",cell[0],cell[1]));
-            }else{
-                line.append(el("td",cell));
-            }
-        }
-
-        if(click){
-
-            const d = el("td");
-            const b = el("button","Szczegóły");
-
-            b.onclick = () => click(i);
-
-            d.append(b);
-            line.append(d);
+            line.append(el("td",c));
         }
 
         body.append(line);
-    });
+    }
 
     t.append(body);
 
     where.replaceChildren(t);
-
-    if(!rows.length){
-        where.append(el("p","Brak danych."));
-    }
 }
 
 
@@ -491,10 +619,15 @@ function choose(select,query="",exclude=""){
     const old = select.value;
 
     const list = clubs.filter(c =>
-        c.league === $("league").value &&
-        K(c) !== exclude &&
-        norm(c.name).includes(norm(query))
+
+        c.league === $("league").value
+
+        && K(c) !== exclude
+
+        && norm(c.name).includes(norm(query))
+
     ).sort((a,b) =>
+
         a.name.localeCompare(b.name)
     );
 
@@ -502,18 +635,14 @@ function choose(select,query="",exclude=""){
 
         opt("","Wybierz klub"),
 
-        ...list.map(c =>
-            opt(K(c),c.name)
-        )
+        ...list.map(c => opt(K(c),c.name))
     );
 
     if(list.some(c => K(c) === old)){
 
         select.value = old;
 
-    }else if(
-        select.id === "club" && list.length
-    ){
+    }else if(select.id === "club" && list.length){
 
         select.value = K(list[0]);
     }
@@ -522,11 +651,13 @@ function choose(select,query="",exclude=""){
 
 function filtered(c){
 
-    if(!c)return [];
+    if(!c) return [];
 
-    const rows = c.history.filter(r =>
-        !$("venue").value ||
-        r.venue === $("venue").value
+    const rows = (c.history || []).filter(r =>
+
+        !$("venue").value
+
+        || r.venue === $("venue").value
     );
 
     const n = Number($("window").value);
@@ -538,152 +669,263 @@ function filtered(c){
 function summarize(rows,opponent=false){
 
     const out = {
+
         matches:rows.length
     };
 
     const raw = rows.map(r =>
+
         opponent
-        ? {...r.against,goals:r.conceded}
-        : r
+
+            ? {
+                ...(r.against || {}),
+                goals:r.conceded
+            }
+
+            : r
     );
 
     for(const [f] of F){
 
         const values = raw
+
             .map(r => r[f])
-            .filter(v =>
-                typeof v === "number" &&
-                Number.isFinite(v)
-            );
+
+            .filter(valid);
 
         out[f] = values.length
+
             ? values.reduce((a,b) => a+b,0)/values.length
+
             : null;
     }
 
-    const passes = raw.reduce(
-        (n,r) => n+(r.passes || 0),0
+    const paired = raw.filter(r =>
+
+        valid(r.passes)
+
+        && valid(r.accurate_passes)
+
+        && r.passes > 0
     );
 
-    out.pass_accuracy_pct = passes
-        ? 100*raw.reduce(
-            (n,r) => n+(r.accurate_passes || 0),0
-        )/passes
+    const total = paired.reduce(
+
+        (s,r) => s+r.passes,0
+    );
+
+    out.pass_accuracy_pct = total
+
+        ? 100*paired.reduce(
+
+            (s,r) => s+r.accurate_passes,0
+
+        )/total
+
         : null;
 
     return out;
 }
 
 
-function metric(label,v){
+function metric(where,label,v,cls){
 
-    const card = el("div",null,"metric");
+    const c = el("div",null,"metric");
 
-    card.append(
+    c.append(
+
         el("small",label),
-        el("strong",fmt(v))
+
+        el("strong",v,cls)
     );
 
-    $("metrics").append(card);
+    where.append(c);
 }
 
 
-function ratio(a,b){
+function display(f,v){
 
-    return b ? 100*a/b : null;
+    return fmt(v) + (
+
+        f === "pass_accuracy_pct" && v != null
+
+            ? "%"
+
+            : ""
+    );
 }
 
 
-function detail(i){
+function matchCard(c,r){
 
-    const r = currentRows[i];
+    const d = el("details",null,"match");
 
-    if(!r)return;
+    const summary = el("summary");
 
-    const box = $("detail");
+    const left = el("div");
 
-    const p = byId.get($("club").value);
+    left.append(
 
-    box.replaceChildren(
         el(
-            "h3",
-            p.name+" — "+r.opponent+" · "+r.date
-        )
+            "small",
+
+            (r.date || "—")+" · "+(
+
+                r.venue === "home"
+
+                    ? "Dom"
+
+                    : r.venue === "away"
+
+                    ? "Wyjazd"
+
+                    : "—"
+            )
+        ),
+
+        el("span",r.opponent || "—")
     );
 
-    const div = el("div");
+    const cl = !result(r)
 
-    box.append(div);
+        ? "draw"
+
+        : r.goals > r.conceded
+
+        ? "win"
+
+        : r.goals < r.conceded
+
+        ? "loss"
+
+        : "draw";
+
+
+    const right = el(
+
+        "strong",
+
+        result(r) ? r.goals+":"+r.conceded : "—",
+
+        cl
+    );
+
+    summary.append(left,right);
+
+    d.append(summary);
+
+    const box = el("div",null,"comparison");
+
+    const opp = {
+
+        ...(r.against || {}),
+
+        goals:r.conceded
+    };
 
     tbl(
 
-        div,
+        box,
 
-        [p.name,"Statystyka",r.opponent],
+        [
+            "Statystyka",
+            c.name,
+            r.opponent || "Rywal"
+        ],
 
         F.map(([f,l]) => [
 
-            fmt(
-                f === "pass_accuracy_pct"
-                ? ratio(r.accurate_passes,r.passes)
-                : r[f]
-            ),
-
             l,
 
-            fmt(
-                f === "goals"
-                ? r.conceded
-                : f === "pass_accuracy_pct"
-                ? ratio(
-                    r.against.accurate_passes,
-                    r.against.passes
-                )
-                : r.against[f]
+            display(
+
+                f,
+
+                f === "pass_accuracy_pct"
+
+                    ? ratio(r.accurate_passes,r.passes)
+
+                    : r[f]
+            ),
+
+            display(
+
+                f,
+
+                f === "pass_accuracy_pct"
+
+                    ? ratio(opp.accurate_passes,opp.passes)
+
+                    : opp[f]
             )
         ])
     );
+
+    d.append(box);
+
+    return d;
 }
 
 
 function compare(){
 
     const a = byId.get($("club").value);
+
     const b = byId.get($("club2").value);
 
     $("compare").replaceChildren();
 
+    $("compareExtra").replaceChildren();
+
+
     if(!a || !b || K(a) === K(b)){
 
         $("compare").append(
+
             el("p","Wybierz drugi klub.")
         );
 
         return;
     }
 
+
     const x = summarize(filtered(a));
+
     const y = summarize(filtered(b));
+
+
+    const rows = fs => fs.map(([f,l]) => [
+
+        l,
+
+        display(f,x[f]),
+
+        display(f,y[f])
+    ]);
+
 
     tbl(
 
         $("compare"),
 
-        [a.name,"Statystyka",b.name],
+        ["Statystyka",a.name,b.name],
 
         [
-            [
-                ""+x.matches,
-                "Mecze",
-                ""+y.matches
-            ],
 
-            ...F.map(([f,l]) => [
-                fmt(x[f]),
-                l,
-                fmt(y[f])
-            ])
+            ["Mecze",x.matches,y.matches],
+
+            ...rows(F.slice(0,4))
         ]
+    );
+
+
+    tbl(
+
+        $("compareExtra"),
+
+        ["Statystyka",a.name,b.name],
+
+        rows(F.slice(4))
     );
 }
 
@@ -693,43 +935,57 @@ function ranking(){
     const f = $("metric").value;
 
     const sign = $("order").value === "asc"
+
         ? 1
+
         : -1;
+
 
     const list = clubs
 
-        .filter(c =>
-            c.league === $("league").value
-        )
+        .filter(c => c.league === $("league").value)
 
         .map(c => ({
+
             name:c.name,
+
             s:summarize(filtered(c))
         }))
 
         .filter(c => c.s[f] != null)
 
         .sort((a,b) =>
-            sign*(a.s[f]-b.s[f]) ||
-            a.name.localeCompare(b.name)
+
+            sign*(a.s[f]-b.s[f])
+
+            || a.name.localeCompare(b.name)
         );
+
 
     tbl(
 
         $("ranking"),
 
         [
+
             "Miejsce",
+
             "Klub",
+
             "Mecze",
+
             "Wartość"
         ],
 
         list.map((c,i) => [
+
             i+1,
+
             c.name,
+
             c.s.matches,
-            fmt(c.s[f])
+
+            display(f,c.s[f])
         ])
     );
 }
@@ -739,29 +995,159 @@ function render(){
 
     const c = byId.get($("club").value);
 
-    currentRows = filtered(c);
+    const rows = filtered(c);
+
+    const a = summarize(rows);
+
+    const b = summarize(rows,true);
+
+    const completed = rows.filter(result);
+
+
+    const w = completed.filter(r =>
+
+        r.goals > r.conceded
+
+    ).length;
+
+
+    const d = completed.filter(r =>
+
+        r.goals === r.conceded
+
+    ).length;
+
+
+    const l = completed.filter(r =>
+
+        r.goals < r.conceded
+
+    ).length;
+
 
     $("clubName").textContent = c
+
         ? c.name
+
         : "Brak klubu";
 
+
     $("sample").textContent =
-        currentRows.length+
-        " spotkań w wybranym zakresie";
 
-    $("metrics").replaceChildren();
-    $("detail").replaceChildren();
+        rows.length
 
-    const a = summarize(currentRows);
+        +" spotkań w wybranym zakresie sezonu 2017/18.";
 
-    const b = summarize(currentRows,true);
+
+    for(const id of [
+
+        "metrics",
+
+        "basic",
+
+        "advanced",
+
+        "history"
+
+    ]){
+
+        $(id).replaceChildren();
+    }
+
 
     if(c){
 
-        for(const [f,l] of F){
-            metric(l,a[f]);
+        metric(
+
+            $("metrics"),
+
+            "Mecze z wynikiem",
+
+            completed.length
+        );
+
+        metric(
+
+            $("metrics"),
+
+            "Wygrane",
+
+            w,
+
+            "win"
+        );
+
+        metric(
+
+            $("metrics"),
+
+            "Remisy",
+
+            d,
+
+            "draw"
+        );
+
+        metric(
+
+            $("metrics"),
+
+            "Przegrane",
+
+            l,
+
+            "loss"
+        );
+
+        metric(
+
+            $("metrics"),
+
+            "Skuteczność wygranych",
+
+            completed.length
+
+                ? fmt(100*w/completed.length)+"%"
+
+                : "—"
+        );
+
+
+        for(const [f,label] of F.slice(0,4)){
+
+            metric(
+
+                $("basic"),
+
+                label,
+
+                display(f,a[f])
+            );
+        }
+
+        metric(
+
+            $("basic"),
+
+            "Gole stracone",
+
+            fmt(b.goals)
+        );
+
+
+        for(const [f,label] of F.slice(4)){
+
+            metric(
+
+                $("advanced"),
+
+                label,
+
+                display(f,a[f])
+            );
         }
     }
+
 
     tbl(
 
@@ -770,60 +1156,33 @@ function render(){
         ["Statystyka","Klub","Rywale"],
 
         F.map(([f,l]) => [
+
             l,
-            fmt(a[f]),
-            fmt(b[f])
+
+            display(f,a[f]),
+
+            display(f,b[f])
         ])
     );
 
-    tbl(
 
-        $("history"),
+    if(c && rows.length){
 
-        [
-            "Data",
-            "Przeciwnik",
-            "Miejsce",
-            "Wynik",
-            "Rożne",
-            "Faule",
-            "Strzały",
-            "Żółte kartki",
-            "Mecz"
-        ],
+        for(const r of rows){
 
-        currentRows.map(r => [
+            $("history").append(
 
-            r.date,
+                matchCard(c,r)
+            );
+        }
 
-            r.opponent,
+    }else{
 
-            r.venue === "home"
-            ? "Dom"
-            : "Wyjazd",
+        $("history").append(
 
-            [
-                r.goals+":"+r.conceded,
-
-                r.goals > r.conceded
-                ? "win"
-                : r.goals < r.conceded
-                ? "loss"
-                : "draw"
-            ],
-
-            fmt(r.corners),
-
-            fmt(r.foul_events),
-
-            fmt(r.shots),
-
-            fmt(r.yellow_cards)
-
-        ]),
-
-        detail
-    );
+            el("p","Brak meczów w wybranym zakresie.")
+        );
+    }
 
     compare();
 
@@ -831,44 +1190,49 @@ function render(){
 }
 
 
+function selectClubs(query=""){
+
+    choose(
+
+        $("club"),
+
+        query
+    );
+
+    choose(
+
+        $("club2"),
+
+        "",
+
+        $("club").value
+    );
+
+    render();
+}
+
+
 $("league").onchange = () => {
 
     $("search").value = "";
 
-    choose($("club"));
-
-    choose(
-        $("club2"),
-        "",
-        $("club").value
-    );
-
-    render();
+    selectClubs();
 };
 
 
-$("search").oninput = () => {
+$("search").oninput = () =>
 
-    choose(
-        $("club"),
-        $("search").value
-    );
-
-    choose(
-        $("club2"),
-        "",
-        $("club").value
-    );
-
-    render();
-};
+    selectClubs($("search").value);
 
 
 $("club").onchange = () => {
 
     choose(
+
         $("club2"),
+
         "",
+
         $("club").value
     );
 
@@ -879,9 +1243,11 @@ $("club").onchange = () => {
 $("club2").onchange = compare;
 
 $("venue").onchange = render;
+
 $("window").onchange = render;
 
 $("metric").onchange = ranking;
+
 $("order").onchange = ranking;
 
 
@@ -894,108 +1260,144 @@ $("metric").value = "corners";
 
 
 fetch("./football_events.json",{
-    cache:"no-cache"
-})
 
-.then(r => {
+    cache:"no-cache"
+
+}).then(r => {
 
     if(!r.ok){
+
         throw Error("HTTP "+r.status);
     }
 
     return r.json();
-})
 
-.then(data => {
+}).then(data => {
 
     clubs = Array.isArray(data.clubs)
+
         ? data.clubs
+
         : [];
 
+
     byId = new Map(
+
         clubs.map(c => [K(c),c])
     );
 
+
     const leagues = [
-        ...new Set(
-            clubs.map(c => c.league)
-        )
+
+        ...new Set(clubs.map(c => c.league))
+
     ].sort();
+
 
     $("league").replaceChildren(
 
         ...leagues.map(l => opt(l,l))
     );
 
+
     if(leagues.includes("La Liga")){
+
         $("league").value = "La Liga";
     }
 
+
     const coverage = Array.isArray(data.coverage)
+
         ? data.coverage
+
         : [];
 
+
     const count = coverage.reduce(
-        (n,c) => n+c.matches,0
+
+        (n,c) => n+(c.matches || 0),0
     );
+
 
     $("status").textContent =
 
-        clubs.length+" klubów · "+
-        count+" meczów · "+
+        clubs.length+" klubów · "
 
-        (
+        +count+" meczów · "
+
+        +(
+
             data.complete
-            ? "Kompletne archiwum"
-            : "Archiwum niepełne lub niedostępne"
+
+                ? "Kompletne archiwum"
+
+                : "Archiwum niepełne lub niedostępne"
         );
+
 
     if(!data.complete){
 
         $("status").classList.add("warning");
     }
 
+
     tbl(
 
         $("coverage"),
 
         [
+
             "Liga",
+
             "Mecze dostępne",
+
             "Oczekiwane"
         ],
 
         coverage.map(c => [
+
             c.league,
+
             c.matches,
+
             c.expected
         ])
     );
 
+
     choose($("club"));
 
+
     const real = clubs.find(c =>
-        c.league === $("league").value &&
-        c.name === "Real Madrid"
+
+        c.league === $("league").value
+
+        && c.name === "Real Madrid"
     );
+
 
     if(real){
 
         $("club").value = K(real);
     }
 
+
     choose(
+
         $("club2"),
+
         "",
+
         $("club").value
     );
 
-    render();
-})
 
-.catch(e => {
+    render();
+
+}).catch(e => {
 
     $("status").textContent =
+
         "Nie udało się wczytać archiwum: "+e.message;
 
     $("status").classList.add("warning");
