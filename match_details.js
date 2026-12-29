@@ -3,6 +3,7 @@
 const $=id=>document.getElementById(id);
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const labels={first_half_goals:"Gole w pierwszej połowie",second_half_goals:"Gole w drugiej połowie",corners:"Rzuty rożne",foul_events:"Zdarzenia faulowe",yellow_cards:"Żółte kartki",second_yellows:"Drugie żółte kartki",red_cards:"Czerwone kartki",shots:"Strzały",accurate_shots:"Celne strzały (tagi Wyscout)",passes:"Podania",accurate_passes:"Celne podania",reb:"Zbiórki",oreb:"Zbiórki ofensywne",dreb:"Zbiórki defensywne",ast:"Asysty",stl:"Przechwyty",blk:"Bloki",tov:"Straty",pf:"Faule",fgm:"Trafione rzuty z gry",fga:"Próby rzutów z gry",fg3m:"Trafione trójki",fg3a:"Próby za trzy",ftm:"Trafione wolne",fta:"Próby wolnych",fg_pct:"Skuteczność z gry (%)",fg3_pct:"Skuteczność za trzy (%)",ft_pct:"Skuteczność wolnych (%)",hits:"Uderzenia ciałem",shots_blocked:"Zablokowane strzały",goals_pp:"Gole w przewadze",pim:"Minuty kar",takeaways:"Przejęcia krążka",giveaways:"Straty krążka",faceoff_win_pct:"Wygrane wznowienia (%)",dart_avg:"Średnia z 3 lotek"};
+Object.assign(labels,{pass_accuracy_pct:"Celność podań (%)",shot_accuracy_pct:"Celność strzałów (%)"});
 const sports={football:"Piłka nożna",nba:"NBA",nhl:"NHL",dart:"Dart"};
 const fmt=v=>v==null?"—":Number(v).toLocaleString("pl-PL",{maximumFractionDigits:2});
 const nrm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
@@ -19,6 +20,9 @@ function openMatch(r){
  box.addEventListener("toggle",()=>{
   if(!box.open||box.children.length>1)return;
   if(r.half_time)box.append(el("p","Do przerwy: "+r.half_time));
+  const info=[r.venue?"Stadion: "+r.venue:null,r.city?"Miasto: "+r.city:null,r.attendance?"Frekwencja: "+fmt(r.attendance):null,r.round?"Kolejka: "+r.round:null].filter(Boolean);
+  if(info.length)box.append(el("p",info.join(" · ")));
+  if(r.goal_events?.length){box.append(el("p","Bramki"+(r.goals_complete?"":" · niepełna lista")));for(const g of r.goal_events)box.append(el("p",(g.minute?g.minute+"′ · ":"")+g.score+" · "+(g.scorer||"Strzelec nieznany")+(g.penalty?" · karny":"")+(g.own_goal?" · samobój":"")));}
   const keys=Object.keys(labels).filter(k=>r.stats_home[k]!=null||r.stats_away[k]!=null);
   if(keys.length)box.append(table(["Statystyka","Gospodarze","Goście"],keys.map(k=>[labels[k],fmt(r.stats_home[k]),fmt(r.stats_away[k])])))
   else box.append(el("p","Brak szczegółowych danych. Dostępny tylko potwierdzony wynik."));

@@ -13,7 +13,7 @@ PAGES = [
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
     ("tennis.html", "tennis.html", "Tenis"),
-    ("football_events.html", "football_events.html", "Archiwum piłkarskie"),
+    ("football_events.html", "football_events.html", "Archiwum meczów"),
     ("data_quality.html", "data_quality.html", "Dane i jakość"),
 ]
 
@@ -36,6 +36,8 @@ ASSETS = [
     "data_quality.json",
     "match_details.json",
     "match_details.js",
+    "archive_all.js",
+    "archive_extra.json",
 ]
 
 CSS = """
@@ -241,6 +243,9 @@ def build(root=ROOT):
     for asset in ASSETS:
         shutil.copy2(root / asset, output / asset)
 
+    if (root / "player_logs").is_dir():
+        shutil.copytree(root / "player_logs", output / "player_logs")
+
     for src, dest, _ in PAGES:
         html = (root / src).read_text(encoding="utf-8")
         (output / dest).write_text(inject(html, dest), encoding="utf-8")
@@ -251,7 +256,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.0: pakiet gotowy.")
+    print("Sport Analytics 2.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":

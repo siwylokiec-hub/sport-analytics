@@ -220,6 +220,35 @@ def ol_rows(blob, url, league, today):
         h = m["team1"]["teamName"]
         a = m["team2"]["teamName"]
 
+        # OpenLigaDB goal events and venue data are optional. Never infer absent events.
+        final=tuple(map(int,ft.split(":")))
+        goals={}
+        for g in m.get("goals") or []:
+            pair_score=(g.get("scoreTeam1"),g.get("scoreTeam2"))
+            if not all(type(v) is int and 0<=v<=lim for v,lim in zip(pair_score,final)) or sum(pair_score)==0:
+                continue
+            if g.get("isOvertime") is True:continue
+            item={"score":f"{pair_score[0]}:{pair_score[1]}"}
+            name=g.get("goalGetterName")
+            if isinstance(name,str) and name.strip():item["scorer"]=name.strip()
+            minute=g.get("matchMinute")
+            if type(minute) is int and 0<minute<=130:item["minute"]=minute
+            for src,dst in (("isPenalty","penalty"),("isOwnGoal","own_goal")):
+                if isinstance(g.get(src),bool):item[dst]=g[src]
+            goals[pair_score]=item
+        ordered=sorted(goals,key=sum)
+        # Only claim full goal chronology when every score progresses by one.
+        complete=len(ordered)==sum(final) and all(
+            (pair[0]-prev[0],pair[1]-prev[1]) in ((1,0),(0,1))
+            for prev,pair in zip([(0,0)]+ordered,ordered)
+        ) and (not ordered or ordered[-1]==final)
+        location=m.get("location") or {}
+        group=m.get("group") or {}
+        meta={"goal_events":[goals[k] for k in ordered],"goals_complete":complete}
+        for k,v in (("venue",location.get("locationStadium")),("city",location.get("locationCity")),("round",group.get("groupName")),("kickoff_utc",m.get("matchDateTimeUTC"))):
+            if isinstance(v,str) and v.strip():meta[k]=v.strip()
+        viewers=m.get("numberOfViewers")
+        if type(viewers) is int and viewers>0:meta["attendance"]=viewers
         out.append(
             base.record(
                 "football",
@@ -232,7 +261,8 @@ def ol_rows(blob, url, league, today):
                 "ODbL 1.0",
                 league=league,
                 half_time=ht,
-                event_id=str(m["matchID"])
+                event_id=str(m["matchID"]),
+                **meta
             )
         )
 
@@ -471,6 +501,8 @@ def run(root=ROOT, today=None, dl=None):
 
     successful = set()
     checked = dict(old.get("archive_checked_v2", {}))
+    if not old.get("ol_metadata_v1"):
+        checked={u:v for u,v in checked.items() if not u.startswith(OL_BASE)}
 
     def recently_checked(url, yr):
         stamp = checked.get(url)
@@ -547,6 +579,8 @@ def run(root=ROOT, today=None, dl=None):
                 )
 
                 fresh["nba"].extend(rows)
+                if not rows:
+                    issues.append(f"NBA {yr}: no games passed validation")
 
                 if yr < y and rows:
                     checked[url] = today.isoformat()
@@ -702,6 +736,7 @@ def run(root=ROOT, today=None, dl=None):
             "completed_openfootball":
                 sorted(successful),
             "archive_checked_v2": checked,
+            "ol_metadata_v1": True,
             "history_days": HISTORY_DAYS,
 
             "nba_player_source":

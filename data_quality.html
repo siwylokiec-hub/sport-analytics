@@ -16,6 +16,7 @@
 <div class="scroll"><table><thead><tr><th>Liga</th><th>Wyniki</th><th>Najstarszy</th><th>Najnowszy</th><th>Bez wyniku*</th><th>Sprzeczne</th><th>Nadchodzące</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>* Znane przeszłe spotkania bez potwierdzonego wyniku. Nie obejmuje meczów, których źródła w ogóle nie udostępniły.</p></div>
 <div class="panel"><h2>Uzupełnianie wyników piłki nożnej</h2><ul id="coverage"></ul><h2>Ostrzeżenia pobierania</h2><ul id="warnings"></ul><p>Źródła: <a href="https://github.com/openfootball/football.json">OpenFootball</a>, <a href="https://www.openligadb.de/">OpenLigaDB</a> (ODbL), <a href="https://en.wikipedia.org/">Wikipedia</a> (CC BY-SA). Aktualna data uruchomienia nie oznacza aktualnych wyników we wszystkich ligach.</p></div>
+<div class="panel"><h2>Pokrycie szczegółowych statystyk</h2><p>Wyniki historyczne i statystyki to oddzielne miary. Wyscout 2017/18 podano osobno.</p><div class="scroll"><table><thead><tr><th>Liga</th><th>Wyniki</th><th>Ze statystykami</th><th>Pokrycie</th><th>Najnowszy szczegółowy</th></tr></thead><tbody id="detailedCoverage"></tbody></table></div><p id="playerCoverage"></p></div>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -29,4 +30,17 @@ fetch("./data_quality.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();
  if(!d.warnings.length)$("warnings").append(el("li","Brak zgłoszonych błędów źródeł archiwalnych."));
 }).catch(()=>{$("stamp").textContent="Nie udało się wczytać raportu jakości.";});
 </script>
-</body></html>
+<script>
+Promise.all([fetch("./match_details.json").then(r=>r.json()),fetch("./archive_extra.json").then(r=>r.json())]).then(([a,b])=>{
+ const groups=new Map();
+ for(const data of [a,b])for(const [sport,rows] of Object.entries(data.matches||{}))for(const r of rows){
+ if(!r.score||!["FT","AOT","AP"].includes(r.status))continue;
+ const key=sport+" · "+r.league+(r.archive?" · 2017/18":"");
+ const g=groups.get(key)||{n:0,d:0,latest:""};
+ g.n++;if(Object.keys(r.stats_home||{}).length||Object.keys(r.stats_away||{}).length||r.goal_events?.length){g.d++;if(r.date>g.latest)g.latest=r.date;}groups.set(key,g);
+ }
+ const target=document.getElementById("detailedCoverage");
+ for(const [key,g] of [...groups].sort(([a],[b])=>a.localeCompare(b))){const row=document.createElement("tr");for(const v of [key,g.n,g.d,(100*g.d/g.n).toFixed(1)+"%",g.latest||"—"]){const c=document.createElement("td");c.textContent=v;row.append(c);}target.append(row);}
+}).catch(()=>{document.getElementById("detailedCoverage").textContent="Nie udało się odczytać szczegółów.";});
+fetch("./player_logs/index.json").then(r=>r.json()).then(d=>{let count=Object.values(d.files||{}).reduce((a,b)=>a+b.matches,0);document.getElementById("playerCoverage").textContent="Spotkania z indywidualnymi zestawieniami zawodników NBA/NHL: "+count+"."+(d.warnings?.length?" Ostrzeżenia: "+d.warnings.join("; "):"");}).catch(()=>{document.getElementById("playerCoverage").textContent="Brak raportu zawodników.";});
+</script></body></html>

@@ -50,6 +50,8 @@ def detail(r):
     if sport:
         row["home_id"]=di.club_id(sport,r["league"],r["home"])
         row["away_id"]=di.club_id(sport,r["league"],r["away"])
+    for field in ("goal_events","goals_complete","venue","city","round","kickoff_utc","attendance","date_basis","event_id"):
+        if r.get(field) is not None:row[field]=r[field]
     if r.get("half_time"):
         try:
             a,c=map(int,r["half_time"].split(":"))
@@ -126,6 +128,12 @@ def historical_football(root):
             a,c=number(r.get("goals")),number(r.get("conceded"))
             if a is None or c is None:continue
             out.append({"date":r["date"],"league":club["league"],"home":club["name"],"away":r["opponent"],"score":f"{a}:{c}","status":"FT","archive":True,"source":"https://doi.org/10.6084/m9.figshare.c.4415000","stats_home":{f:v for f in FOOT_FIELDS if (v:=number(r.get(f))) is not None},"stats_away":{f:v for f in FOOT_FIELDS if (v:=number(r.get("against",{}).get(f))) is not None}})
+    for r in out:
+        for side in ("stats_home","stats_away"):
+            st=r[side]
+            for label,made,att in (("pass_accuracy_pct","accurate_passes","passes"),("shot_accuracy_pct","accurate_shots","shots")):
+                v=ratio(st.get(made),st.get(att))
+                if v is not None:st[label]=v
     return out
 
 def run(root=ROOT,today=None,dl=None):

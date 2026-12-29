@@ -10,9 +10,9 @@ from urllib.request import Request, urlopen
 
 OUT = Path("tennis_stats.json")
 ROOT = "https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive"
-YEARS = (2025, 2026)
+YEARS = tuple(range(2021, 2027))
 TOURS = ("atp", "wta")
-VERSION = 1
+VERSION = 2
 
 LICENSE = {
     "author": "Jeff Sackmann",
@@ -135,6 +135,19 @@ def parse(raw, tour, year):
                 "tournament": row.get("tourney_name", ""),
                 "tournament_id": row["tourney_id"],
                 "round": row.get("round", ""),
+                "match_num": row["match_num"],
+                "best_of": number(row.get("best_of")),
+                "rank": number(row.get(("winner_" if i==0 else "loser_")+"rank")),
+                "rank_points": number(row.get(("winner_" if i==0 else "loser_")+"rank_points")),
+                "serve_points": val("svpt"),
+                "first_serve_in": val("1stIn"),
+                "first_serve_won": first,
+                "second_serve_won": second,
+                "service_games": val("SvGms"),
+                "break_points_saved": val("bpSaved"),
+                "break_points_faced": val("bpFaced"),
+                "first_serve_won_pct": ratio(first,val("1stIn")),
+                "second_serve_won_pct": ratio(second, val("svpt")-val("1stIn") if val("svpt") is not None and val("1stIn") is not None and val("svpt")>=val("1stIn") else None),
                 "surface": row.get("surface") or "Unknown",
                 "opponent": names[1-i],
                 "opponent_id": f"{tour}:{ids[1-i]}",
@@ -180,7 +193,8 @@ def summarize(rows):
         "first_serve_pct",
         "serve_points_won_pct",
         "break_points_saved_pct",
-        "minutes"
+        "minutes", "first_serve_won_pct", "second_serve_won_pct",
+        "serve_points", "service_games", "break_points_saved", "break_points_faced"
     ):
         values = [
             r[field] for r in rows
@@ -324,6 +338,15 @@ def main():
 
     data = build()
 
+    if not data["complete"] and OUT.exists():
+        try:
+            previous=json.loads(OUT.read_text(encoding="utf-8"))
+            if previous.get("complete") and previous.get("players"):
+                print("WARNING: preserving previous complete tennis archive after partial fetch")
+                return
+        except (ValueError,OSError):
+            pass
+
     tmp = OUT.with_suffix(".tmp")
 
     tmp.write_text(
@@ -351,3 +374,4 @@ def main():
 
 if __name__ == "__main__":
     main()
+
