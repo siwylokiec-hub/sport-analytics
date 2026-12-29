@@ -24,9 +24,9 @@
       "matched_home": 24,
       "matched_away": 24,
       "expected_past_fixtures": 276,
-      "confirmed": 276,
+      "confirmed": 277,
       "conflicts": 0,
-      "latest_result": "2026-12-26",
+      "latest_result": "2026-12-29",
       "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship"
     },
     {
@@ -20644,6 +20644,22 @@
       "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/pt.1.json",
       "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
       "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga?action=history",
+      "half_time": "",
+      "season": "2026-27"
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Wrexham AFC",
+      "away": "Blackburn Rovers FC",
+      "score": "0:1",
+      "status": "FT",
+      "league": "Championship",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "OpenFootball fixture date; not independently verified",
+      "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.2.json",
+      "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
+      "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship?action=history",
       "half_time": "",
       "season": "2026-27"
     }
