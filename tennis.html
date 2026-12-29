@@ -1,45 +1,51 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sport Analytics — Tenis</title>
+<link rel="stylesheet" href="./theme.css">
 
 <style>
 :root{
     color-scheme:dark;
     --panel:#141414;
     --edge:#303030;
-    --muted:#aaa;
+    --muted:#b0b0b8;
     --accent:#a99cff;
+    --win:#57df9b;
+    --loss:#ff8585;
 }
 
 *{box-sizing:border-box}
 
 body{
     margin:0;
-    background:#000;
-    color:#fff;
-    font:14px/1.6 system-ui,sans-serif;
+    background:#090909;
+    color:#f4f4f5;
+    font:15px/1.5 system-ui,sans-serif;
 }
 
 header{
-    background:#080808;
+    background:#101010;
     border-bottom:1px solid var(--edge);
 }
 
 main,.inside{
-    max-width:1450px;
+    max-width:1350px;
     margin:auto;
-    padding:20px 24px;
+    padding:20px;
+}
+
+.inside,.toolbar,nav,.favs{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
 }
 
 .inside,.toolbar{
-    display:flex;
-    align-items:center;
     justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
 }
 
 .brand{
@@ -47,12 +53,15 @@ main,.inside{
     font-weight:800;
 }
 
-nav{
-    display:flex;
-    gap:8px;
-    flex-wrap:wrap;
+h1{
+    font-size:clamp(28px,4vw,36px);
+    margin:0;
 }
 
+h2{font-size:20px;margin:0 0 12px}
+h3{font-size:17px;margin:16px 0 10px}
+
+p,small,label{color:var(--muted)}
 a{color:var(--accent)}
 
 nav a{
@@ -67,24 +76,12 @@ nav a.active{
     border-color:var(--accent);
 }
 
-h1{
-    font-size:clamp(28px,4vw,40px);
-    margin:0;
-}
-
-h2{font-size:21px;margin:0 0 12px}
-h3{margin:15px 0 8px}
-
-p,label,small{
-    color:var(--muted);
-}
-
 .panel{
     margin:16px 0;
     background:var(--panel);
     border:1px solid var(--edge);
-    padding:20px;
-    border-radius:16px;
+    padding:18px;
+    border-radius:15px;
 }
 
 .filters,.metrics{
@@ -98,12 +95,13 @@ label{
     display:flex;
     flex-direction:column;
     gap:5px;
+    font-size:13px;
 }
 
 input,select,button{
     font:inherit;
     color:#fff;
-    background:#1a1a1a;
+    background:#1c1c1c;
     border:1px solid var(--edge);
     border-radius:8px;
     padding:10px;
@@ -124,7 +122,7 @@ button:disabled{
 }
 
 .metric{
-    padding:12px;
+    padding:14px;
     background:#1b1b1b;
     border:1px solid var(--edge);
     border-radius:10px;
@@ -132,48 +130,35 @@ button:disabled{
 
 .metric strong{
     display:block;
-    color:var(--accent);
     font-size:24px;
+    font-variant-numeric:tabular-nums;
 }
 
 .metric small{display:block}
+
+.win{color:var(--win)!important}
+.loss{color:var(--loss)!important}
+.star,.warning{color:#facc15}
 
 .table{overflow:auto}
 
 table{
     width:100%;
     border-collapse:collapse;
-    min-width:620px;
+    min-width:520px;
 }
 
 th,td{
     text-align:left;
-    padding:10px;
+    padding:11px 9px;
     border-bottom:1px solid var(--edge);
-    white-space:nowrap;
     font-variant-numeric:tabular-nums;
 }
 
-th{color:var(--muted)}
-
-.win{
-    color:#4ade80;
-    font-weight:800;
+th{
+    color:var(--muted);
+    font-size:13px;
 }
-
-.loss{
-    color:#f87171;
-    font-weight:800;
-}
-
-.favs{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-}
-
-.star{color:#facc15}
-.warning{color:#facc15}
 
 .compare table{
     min-width:0;
@@ -181,15 +166,44 @@ th{color:var(--muted)}
 }
 
 .compare td,.compare th{
-    white-space:normal;
     overflow-wrap:anywhere;
+}
+
+.game{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) auto;
+    gap:12px;
+    align-items:center;
+    border-bottom:1px solid var(--edge);
+    padding:12px 0;
+}
+
+.game small{display:block}
+
+.game strong{
+    display:block;
+    font-size:17px;
+}
+
+.result{text-align:right}
+
+details{margin-top:15px}
+
+summary{
+    cursor:pointer;
+    color:#f4f4f5;
+    padding:8px 0;
+    font-weight:600;
 }
 
 [hidden]{display:none!important}
 
 @media(max-width:600px){
+
     main,.inside{padding:12px}
+
     .panel{padding:12px}
+
     .filters,.metrics{
         grid-template-columns:repeat(2,minmax(0,1fr));
     }
@@ -200,19 +214,21 @@ th{color:var(--muted)}
 <body>
 
 <header>
+
 <div class="inside">
 
-<div class="brand">Sport Analytics</div>
+    <div class="brand">Sport Analytics</div>
 
-<nav>
-    <a href="index.html">Profile</a>
-    <a href="leagues.html">Ligi i TOP 5</a>
-    <a href="analysis.html">Terminarz / H2H</a>
-    <a href="match_center.html">Centrum meczowe</a>
-    <a href="tennis.html" class="active">Tenis</a>
-</nav>
+    <nav>
+        <a href="index.html">Profile</a>
+        <a href="leagues.html">Ligi i TOP 5</a>
+        <a href="analysis.html">Terminarz / H2H</a>
+        <a href="match_center.html">Centrum meczowe</a>
+        <a href="tennis.html" class="active">Tenis</a>
+    </nav>
 
 </div>
+
 </header>
 
 <main>
@@ -224,157 +240,219 @@ th{color:var(--muted)}
 </p>
 
 <p class="warning">
-    Dane historyczne, nie wyniki na żywo.
-    Daty oznaczają początek turnieju,
-    nie dokładny termin meczu.
-    Kolejność spotkań w obrębie turnieju
-    jest przybliżona.
+    Archiwum wyników, nie dane na żywo.
+    Daty oznaczają początek turnieju;
+    kolejność meczów w jego obrębie jest przybliżona.
 </p>
+
 
 <section class="panel">
 
-<h2>Ulubieni zawodnicy</h2>
+    <h2>Ulubieni zawodnicy</h2>
 
-<div id="favorites" class="favs"></div>
+    <div id="favorites" class="favs"></div>
 
-<p><small>
-    Ulubieni są zapisywani w tej przeglądarce.
-</small></p>
+    <small>Ulubieni są zapisywani w tej przeglądarce.</small>
 
 </section>
 
+
 <section class="panel">
 
-<h2>Profile zawodników</h2>
+<h2>Wybierz zawodnika</h2>
 
 <div class="filters">
 
-<label>
-    Rozgrywki
-    <select id="tour">
-        <option>ATP</option>
-        <option>WTA</option>
-    </select>
-</label>
+    <label>
+        Rozgrywki
+        <select id="tour">
+            <option>ATP</option>
+            <option>WTA</option>
+        </select>
+    </label>
 
-<label>
-    Wyszukiwanie
-    <input id="search" type="search" placeholder="Nazwisko">
-</label>
+    <label>
+        Wyszukiwanie
+        <input id="search" type="search" placeholder="Nazwisko">
+    </label>
 
-<label>
-    Zawodnik
-    <select id="player"></select>
-</label>
+    <label>
+        Zawodnik
+        <select id="player"></select>
+    </label>
 
-<label>
-    Nawierzchnia
-    <select id="surface">
-        <option value="">Wszystkie</option>
-        <option value="Hard">Twarda</option>
-        <option value="Clay">Ziemna</option>
-        <option value="Grass">Trawa</option>
-        <option value="Carpet">Dywan</option>
-    </select>
-</label>
+    <label>
+        Nawierzchnia
 
-<label>
-    Zakres
-    <select id="window">
-        <option value="0">Całe archiwum</option>
-        <option value="5">Ostatnie 5</option>
-        <option value="10">Ostatnie 10</option>
-        <option value="20">Ostatnie 20</option>
-    </select>
-</label>
+        <select id="surface">
+            <option value="">Wszystkie</option>
+            <option value="Hard">Twarda</option>
+            <option value="Clay">Ziemna</option>
+            <option value="Grass">Trawa</option>
+            <option value="Carpet">Dywan</option>
+        </select>
+    </label>
+
+    <label>
+        Zakres
+
+        <select id="window">
+            <option value="0">Całe archiwum</option>
+            <option value="5">Ostatnie 5</option>
+            <option value="10" selected>Ostatnie 10</option>
+            <option value="20">Ostatnie 20</option>
+        </select>
+    </label>
 
 </div>
 
 <div class="toolbar">
+
     <h2 id="name">Wybierz zawodnika</h2>
+
     <button id="favorite" disabled>
         ☆ Dodaj do ulubionych
     </button>
+
 </div>
 
 <div id="metrics" class="metrics"></div>
 
-<h3>Wyniki według nawierzchni w całym archiwum</h3>
+<details>
 
-<div id="surfaces" class="table"></div>
+    <summary>Statystyki serwisu i pozostałe dane</summary>
+
+    <div id="advanced" class="metrics"></div>
+
+    <p>
+        <small>
+            Procenty serwisowe są średnią z dostępnych meczów,
+            nie odsetkiem wszystkich punktów łącznie.
+            Liczba pod statystyką oznacza liczbę meczów z danymi.
+        </small>
+    </p>
+
+</details>
+
+<details>
+
+    <summary>Wyniki według nawierzchni — całe archiwum</summary>
+
+    <div id="surfaces" class="table"></div>
+
+</details>
 
 </section>
 
+
+<section class="panel">
+
+    <div class="toolbar">
+
+        <h2>Historia spotkań</h2>
+
+        <button id="export" disabled>Eksport CSV</button>
+
+    </div>
+
+    <p>
+        <small>
+            Wynik setów jest od strony zwycięzcy.
+            Kolor oznacza wynik wybranego zawodnika.
+        </small>
+    </p>
+
+    <div id="history"></div>
+
+    <button id="more" hidden>Pokaż kolejne 50</button>
+
+</section>
+
+
 <section class="panel compare">
 
-<h2>Porównanie zawodników</h2>
+<h2>Porównanie zawodników – H2H</h2>
 
 <div class="filters">
 
-<label>
-    Szukaj drugiego zawodnika
-    <input id="search2" type="search" placeholder="Nazwisko">
-</label>
+    <label>
+        Szukaj drugiego zawodnika
 
-<label>
-    Drugi zawodnik
-    <select id="player2"></select>
-</label>
+        <input id="search2" type="search" placeholder="Nazwisko">
+    </label>
+
+    <label>
+        Drugi zawodnik
+        <select id="player2"></select>
+    </label>
 
 </div>
 
 <p>
-    Porównanie stosuje wybrany zakres i nawierzchnię
-    do obu zawodników.
+    Forma obu zawodników według wybranej nawierzchni i zakresu.
 </p>
 
 <div id="comparison"></div>
 
+<details>
+
+    <summary>Szczegółowe porównanie serwisu</summary>
+
+    <div id="comparisonExtra"></div>
+
+</details>
+
+<h3>Bezpośrednie spotkania</h3>
+
 <p id="h2h"></p>
 
-</section>
+<div id="h2hGames"></div>
 
-<section class="panel">
-
-<div class="toolbar">
-    <h2>Historia spotkań</h2>
-    <button id="export" disabled>Eksport CSV</button>
-</div>
-
-<p><small>
-    Wynik setów jest zapisany od strony zwycięzcy.
-    Brak danych oznacza „—”.
-</small></p>
-
-<div id="history" class="table"></div>
+<button id="h2hMore" hidden>Pokaż kolejne 50</button>
 
 </section>
 
+
 <section class="panel">
 
-<h2>Źródło danych</h2>
+<details>
+
+<summary>Źródła i kompletność danych</summary>
 
 <p id="coverage"></p>
 
 <p>
     Jeff Sackmann —
-    <a href="https://github.com/JeffSackmann/tennis_atp">ATP</a> ·
-    <a href="https://github.com/JeffSackmann/tennis_wta">WTA</a> ·
+
+    <a href="https://github.com/JeffSackmann/tennis_atp">
+        ATP
+    </a> ·
+
+    <a href="https://github.com/JeffSackmann/tennis_wta">
+        WTA
+    </a> ·
+
     <a href="https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive">
         Archiwum CSV
     </a> ·
+
     <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">
         CC BY-NC-SA 4.0
     </a>.
+
     Statystyki przeliczone na podstawie zakończonych spotkań.
     Wyłącznie do użytku niekomercyjnego.
 </p>
+
+</details>
 
 </section>
 
 </main>
 
+
 <script>
+
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -384,47 +462,89 @@ let byId = new Map();
 let favorites = [];
 let currentRows = [];
 
+let limit = 50;
+let hLimit = 50;
+
 const key = "sport-analytics-tennis-favorites-v1";
 
+
 const fields = [
+
     ["matches","Mecze"],
+
     ["wins","Wygrane"],
+
     ["losses","Przegrane"],
-    ["win_pct","Wygrane (%)"],
-    ["aces","Asy / mecz"],
-    ["double_faults","Podwójne błędy / mecz"],
-    ["first_serve_pct","Pierwszy serwis (%)"],
-    ["serve_points_won_pct","Wygrane punkty serwisowe (%)"],
-    ["break_points_saved_pct","Obronione break pointy (%)"],
-    ["minutes","Czas meczu (min)"]
+
+    ["win_pct","Odsetek wygranych"],
+
+    ["aces","Asy na mecz"],
+
+    ["double_faults","Podwójne błędy na mecz"],
+
+    ["first_serve_pct","Celny pierwszy serwis"],
+
+    ["serve_points_won_pct","Wygrane punkty serwisowe"],
+
+    ["break_points_saved_pct","Obronione break pointy"],
+
+    ["minutes","Średni czas meczu (min)"]
 ];
 
+
 const surfaceName = s => ({
+
     Hard:"Twarda",
+
     Clay:"Ziemna",
+
     Grass:"Trawa",
+
     Carpet:"Dywan",
+
     Unknown:"Nieznana"
-})[s] || s;
+
+})[s] || s || "—";
+
 
 const norm = s => String(s || "")
+
     .normalize("NFD")
+
     .replace(/[\u0300-\u036f]/g,"")
+
     .toLowerCase();
 
+
 const fmt = v => v == null
+
     ? "—"
+
     : Number(v).toLocaleString("pl-PL",{
         maximumFractionDigits:2
     });
+
+
+const value = (s,f) => s[f] == null
+
+    ? "—"
+
+    : fmt(s[f]) + (
+        f.endsWith("_pct") ? "%" : ""
+    );
 
 
 function el(tag,text,cls){
 
     const x = document.createElement(tag);
 
-    if(text != null)x.textContent = text;
-    if(cls)x.className = cls;
+    if(text != null){
+        x.textContent = String(text);
+    }
+
+    if(cls){
+        x.className = cls;
+    }
 
     return x;
 }
@@ -438,33 +558,36 @@ function table(container,headers,rows){
     const body = el("tbody");
 
     for(const h of headers){
+
         tr.append(el("th",h));
     }
 
     head.append(tr);
+
     t.append(head);
 
     for(const row of rows){
 
         const line = el("tr");
 
-        for(const cell of row){
+        for(const c of row){
 
-            if(Array.isArray(cell)){
-                line.append(el("td",cell[0],cell[1]));
-            }else{
-                line.append(el("td",cell));
-            }
+            line.append(el("td",c));
         }
 
         body.append(line);
     }
 
     t.append(body);
+
     container.replaceChildren(t);
 
     if(!rows.length){
-        container.append(el("p","Brak danych dla tego zakresu."));
+
+        container.replaceChildren(
+
+            el("p","Brak danych dla tego zakresu.")
+        );
     }
 }
 
@@ -472,7 +595,9 @@ function table(container,headers,rows){
 function option(id,label){
 
     const o = el("option",label);
+
     o.value = id;
+
     return o;
 }
 
@@ -482,24 +607,35 @@ function choose(select,query,exclude=""){
     const old = select.value;
 
     const list = players.filter(p =>
-        p.tour === $("tour").value &&
-        p.id !== exclude &&
-        norm(p.name).includes(norm(query))
+
+        p.tour === $("tour").value
+
+        && p.id !== exclude
+
+        && norm(p.name).includes(norm(query))
     );
 
     list.sort((a,b) =>
-        b.overall.matches - a.overall.matches ||
-        a.name.localeCompare(b.name)
+
+        (b.overall?.matches || 0)
+        - (a.overall?.matches || 0)
+
+        || a.name.localeCompare(b.name)
     );
 
     select.replaceChildren(
+
         option("","Wybierz zawodnika"),
+
         ...list.map(p => option(p.id,p.name))
     );
 
     if(list.some(p => p.id === old)){
+
         select.value = old;
+
     }else if(select.id === "player" && list.length){
+
         select.value = list[0].id;
     }
 }
@@ -507,61 +643,75 @@ function choose(select,query,exclude=""){
 
 function filtered(p){
 
-    if(!p)return [];
+    if(!p) return [];
 
-    let rows = p.history.filter(r =>
-        !$("surface").value ||
-        r.surface === $("surface").value
+    const rows = (p.history || []).filter(r =>
+
+        !$("surface").value
+
+        || r.surface === $("surface").value
     );
 
-    const limit = Number($("window").value);
+    const n = Number($("window").value);
 
-    return limit ? rows.slice(0,limit) : rows;
+    return n ? rows.slice(0,n) : rows;
 }
 
 
 function stats(rows){
 
     const n = rows.length;
+
     const w = rows.filter(r => r.won).length;
 
     const out = {
+
         matches:n,
+
         wins:w,
+
         losses:n-w,
+
         win_pct:n ? 100*w/n : null
     };
 
     for(const [f] of fields.slice(4)){
 
-        const values = rows
-            .map(r => r[f])
+        const v = rows.map(r => r[f])
+
             .filter(v =>
-                typeof v === "number" &&
-                Number.isFinite(v)
+
+                typeof v === "number"
+
+                && Number.isFinite(v)
             );
 
-        out[f] = values.length
-            ? values.reduce((a,b) => a+b,0)/values.length
+        out[f] = v.length
+
+            ? v.reduce((a,b) => a+b,0)/v.length
+
             : null;
 
-        out[f+"_n"] = values.length;
+        out[f+"_n"] = v.length;
     }
 
     return out;
 }
 
 
-function metric(container,label,value,detail){
+function metric(container,label,v,detail,cls){
 
     const d = el("div",null,"metric");
 
     d.append(
+
         el("small",label),
-        el("strong",fmt(value))
+
+        el("strong",v,cls)
     );
 
     if(detail){
+
         d.append(el("small",detail));
     }
 
@@ -572,26 +722,35 @@ function metric(container,label,value,detail){
 try{
 
     const saved = JSON.parse(
+
         localStorage.getItem(key) || "[]"
     );
 
     if(Array.isArray(saved)){
+
         favorites = saved
+
             .filter(x => typeof x === "string")
+
             .slice(0,100);
     }
 
-}catch(e){}
+}catch{}
 
 
 function save(){
 
     try{
+
         localStorage.setItem(
+
             key,
+
             JSON.stringify(favorites)
         );
-    }catch(e){
+
+    }catch{
+
         $("status").textContent =
             "Nie można zapisać ulubionych na stałe.";
     }
@@ -606,18 +765,23 @@ function showFavorites(){
 
         const p = byId.get(id);
 
-        if(!p)continue;
+        if(!p) continue;
 
         const b = el(
+
             "button",
+
             "★ "+p.name+" · "+p.tour,
+
             "star"
         );
 
         b.onclick = () => {
 
             $("tour").value = p.tour;
+
             $("search").value = "";
+
             $("search2").value = "";
 
             choose($("player"),"");
@@ -626,6 +790,8 @@ function showFavorites(){
 
             choose($("player2"),"",p.id);
 
+            resetLimits();
+
             render();
         };
 
@@ -633,10 +799,85 @@ function showFavorites(){
     }
 
     if(!$("favorites").children.length){
+
         $("favorites").append(
+
             el("small","Nie dodano jeszcze zawodników.")
         );
     }
+}
+
+
+function games(container,rows,n){
+
+    container.replaceChildren();
+
+    if(!rows.length){
+
+        container.append(
+
+            el("p","Brak spotkań w tym zakresie.")
+        );
+
+        return;
+    }
+
+    for(const r of rows.slice(0,n)){
+
+        const g = el("div",null,"game");
+
+        const left = el("div");
+
+        const right = el("div",null,"result");
+
+        left.append(
+
+            el(
+                "small",
+                (r.date || "—")+" · "+surfaceName(r.surface)
+            ),
+
+            el("strong",r.opponent || "—"),
+
+            el(
+                "small",
+                (r.tournament || "—")+" / "+(r.round || "—")
+            )
+        );
+
+        right.append(
+
+            el(
+                "strong",
+                r.score || "—",
+                r.won ? "win" : "loss"
+            ),
+
+            el(
+                "small",
+                r.won ? "Wygrana" : "Przegrana",
+                r.won ? "win" : "loss"
+            ),
+
+            el(
+                "small",
+                "Asy: "+fmt(r.aces)
+                +" · błędy: "+fmt(r.double_faults)
+            )
+        );
+
+        g.append(left,right);
+
+        container.append(g);
+    }
+}
+
+
+function resetLimits(){
+
+    limit = 50;
+
+    hLimit = 50;
 }
 
 
@@ -649,77 +890,90 @@ function render(){
     const s = stats(currentRows);
 
     $("name").textContent = p
+
         ? p.name+" · "+p.tour
+
         : "Brak zawodnika";
 
     $("favorite").disabled = !p;
 
     $("favorite").textContent =
+
         p && favorites.includes(p.id)
-        ? "★ Usuń z ulubionych"
-        : "☆ Dodaj do ulubionych";
+
+            ? "★ Usuń z ulubionych"
+
+            : "☆ Dodaj do ulubionych";
 
     $("export").disabled = !currentRows.length;
 
     $("metrics").replaceChildren();
 
+    $("advanced").replaceChildren();
+
     if(p){
 
         for(const [f,label] of fields){
 
+            const basic = fields.slice(0,4)
+
+                .some(([k]) => k === f);
+
             metric(
-                $("metrics"),
+
+                basic ? $("metrics") : $("advanced"),
+
                 label,
-                s[f],
+
+                value(s,f),
+
                 f+"_n" in s
-                    ? "Dane: "+s[f+"_n"]+"/"+s.matches+" meczów"
+
+                    ? "Dane z "+s[f+"_n"]+"/"+s.matches+" meczów"
+
+                    : "",
+
+                f === "wins"
+
+                    ? "win"
+
+                    : f === "losses"
+
+                    ? "loss"
+
                     : ""
             );
         }
     }
 
+
     table(
+
         $("surfaces"),
+
         [
             "Nawierzchnia",
             "Mecze",
             "Wygrane",
-            "Wygrane (%)"
+            "Odsetek wygranych"
         ],
-        p ? Object.entries(p.surfaces).map(([name,v]) => [
+
+        p ? Object.entries(p.surfaces || {}).map(([name,v]) => [
+
             surfaceName(name),
+
             v.matches,
+
             v.wins,
-            fmt(v.win_pct)
+
+            value(v,"win_pct")
+
         ]) : []
     );
 
-    table(
-        $("history"),
-        [
-            "Start turnieju",
-            "Przeciwnik",
-            "Turniej / runda",
-            "Nawierzchnia",
-            "Wynik",
-            "Sety",
-            "Asy",
-            "Podwójne błędy"
-        ],
-        currentRows.map(r => [
-            r.date,
-            r.opponent,
-            r.tournament+" / "+r.round,
-            surfaceName(r.surface),
-            [
-                r.won ? "Wygrana" : "Przegrana",
-                r.won ? "win" : "loss"
-            ],
-            r.score,
-            fmt(r.aces),
-            fmt(r.double_faults)
-        ])
-    );
+    games($("history"),currentRows,limit);
+
+    $("more").hidden = currentRows.length <= limit;
 
     compare();
 }
@@ -728,15 +982,24 @@ function render(){
 function compare(){
 
     const a = byId.get($("player").value);
+
     const b = byId.get($("player2").value);
 
     $("comparison").replaceChildren();
 
+    $("comparisonExtra").replaceChildren();
+
+    $("h2hGames").replaceChildren();
+
     $("h2h").textContent = "";
+
+    $("h2hMore").hidden = true;
+
 
     if(!a || !b || a.id === b.id){
 
         $("comparison").append(
+
             el("p","Wybierz dwóch różnych zawodników.")
         );
 
@@ -744,41 +1007,71 @@ function compare(){
     }
 
     const x = stats(filtered(a));
+
     const y = stats(filtered(b));
 
-    const cell = (s,f) => fmt(s[f]) + (
+    const cell = (s,f) => value(s,f) + (
+
         f+"_n" in s
-        ? " ("+s[f+"_n"]+"/"+s.matches+")"
-        : ""
+
+            ? " ("+s[f+"_n"]+"/"+s.matches+")"
+
+            : ""
     );
+
+    const build = fs => fs.map(([f,l]) => [
+
+        l,
+
+        cell(x,f),
+
+        cell(y,f)
+    ]);
+
 
     table(
+
         $("comparison"),
-        [a.name,"Statystyka",b.name],
-        fields.map(([f,l]) => [
-            cell(x,f),
-            l,
-            cell(y,f)
-        ])
+
+        ["Statystyka",a.name,b.name],
+
+        build(fields.slice(0,4))
     );
 
-    const h = a.history.filter(r =>
-        r.opponent_id === b.id &&
-        (
-            !$("surface").value ||
-            r.surface === $("surface").value
+
+    table(
+
+        $("comparisonExtra"),
+
+        ["Statystyka",a.name,b.name],
+
+        build(fields.slice(4))
+    );
+
+
+    const h = (a.history || []).filter(r =>
+
+        r.opponent_id === b.id
+
+        && (
+            !$("surface").value
+
+            || r.surface === $("surface").value
         )
     );
 
     const w = h.filter(r => r.won).length;
 
-    $("h2h").textContent =
-        "H2H w archiwum, na wybranej nawierzchni: " +
-        (
-            h.length
-            ? a.name+" "+w+" : "+(h.length-w)+" "+b.name
-            : "Brak spotkań."
-        );
+    $("h2h").textContent = h.length
+
+        ? a.name+" "+w+" : "+(h.length-w)+" "+b.name
+            +" · "+h.length+" spotkań w archiwum na wybranej nawierzchni."
+
+        : "Brak bezpośrednich spotkań w tym zakresie.";
+
+    games($("h2hGames"),h,hLimit);
+
+    $("h2hMore").hidden = h.length <= hLimit;
 }
 
 
@@ -786,16 +1079,21 @@ $("favorite").onclick = () => {
 
     const id = $("player").value;
 
-    if(!byId.has(id))return;
+    if(!byId.has(id)) return;
 
     if(favorites.includes(id)){
+
         favorites = favorites.filter(x => x !== id);
+
     }else if(favorites.length < 100){
+
         favorites.push(id);
     }
 
     save();
+
     showFavorites();
+
     render();
 };
 
@@ -803,10 +1101,14 @@ $("favorite").onclick = () => {
 $("tour").onchange = () => {
 
     $("search").value = "";
+
     $("search2").value = "";
 
     choose($("player"),"");
+
     choose($("player2"),"",$("player").value);
+
+    resetLimits();
 
     render();
 };
@@ -825,6 +1127,8 @@ $("search").oninput = () => {
         $("player").value
     );
 
+    resetLimits();
+
     render();
 };
 
@@ -836,6 +1140,8 @@ $("player").onchange = () => {
         $("search2").value,
         $("player").value
     );
+
+    resetLimits();
 
     render();
 };
@@ -849,34 +1155,76 @@ $("search2").oninput = () => {
         $("player").value
     );
 
+    hLimit = 50;
+
     compare();
 };
 
 
-$("player2").onchange = compare;
+$("player2").onchange = () => {
 
-$("surface").onchange = render;
-$("window").onchange = render;
+    hLimit = 50;
+
+    compare();
+};
+
+
+$("surface").onchange = $("window").onchange = () => {
+
+    resetLimits();
+
+    render();
+};
+
+
+$("more").onclick = () => {
+
+    limit += 50;
+
+    render();
+};
+
+
+$("h2hMore").onclick = () => {
+
+    hLimit += 50;
+
+    compare();
+};
 
 
 $("export").onclick = () => {
 
-    if(!currentRows.length)return;
+    if(!currentRows.length) return;
 
     const keys = [
+
         "date",
+
         "name",
+
         "opponent",
+
         "surface",
+
         "tournament",
+
         "round",
+
         "won",
+
         "score",
+
         "aces",
+
         "double_faults",
+
         "first_serve_pct",
+
         "serve_points_won_pct",
+
         "break_points_saved_pct",
+
         "minutes"
     ];
 
@@ -885,21 +1233,28 @@ $("export").onclick = () => {
         let s = String(v ?? "");
 
         if(/^[=+\-@\t\r]/.test(s)){
+
             s = "'"+s;
         }
 
         return '"'+s.replace(/"/g,'""')+'"';
     };
 
-    const csv = "\uFEFF" + [
+    const csv = "\uFEFF"+[
+
         keys.join(";"),
+
         ...currentRows.map(r =>
+
             keys.map(k => quote(r[k])).join(";")
         )
+
     ].join("\r\n");
 
     const url = URL.createObjectURL(
+
         new Blob([csv],{
+
             type:"text/csv;charset=utf-8"
         })
     );
@@ -907,11 +1262,13 @@ $("export").onclick = () => {
     const a = el("a");
 
     a.href = url;
+
     a.download = "tennis-history.csv";
 
     document.body.append(a);
 
     a.click();
+
     a.remove();
 
     setTimeout(() => URL.revokeObjectURL(url),1000);
@@ -919,75 +1276,88 @@ $("export").onclick = () => {
 
 
 fetch("./tennis_stats.json",{
-    cache:"no-cache"
-})
 
-.then(r => {
+    cache:"no-cache"
+
+}).then(r => {
 
     if(!r.ok){
+
         throw Error("HTTP "+r.status);
     }
 
     return r.json();
-})
 
-.then(data => {
+}).then(data => {
 
     players = Array.isArray(data.players)
+
         ? data.players
+
         : [];
 
     byId = new Map(
+
         players.map(p => [p.id,p])
     );
 
     const sources = Array.isArray(data.sources)
+
         ? data.sources
+
         : [];
 
     const count = sources.reduce(
+
         (sum,s) => sum+(s.matches || 0),0
     );
 
     $("status").textContent =
-        players.length+" zawodników · "+
-        count+" meczów · "+
-        (
+
+        players.length+" zawodników · "
+
+        +count+" meczów · "
+
+        +(
             data.complete
-            ? "Wszystkie 4 pliki archiwum pobrane"
-            : "Archiwum niepełne"
+
+                ? "Pliki archiwum pobrane"
+
+                : "Archiwum niepełne"
         );
 
     if(!data.complete){
+
         $("status").classList.add("warning");
     }
 
     $("coverage").textContent = sources.map(s =>
-        s.tour+" "+s.year+": "+
-        (
+
+        s.tour+" "+s.year+": "+(
+
             s.status === "ok"
-            ? s.matches+" meczów, najnowszy start turnieju "+
-              s.latest_tournament_start
-            : "brak danych"
+
+                ? s.matches+" meczów, najnowszy start turnieju "
+
+                    +s.latest_tournament_start
+
+                : "brak danych"
         )
+
     ).join(" | ");
 
     choose($("player"),"");
 
-    choose(
-        $("player2"),
-        "",
-        $("player").value
-    );
+    choose($("player2"),"",$("player").value);
 
     showFavorites();
 
     render();
-})
 
-.catch(e => {
+}).catch(e => {
 
     $("status").textContent =
+
         "Nie udało się wczytać archiwum: "+e.message;
 
     $("status").classList.add("warning");
