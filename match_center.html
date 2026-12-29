@@ -1,626 +1,513 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>Sport Analytics — Centrum meczowe</title>
-
-<style>
-
-:root {
-    color-scheme: dark;
-    --bg: #000000;
-    --panel: #141414;
-    --edge: #292929;
-    --text: #ffffff;
-    --muted: #a3a3a3;
-    --accent: #8b7cff;
-}
-
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 14px/1.5 system-ui, sans-serif;
-}
-
-header {
-    background: #080808;
-    border-bottom: 1px solid var(--edge);
-}
-
-.inside, main {
-    max-width: 1450px;
-    margin: auto;
-    padding: 20px 24px;
-}
-
-.inside {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
-}
-
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 19px;
-    font-weight: 800;
-}
-
-.mark {
-    width: 36px;
-    height: 36px;
-    display: grid;
-    place-items: center;
-    background: var(--accent);
-    color: #000000;
-    border-radius: 10px;
-}
-
-nav {
-    display: flex;
-    gap: 8px;
-    flex-wrap: wrap;
-}
-
-a {
-    color: var(--accent);
-}
-
-nav a {
-    padding: 9px 12px;
-    border: 1px solid var(--edge);
-    text-decoration: none;
-    border-radius: 9px;
-}
-
-h1 {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 0;
-}
-
-h2 {
-    font-size: 21px;
-    margin: 0 0 12px;
-}
-
-h3 {
-    font-size: 16px;
-    margin: 18px 0 10px;
-}
-
-p, small, label {
-    color: var(--muted);
-}
-
-.panel {
-    padding: 20px;
-    background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 16px;
-    margin: 16px 0;
-}
-
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 10px;
-    margin: 12px 0;
-}
-
-label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-input, select, button {
-    font: inherit;
-    background: #1a1a1a;
-    color: white;
-    border: 1px solid var(--edge);
-    border-radius: 9px;
-    padding: 10px;
-    min-width: 0;
-}
-
-input, select {
-    width: 100%;
-}
-
-button {
-    cursor: pointer;
-}
-
-.match-list {
-    display: grid;
-    gap: 8px;
-    max-height: 440px;
-    overflow: auto;
-    padding-right: 4px;
-}
-
-.match-button {
-    text-align: left;
-    display: grid;
-    grid-template-columns: 110px 1fr 24px;
-    align-items: center;
-    gap: 12px;
-    width: 100%;
-    padding: 12px;
-}
-
-.match-button[aria-pressed=true] {
-    border-color: #8b7cff;
-    background: #261f40;
-    color: #b7adff;
-}
-
-.match-button span {
-    overflow-wrap: anywhere;
-    min-width: 0;
-}
-
-.match-button small {
-    display: block;
-}
-
-.match-button strong {
-    font-size: 15px;
-}
-
-.match-detail {
-    margin-top: 20px;
-}
-
-.versus {
-    display: grid;
-    grid-template-columns: 1fr 42px 1fr;
-    align-items: center;
-    gap: 8px;
-    text-align: center;
-    background: #191919;
-    border-radius: 12px;
-    padding: 16px;
-}
-
-.versus strong {
-    font-size: clamp(14px, 2vw, 22px);
-    overflow-wrap: anywhere;
-}
-
-.vs {
-    color: #aaaaaa;
-    font-weight: 700;
-}
-
-.form {
-    justify-content: center;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin: 8px 0;
-}
-
-.form span {
-    font-size: 12px;
-    padding: 4px 7px;
-    border-radius: 5px;
-    font-weight: 750;
-}
-
-.W {
-    background: #122c1b;
-    color: #4ade80;
-}
-
-.R {
-    background: #262626;
-    color: #a3a3a3;
-}
-
-.P {
-    background: #351919;
-    color: #f87171;
-}
-
-#detail .form .R {
-    background: #262626;
-    color: #a3a3a3;
-    border-color: #404040;
-}
-
-.table {
-    overflow: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 560px;
-}
-
-th, td {
-    text-align: left;
-    padding: 10px;
-    border-bottom: 1px solid var(--edge);
-    font-variant-numeric: tabular-nums;
-}
-
-th {
-    color: var(--muted);
-}
-
-.comparison-table {
-    min-width: 0;
-    table-layout: fixed;
-}
-
-.comparison-table th,
-.comparison-table td {
-    overflow-wrap: anywhere;
-    white-space: normal;
-}
-
-.comparison-table th:nth-child(2) {
-    width: 44%;
-}
-
-.comparison-table th:first-child,
-.comparison-table td:first-child,
-.comparison-table th:last-child,
-.comparison-table td:last-child {
-    text-align: center;
-}
-
-.comparison-table td:first-child,
-.comparison-table td:last-child {
-    font-weight: 750;
-    color: #b7adff;
-}
-
-.quality-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
-    gap: 8px;
-}
-
-.quality {
-    padding: 12px;
-    border: 1px solid var(--edge);
-    background: #191919;
-    border-radius: 10px;
-}
-
-.quality strong {
-    display: block;
-    font-size: 19px;
-    color: #a99cff;
-}
-
-.warning {
-    color: #facc15;
-}
-
-.rank {
-    color: #a99cff;
-    font-weight: 750;
-}
-
-.foot {
-    font-size: 12px;
-}
-
-@media (max-width: 600px) {
-
-    main, .inside {
-        padding: 12px;
-    }
-
-    .panel {
-        padding: 12px;
-    }
-
-    .filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-
-    .match-button {
-        grid-template-columns: 80px minmax(0, 1fr) 12px;
-        gap: 7px;
-    }
-
-    .comparison-table td,
-    .comparison-table th {
-        padding: 8px 4px;
-        font-size: 12px;
-    }
-
-}
-
-</style>
-
 <link rel="stylesheet" href="./theme.css">
 
+<style>
+:root{
+    color-scheme:dark;
+    --panel:#141414;
+    --edge:#303030;
+    --muted:#aaa;
+    --accent:#a99cff;
+}
+
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#000;
+    color:#fff;
+    font:15px/1.5 system-ui,sans-serif;
+}
+
+header{
+    background:#080808;
+    border-bottom:1px solid var(--edge);
+}
+
+main,.inside{
+    max-width:1180px;
+    margin:auto;
+    padding:20px 24px;
+}
+
+.inside{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
+.brand{
+    font-size:20px;
+    font-weight:800;
+}
+
+nav{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+}
+
+a{color:var(--accent)}
+
+nav a{
+    border:1px solid var(--edge);
+    text-decoration:none;
+    padding:9px 12px;
+    border-radius:8px;
+}
+
+h1{
+    font-size:clamp(28px,4vw,36px);
+    margin:0;
+}
+
+h2{font-size:21px;margin:0 0 10px}
+h3{font-size:17px;margin:18px 0 8px}
+
+p,small,label{color:var(--muted)}
+
+.panel{
+    margin:16px 0;
+    background:var(--panel);
+    border:1px solid var(--edge);
+    padding:20px;
+    border-radius:16px;
+}
+
+.filters{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+    gap:10px;
+    margin:14px 0;
+}
+
+label{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+}
+
+input,select,button{
+    font:inherit;
+    color:#fff;
+    background:#1a1a1a;
+    border:1px solid var(--edge);
+    border-radius:8px;
+    padding:10px;
+    min-width:0;
+}
+
+input,select{
+    width:100%;
+    min-height:44px;
+}
+
+button{cursor:pointer}
+
+.match-list{
+    display:grid;
+    gap:7px;
+    max-height:350px;
+    overflow:auto;
+}
+
+.match-button{
+    display:grid;
+    grid-template-columns:110px minmax(0,1fr) 18px;
+    gap:10px;
+    align-items:center;
+    text-align:left;
+    width:100%;
+    padding:12px;
+}
+
+.match-button small{display:block}
+
+.match-button strong{
+    overflow-wrap:anywhere;
+}
+
+.match-button[aria-pressed=true]{
+    border-color:#a99cff;
+    background:#261f40;
+    color:#d4cbff;
+}
+
+.match-detail{
+    margin-top:22px;
+    scroll-margin-top:12px;
+}
+
+.versus{
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);
+    align-items:center;
+    text-align:center;
+    padding:16px 10px;
+    background:#1a1a1a;
+    border:1px solid var(--edge);
+    border-radius:12px;
+    gap:6px;
+}
+
+.versus strong{
+    display:block;
+    font-size:clamp(15px,2.4vw,22px);
+    overflow-wrap:anywhere;
+}
+
+.form{
+    display:flex;
+    gap:5px;
+    flex-wrap:wrap;
+    justify-content:center;
+    margin:10px 0 0;
+}
+
+.form span{
+    padding:4px 7px;
+    border-radius:5px;
+    font-weight:750;
+    font-size:12px;
+}
+
+.W{color:#4ade80}
+.P{color:#f87171}
+.R{color:#aaa}
+
+.table{overflow:auto}
+
+table{
+    width:100%;
+    min-width:550px;
+    border-collapse:collapse;
+}
+
+th,td{
+    padding:10px;
+    border-bottom:1px solid var(--edge);
+    text-align:left;
+    font-variant-numeric:tabular-nums;
+}
+
+th{color:var(--muted)}
+
+.cmp{
+    min-width:0;
+    table-layout:fixed;
+}
+
+.cmp td,.cmp th{
+    text-align:center;
+    white-space:normal;
+    overflow-wrap:anywhere;
+}
+
+.cmp td:first-child,
+.cmp td:last-child{
+    font-size:18px;
+    font-weight:750;
+    color:#d4cbff;
+}
+
+.cmp td:nth-child(2),
+.cmp th:nth-child(2){
+    width:44%;
+    font-size:13px;
+    color:#c5c5c5;
+}
+
+.cmp .good{color:#4ade80!important}
+.cmp .bad{color:#f87171!important}
+.cmp .neutral{color:#aaa!important}
+
+.detail-block{
+    margin:12px 0;
+    padding:12px;
+    background:#171717;
+    border:1px solid var(--edge);
+    border-radius:10px;
+}
+
+summary{
+    font-weight:750;
+    cursor:pointer;
+    color:#e3defe;
+    padding:4px;
+}
+
+.quality-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+    gap:10px;
+}
+
+.quality{
+    padding:12px;
+    background:#1a1a1a;
+    border:1px solid var(--edge);
+    border-radius:10px;
+}
+
+.quality strong{
+    display:block;
+    color:#a99cff;
+    font-size:20px;
+}
+
+.note{font-size:13px}
+.warning{color:#facc15}
+
+@media(max-width:600px){
+
+    main,.inside,.panel{padding:12px}
+
+    .filters{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .match-button{
+        grid-template-columns:78px minmax(0,1fr) 12px;
+        padding:9px;
+        gap:6px;
+    }
+
+    .cmp th,.cmp td{padding:8px 4px}
+
+    .cmp td:first-child,
+    .cmp td:last-child{font-size:16px}
+}
+</style>
 </head>
 
 <body>
 
 <header>
+<div class="inside">
 
-    <div class="inside">
+<div class="brand">Sport Analytics</div>
 
-        <div class="brand">
+<nav>
+    <a href="index.html">Profile</a>
+    <a href="leagues.html">Ligi i TOP 5</a>
+    <a href="analysis.html">Terminarz i H2H</a>
+    <a href="match_center.html">Centrum meczowe</a>
+    <a href="tennis.html">Tenis</a>
+    <a href="football_events.html">Archiwum piłkarskie</a>
+</nav>
 
-            <div class="mark">S</div>
-
-            Sport Analytics
-
-        </div>
-
-        <nav>
-
-            <a href="index.html">Profile</a>
-
-            <a href="leagues.html">Ligi i TOP 5</a>
-
-            <a href="analysis.html">Terminarz i H2H</a>
-
-            <a href="match_center.html" class="active">
-                Centrum meczowe
-            </a>
-
-        </nav>
-
-    </div>
-
+</div>
 </header>
-
 
 <main>
 
 <h1>Centrum meczowe</h1>
 
-<p id="status">Wczytywanie danych...</p>
-
-
-<section class="panel">
-
-    <h2>Nadchodzące spotkania</h2>
-
-    <div class="filters">
-
-        <label>
-
-            Dyscyplina
-
-            <select id="sport">
-
-                <option value="football">Piłka nożna</option>
-
-                <option value="nba">NBA</option>
-
-                <option value="nhl">NHL</option>
-
-                <option value="dart">Dart</option>
-
-            </select>
-
-        </label>
-
-
-        <label>
-
-            Rozgrywki
-
-            <select id="league"></select>
-
-        </label>
-
-
-        <label>
-
-            Data
-
-            <select id="date"></select>
-
-        </label>
-
-
-        <label>
-
-            Wyszukiwanie
-
-            <input id="search" type="search"
-                   placeholder="Drużyna lub zawodnik">
-
-        </label>
-
-    </div>
-
-
-    <p id="count"></p>
-
-    <div id="matches" class="match-list"></div>
-
-    <div id="detail" class="match-detail"></div>
-
-</section>
-
+<p id="status" role="status">Wczytywanie danych…</p>
 
 <section class="panel">
 
-    <h2>Tabele z dostępnych wyników</h2>
+<h2>Nadchodzące spotkania</h2>
 
-    <p>
+<div class="filters">
 
-        Nieoficjalne zestawienia.
-        Nie uwzględniają korekt punktowych
-        ani oficjalnych reguł rozstrzygania remisów.
-        NBA i NHL są uporządkowane według odsetka zwycięstw.
+<label>
+Dyscyplina
 
-    </p>
+<select id="sport">
+    <option value="football">Piłka nożna</option>
+    <option value="nba">NBA</option>
+    <option value="nhl">NHL</option>
+    <option value="dart">Dart</option>
+</select>
 
-    <div class="filters">
+</label>
 
-        <label>
+<label>
+Liga / turniej
+<select id="league"></select>
+</label>
 
-            Rozgrywki
+<label>
+Data
+<select id="date"></select>
+</label>
 
-            <select id="tableLeague"></select>
+<label>
+Szukaj
+<input id="search" type="search" placeholder="Drużyna lub zawodnik">
+</label>
 
-        </label>
+</div>
 
-    </div>
+<p id="count"></p>
 
-    <div id="standings"></div>
+<div id="matches" class="match-list"></div>
+
+<div id="detail" class="match-detail"></div>
 
 </section>
-
 
 <section class="panel">
 
-    <h2>Aktualność źródeł</h2>
+<details>
 
-    <div id="quality" class="quality-grid"></div>
+<summary>Tabele ligowe</summary>
 
-    <p>
+<p>
+Nieoficjalne tabele z dostępnych wyników.
+Nie uwzględniają korekt punktów ani wszystkich reguł ligowych.
+NBA i NHL według odsetka zwycięstw.
+</p>
 
-        Ostatni wynik nie potwierdza pełnej aktualności bazy.
-        Przerwa w rozgrywkach nie oznacza awarii.
+<label>
+Rozgrywki
+<select id="tableLeague"></select>
+</label>
 
-    </p>
+<div id="standings"></div>
+
+</details>
 
 </section>
 
+<section class="panel">
 
-<section class="panel foot">
+<details>
 
-    <details>
+<summary>Aktualność i źródła danych</summary>
 
-        <summary>Metoda i ograniczenia</summary>
+<div id="quality" class="quality-grid"></div>
 
-        <div id="notes"></div>
+<p>
+Data ostatniego wyniku nie potwierdza pełnej aktualności bazy.
+Przerwa w rozgrywkach nie oznacza awarii.
+</p>
 
-        <p>
+<div id="notes"></div>
 
-            Źródła i licencje:
+<p>
+<a href="index.html">Profile i źródła</a> ·
+<a href="leagues.html">Ranking dnia</a> ·
+<a href="match_center.json">Dane panelu</a>.
+</p>
 
-            <a href="index.html">Profile i dane</a>
-
-            ·
-
-            <a href="leagues.html">Ranking dnia</a>
-
-            ·
-
-            <a href="match_center.json">Dane tego panelu</a>.
-
-        </p>
-
-    </details>
+</details>
 
 </section>
 
 </main>
 
-
 <script>
-
 "use strict";
-
 
 const $ = id => document.getElementById(id);
 
-
-const E = (tag, text, cls) => {
-
-    let e = document.createElement(tag);
-
-    if (text != null) {
-        e.textContent = String(text);
-    }
-
-    if (cls) {
-        e.className = cls;
-    }
-
-    return e;
-
-};
-
-
-const fmt = v => v == null ? "—" : String(v);
-
-const pct = v => v == null ? "—" : v + "%";
-
-
-const names = {
-
-    football: "Piłka nożna",
-
-    nba: "NBA",
-
-    nhl: "NHL",
-
-    dart: "Dart"
-
-};
-
-
 let db = {};
-
 let selected = null;
-
 let sample = "last10";
 
+const names = {
+    football:"Piłka nożna",
+    nba:"NBA",
+    nhl:"NHL",
+    dart:"Dart"
+};
 
-function options(el, values, first) {
 
-    let old = el.value;
+function E(tag,text,cls){
 
-    el.replaceChildren(
+    const e = document.createElement(tag);
 
-        new Option(first, ""),
+    if(text != null)e.textContent = String(text);
 
-        ...values.map(v => new Option(v, v))
+    if(cls)e.className = cls;
 
-    );
-
-    if (values.includes(old)) {
-
-        el.value = old;
-
-    }
-
+    return e;
 }
 
 
-function sportFixtures() {
+function fmt(v){
+
+    return v == null
+
+        ? "—"
+
+        : typeof v === "number"
+
+        ? v.toLocaleString("pl-PL",{
+            maximumFractionDigits:2
+        })
+
+        : String(v);
+}
+
+
+function pct(v){
+
+    return v == null ? "—" : fmt(v)+"%";
+}
+
+
+function dateText(s){
+
+    return /^\d{4}-\d{2}-\d{2}$/.test(s)
+
+        ? s.split("-").reverse().join(".")
+
+        : fmt(s);
+}
+
+
+function norm(s){
+
+    return String(s || "")
+
+        .normalize("NFD")
+
+        .replace(/[\u0300-\u036f]/g,"")
+
+        .toLowerCase();
+}
+
+
+function options(el,values,first,label=v=>v){
+
+    const old = el.value;
+
+    el.replaceChildren(
+
+        new Option(first,""),
+
+        ...values.map(v => new Option(label(v),v))
+    );
+
+    if(values.includes(old)){
+
+        el.value = old;
+    }
+}
+
+
+function sportFixtures(){
 
     return (db.previews || []).filter(
 
         r => r.sport === $("sport").value
-
     );
-
 }
 
 
-function setChoices() {
+function setChoices(){
 
-    let x = sportFixtures();
-
+    const x = sportFixtures();
 
     options(
 
@@ -629,9 +516,7 @@ function setChoices() {
         [...new Set(x.map(r => r.league))].sort(),
 
         "Wszystkie"
-
     );
-
 
     options(
 
@@ -639,401 +524,401 @@ function setChoices() {
 
         [...new Set(x.map(r => r.date))].sort(),
 
-        "Wszystkie"
+        "Wszystkie",
 
+        dateText
     );
-
 }
 
 
-function table(root, headers, rows, cls = "") {
+function table(root,headers,rows,cls=""){
 
-    let wrap = E("div", null, "table");
+    const wrap = E("div",null,"table");
+    const t = E("table",null,cls);
+    const head = E("thead");
+    const tr = E("tr");
+    const body = E("tbody");
 
-    let t = E("table", null, cls);
+    for(const h of headers){
 
-    let head = E("tr");
-
-
-    for (const h of headers) {
-
-        head.append(E("th", h));
-
+        tr.append(E("th",h));
     }
 
+    head.append(tr);
 
     t.append(head);
 
+    for(const row of rows){
 
-    for (const r of rows) {
+        const line = E("tr");
 
-        let row = E("tr");
+        for(const v of row){
 
-        for (const v of r) {
+            line.append(
 
-            row.append(E("td", fmt(v)));
+                Array.isArray(v)
 
+                ? E("td",fmt(v[0]),v[1])
+
+                : E("td",fmt(v))
+            );
         }
 
-        t.append(row);
-
+        body.append(line);
     }
 
+    t.append(body);
 
     wrap.append(t);
 
     root.append(wrap);
-
 }
 
 
-function rows() {
+function block(root,title,note){
 
-    let l = $("league").value;
+    const d = E("details",null,"detail-block");
 
-    let d = $("date").value;
+    d.append(E("summary",title));
 
-    let q = $("search").value
+    if(note){
 
-        .trim()
+        d.append(E("p",note,"note"));
+    }
 
-        .toLocaleLowerCase("pl");
+    root.append(d);
+
+    return d;
+}
 
 
-    return sportFixtures().filter(
+function rows(){
 
-        r => (!l || r.league === l)
+    const l = $("league").value;
 
-        && (!d || r.date === d)
+    const d = $("date").value;
 
-        && (
+    const q = norm($("search").value.trim());
 
-            !q
+    return sportFixtures().filter(r =>
 
-            || (r.home.name + " " + r.away.name)
+        (!l || r.league === l) &&
 
-                .toLocaleLowerCase("pl")
+        (!d || r.date === d) &&
 
-                .includes(q)
-
-        )
-
+        norm(
+            r.home.name+" "+r.away.name
+        ).includes(q)
     );
-
 }
 
 
-function list() {
+function list(){
 
-    let root = $("matches");
+    const root = $("matches");
+
+    const filtered = rows();
 
     root.replaceChildren();
 
+    $("count").textContent =
+        filtered.length+" spotkań";
 
-    let filtered = rows();
-
-
-    $("count").textContent = filtered.length + " spotkań";
-
-
-    if (!filtered.includes(selected)) {
+    if(!filtered.includes(selected)){
 
         selected = null;
-
     }
 
-
-    if (!filtered.length) {
+    if(!filtered.length){
 
         root.append(
-
-            E("p", "Brak pasujących spotkań.")
-
+            E("p","Brak pasujących spotkań.")
         );
 
         detail();
 
         return;
-
     }
 
 
-    for (let r of filtered) {
+    for(const r of filtered){
 
-        let b = E("button", null, "match-button");
+        const b = E("button",null,"match-button");
 
         b.type = "button";
-
 
         b.setAttribute(
 
             "aria-pressed",
 
             String(r === selected)
-
         );
 
+        const d = E("span");
 
-        let date = E("span");
+        d.append(
 
+            E("strong",dateText(r.date)),
 
-        date.append(
-
-            E("strong", r.date),
-
-            E("small", r.league)
-
+            E("small",r.league)
         );
-
 
         b.append(
 
-            date,
+            d,
 
-            E(
+            E("strong",r.home.name+" – "+r.away.name),
 
-                "strong",
-
-                r.home.name + " – " + r.away.name
-
-            ),
-
-            E("span", "›")
-
+            E("span","›")
         );
-
 
         b.onclick = () => {
 
             selected = r;
 
+            root.querySelectorAll("button")
 
-            root.querySelectorAll("button").forEach(
+                .forEach(el =>
 
-                x => x.setAttribute(
+                    el.setAttribute(
 
-                    "aria-pressed",
+                        "aria-pressed",
 
-                    String(x === b)
-
-                )
-
-            );
-
+                        String(el === b)
+                    )
+                );
 
             detail();
 
-
             $("detail").scrollIntoView({
 
-                block: "start",
+                block:"start",
 
-                behavior: "smooth"
-
+                behavior:"smooth"
             });
-
         };
 
-
         root.append(b);
-
     }
 
-
     detail();
-
 }
-
-
-const general = [
-
-    ["Mecze", "games"],
-
-    ["Wygrane", "win_rate", "%"],
-
-    ["Średnio zdobyte", "scored_avg"],
-
-    ["Średnio stracone", "conceded_avg"],
-
-    ["Średnia suma", "total_avg"]
-
-];
 
 
 const specific = {
 
-    football: [
+    football:[
 
-        ["BTTS", "btts", "%"],
+        ["Obie drużyny strzeliły gola","btts","%"],
 
-        ["Powyżej 1,5", "over_15", "%"],
+        ["Łącznie minimum 2 gole","over_15","%"],
 
-        ["Powyżej 2,5", "over_25", "%"],
+        ["Łącznie minimum 3 gole","over_25","%"],
 
-        ["Powyżej 3,5", "over_35", "%"],
+        ["Łącznie minimum 4 gole","over_35","%"],
 
-        ["Czyste konto", "clean_sheet", "%"],
+        ["Mecz bez straty gola","clean_sheet","%"],
 
-        ["Gol do przerwy", "ht_over_05", "%"],
+        ["Minimum 1 gol do przerwy","ht_over_05","%"],
 
-        ["Próbka HT", "ht_n"]
-
+        ["Mecze z wynikiem do przerwy","ht_n"]
     ],
 
-    nba: [
+    nba:[
 
-        ["Powyżej 219,5", "over_219.5", "%"],
+        ["Łącznie minimum 220 punktów","over_219.5","%"],
 
-        ["Powyżej 229,5", "over_229.5", "%"],
+        ["Łącznie minimum 230 punktów","over_229.5","%"],
 
-        ["Powyżej 239,5", "over_239.5", "%"]
-
+        ["Łącznie minimum 240 punktów","over_239.5","%"]
     ],
 
-    nhl: [
+    nhl:[
 
-        ["Powyżej 4,5", "over_45", "%"],
+        ["Łącznie minimum 5 goli","over_45","%"],
 
-        ["Powyżej 5,5", "over_55", "%"],
+        ["Łącznie minimum 6 goli","over_55","%"],
 
-        ["Powyżej 6,5", "over_65", "%"]
-
+        ["Łącznie minimum 7 goli","over_65","%"]
     ],
 
-    dart: [
+    dart:[
 
-        ["Śr. 3 lotek", "dart_avg"],
+        ["Średnia punktów z 3 lotek","dart_avg"],
 
-        ["Próbka średniej", "dart_avg_n"]
-
+        ["Mecze z danymi o średniej","dart_avg_n"]
     ]
-
 };
 
 
-function detail() {
+function comparison(root,a,b,x,y,fields){
 
-    let root = $("detail");
+    const vals = fields.map(([n,k,u,c]) => [
+
+        [
+            u ? pct(x[k]) : fmt(x[k]),
+            c || ""
+        ],
+
+        n,
+
+        [
+            u ? pct(y[k]) : fmt(y[k]),
+            c || ""
+        ]
+    ]);
+
+    table(
+
+        root,
+
+        [a.name,"Statystyka",b.name],
+
+        vals,
+
+        "cmp"
+    );
+}
+
+
+function detail(){
+
+    const root = $("detail");
 
     root.replaceChildren();
 
-
-    if (!selected) {
+    if(!selected){
 
         root.append(
 
             E(
-
                 "p",
-
-                "Wybierz spotkanie, aby otworzyć analizę."
-
+                "Kliknij spotkanie, aby porównać obie strony."
             )
-
         );
 
         return;
-
     }
 
 
-    let r = selected;
+    const r = selected;
 
-    let a = r.home;
+    const a = r.home;
 
-    let b = r.away;
+    const b = r.away;
+
+    root.append(
+
+        E("h2",r.league+" · "+dateText(r.date))
+    );
+
+    const vs = E("div",null,"versus");
+
+
+    for(const [i,t] of [a,b].entries()){
+
+        if(i){
+
+            vs.append(E("span","VS"));
+        }
+
+        const side = E("div");
+
+        const form = E("div",null,"form");
+
+        side.append(
+
+            E(
+                "small",
+
+                r.sport === "dart"
+
+                ? "Zawodnik "+(i+1)
+
+                : i ? "Gość" : "Gospodarz"
+            ),
+
+            E("strong",t.name)
+        );
+
+        for(const v of [
+
+            ...(t.last5?.form || [])
+
+        ].slice(0,5).reverse()){
+
+            const e = E("span",v,v);
+
+            e.title = {
+
+                W:"Wygrana",
+
+                R:"Remis",
+
+                P:"Przegrana"
+
+            }[v] || v;
+
+            form.append(e);
+        }
+
+        side.append(form);
+
+        vs.append(side);
+    }
 
 
     root.append(
 
-        E("h2", r.league + " · " + r.date)
+        vs,
 
+        E(
+            "p",
+            "Forma z ostatnich 5 dostępnych meczów: W — wygrana, R — remis, P — przegrana. Od najstarszego do najnowszego.",
+            "note"
+        )
     );
 
 
-    let versus = E("div", null, "versus");
+    const f = E("div",null,"filters");
+
+    const lab = E("label","Zakres porównania");
+
+    const sel = E("select");
 
 
-    for (let [i, t] of [a, b].entries()) {
+    for(const [v,n] of [
 
-        if (i === 1) {
+        ["last5","Ostatnie 5 meczów"],
 
-            versus.append(E("span", "VS", "vs"));
+        ["last10","Ostatnie 10 meczów"],
 
+        ["last20","Ostatnie 20 meczów"],
+
+        ["venue","Ostatnie 10: gospodarz w domu / gość na wyjeździe"]
+
+    ]){
+
+        if(v !== "venue" || r.sport !== "dart"){
+
+            sel.append(new Option(n,v));
         }
-
-
-        let card = E("div");
-
-        card.append(E("strong", t.name));
-
-
-        let form = E("div", null, "form");
-
-
-        for (let v of [...(t.last5.form || [])].slice(0, 5).reverse()) {
-
-            form.append(E("span", v, v));
-
-        }
-
-
-        card.append(form);
-
-        versus.append(card);
-
     }
 
 
-    root.append(versus);
-
-
-    let f = E("div", null, "filters");
-
-    let lab = E("label", "Zakres porównania");
-
-    let sel = E("select");
-
-
-    for (let [v, n] of [
-
-        ["last5", "Ostatnie 5"],
-
-        ["last10", "Ostatnie 10"],
-
-        ["last20", "Ostatnie 20"],
-
-        ["venue", "Gospodarz – dom / gość – wyjazd"]
-
-    ]) {
-
-        if (v !== "venue" || r.sport !== "dart") {
-
-            sel.append(new Option(n, v));
-
-        }
-
-    }
-
-
-    if (![...sel.options].some(o => o.value === sample)) {
+    if(![...sel.options].some(o => o.value === sample)){
 
         sample = "last10";
-
     }
 
-
     sel.value = sample;
-
 
     sel.onchange = () => {
 
         sample = sel.value;
 
         detail();
-
     };
-
 
     lab.append(sel);
 
@@ -1042,260 +927,304 @@ function detail() {
     root.append(f);
 
 
-    let x = sample === "venue"
+    const x = (
+
+        sample === "venue"
 
         ? a.home10
 
-        : a[sample];
+        : a[sample]
+
+    ) || {};
 
 
-    let y = sample === "venue"
+    const y = (
+
+        sample === "venue"
 
         ? b.away10
 
-        : b[sample];
+        : b[sample]
+
+    ) || {};
 
 
-    x = x || {};
+    const target = sample === "venue"
 
-    y = y || {};
+        ? 10
+
+        : Number(sample.replace("last",""));
 
 
-    if ((x.games || 0) < 8 || (y.games || 0) < 8) {
+    if(
+
+        (x.games || 0) < target ||
+
+        (y.games || 0) < target
+    ){
 
         root.append(
 
             E(
-
                 "p",
-
-                "Mała próbka: mniej niż 8 meczów co najmniej "
-
-                + "jednej strony w wybranym zakresie.",
-
+                "Brakuje części wyników w wybranym zakresie. Statystyki mogą obejmować mniej meczów niż wybrano.",
                 "warning"
-
             )
-
         );
-
     }
 
 
-    let metrics = [
+    if(
 
-        ...general,
+        (x.games || 0) < 8 ||
 
-        ...(specific[r.sport] || [])
+        (y.games || 0) < 8
+    ){
 
-    ].map(([n, k, u]) => [
+        root.append(
 
-        u ? pct(x[k]) : fmt(x[k]),
-
-        n,
-
-        u ? pct(y[k]) : fmt(y[k])
-
-    ]);
-
-
-    metrics.push([
-
-        a.days_since_last_recorded,
-
-        "Dni od ostatniego zapisanego meczu",
-
-        b.days_since_last_recorded
-
-    ]);
-
-
-    if (r.sport !== "dart") {
-
-        metrics.push([
-
-            a.elo,
-
-            "Elo – wskaźnik względny",
-
-            b.elo
-
-        ]);
-
+            E(
+                "p",
+                "Mała liczba meczów: ostrożnie z interpretacją procentów.",
+                "note"
+            )
+        );
     }
 
 
-    table(
+    const unit = r.sport === "nba"
+
+        ? "punktów"
+
+        : r.sport === "dart"
+
+        ? "jednostek wyniku"
+
+        : "goli";
+
+
+    root.append(E("h3","Najważniejsze statystyki"));
+
+
+    comparison(
 
         root,
 
-        [a.name, "Statystyka", b.name],
+        a,b,x,y,
 
-        metrics,
+        [
 
-        "comparison-table"
+            ["Liczba meczów","games"],
 
+            ["Wygrane mecze","wins","","good"],
+
+            ["Remisy","draws","","neutral"],
+
+            ["Przegrane mecze","losses","","bad"],
+
+            ["Odsetek wygranych","win_rate","%"],
+
+            ["Średnio zdobytych "+unit,"scored_avg"],
+
+            ["Średnio straconych "+unit,"conceded_avg"],
+
+            ["Średnia suma "+unit,"total_avg"]
+        ]
     );
 
 
     root.append(
 
         E(
-
             "p",
-
-            "Elo opisuje względną siłę na podstawie wcześniejszych "
-
-            + "wyników, nie przewiduje prawdopodobieństwa konkretnego "
-
-            + "zdarzenia. Dni odpoczynku dotyczą tylko dostępnych "
-
-            + "wyników tej ligi."
-
+            "Średnie są liczone na mecz. Odsetki dotyczą rozegranych spotkań, nie szans w nadchodzącym meczu. „—” oznacza brak danych.",
+            "note"
         )
-
     );
 
 
-    root.append(
+    if(r.sport === "dart"){
 
-        E("h3", "Bezpośrednie spotkania (H2H)")
+        root.append(
 
+            E(
+                "p",
+                "Jednostki wyniku w darcie mogą oznaczać legi lub sety, zależnie od turnieju.",
+                "note"
+            )
+        );
+    }
+
+
+    const more = block(
+
+        root,
+
+        "Szczegółowe statystyki",
+
+        "Procent oznacza odsetek meczów spełniających dany warunek. Wyniki do przerwy tylko z meczów z dostępnymi danymi."
     );
 
 
-    if ((r.h2h || []).length) {
+    comparison(
+
+        more,
+
+        a,b,x,y,
+
+        specific[r.sport] || []
+    );
+
+
+    const extra = block(
+
+        root,
+
+        "Ostatni mecz i siła względna",
+
+        "Elo opisuje względną siłę według wcześniejszych wyników, nie prawdopodobieństwo wygranej. Liczba dni dotyczy ostatniego wyniku zapisanego w tej lidze, a nie rzeczywistego odpoczynku."
+    );
+
+
+    const metrics = [
+
+        [
+
+            a.days_since_last_recorded,
+
+            "Dni od ostatniego zapisanego meczu",
+
+            b.days_since_last_recorded
+        ]
+    ];
+
+
+    if(r.sport !== "dart"){
+
+        metrics.push([
+
+            a.elo,
+
+            "Wskaźnik siły (Elo)",
+
+            b.elo
+        ]);
+    }
+
+
+    table(
+
+        extra,
+
+        [a.name,"Statystyka",b.name],
+
+        metrics,
+
+        "cmp"
+    );
+
+
+    const h = block(
+
+        root,
+
+        "Bezpośrednie spotkania ("+(r.h2h || []).length+")",
+
+        "Wyniki w kolejności gospodarz : gość. Maksymalnie 10 dostępnych meczów z tych samych rozgrywek."
+    );
+
+    h.open = true;
+
+
+    if(r.h2h?.length){
 
         table(
 
-            root,
+            h,
 
-            ["Data", "Gospodarz", "Gość", "Wynik"],
+            ["Data","Gospodarz","Gość","Wynik"],
 
             r.h2h.map(g => [
 
-                g.date,
+                dateText(g.date),
 
                 g.home,
 
                 g.away,
 
                 g.score
-
             ])
-
         );
 
-    } else {
+    }else{
 
-        root.append(
+        h.append(
 
-            E(
-
-                "p",
-
-                "Brak bezpośrednich spotkań w tym samym "
-
-                + "zbiorze rozgrywek."
-
-            )
-
+            E("p","Brak bezpośrednich spotkań w tym zbiorze.")
         );
-
     }
-
 }
 
 
-function tableChoices() {
+function tableChoices(){
 
-    let tables = (db.tables || []).filter(
+    const tables = (db.tables || []).filter(
 
         t => t.sport === $("sport").value
-
     );
 
-
-    let old = $("tableLeague").value;
-
+    const old = $("tableLeague").value;
 
     $("tableLeague").replaceChildren(
 
-        ...tables.map(
+        ...tables.map(t =>
 
-            t => new Option(t.league, t.league)
-
+            new Option(t.league,t.league)
         )
-
     );
 
-
-    if (tables.some(x => x.league === old)) {
+    if(tables.some(x => x.league === old)){
 
         $("tableLeague").value = old;
-
     }
 
-
     standings();
-
 }
 
 
-function standings() {
+function standings(){
 
-    let root = $("standings");
+    const root = $("standings");
 
     root.replaceChildren();
 
+    const t = (db.tables || []).find(x =>
 
-    let t = (db.tables || []).find(
+        x.sport === $("sport").value &&
 
-        x => x.sport === $("sport").value
-
-        && x.league === $("tableLeague").value
-
+        x.league === $("tableLeague").value
     );
 
-
-    if (!t) {
+    if(!t){
 
         root.append(
 
-            E("p", "Brak tabeli dla tej dyscypliny.")
-
+            E("p","Brak tabeli dla tej dyscypliny.")
         );
 
         return;
-
     }
-
 
     root.append(
 
         E(
-
             "p",
-
-            t.league
-
-            + " · "
-
-            + t.season
-
-            + " · "
-
-            + t.match_count
-
-            + " zapisanych spotkań"
-
+            t.league+" · "+t.season+" · "+
+            t.match_count+" zapisanych spotkań"
         )
-
     );
 
-
-    let foot = t.sport === "football";
-
+    const foot = t.sport === "football";
 
     table(
 
@@ -1303,26 +1232,17 @@ function standings() {
 
         [
 
-            "#",
-
+            "Miejsce",
             "Klub",
-
-            "M",
-
-            "W",
-
-            "R",
-
-            "P",
-
-            "Zd.",
-
-            "Str.",
-
+            "Mecze",
+            "Wygrane",
+            "Remisy",
+            "Przegrane",
+            "Zdobyte",
+            "Stracone",
             "Bilans",
 
-            foot ? "Pkt" : "W %"
-
+            foot ? "Punkty ligowe" : "Wygrane (%)"
         ],
 
         t.rows.map(r => [
@@ -1346,50 +1266,40 @@ function standings() {
             r.diff,
 
             foot ? r.points : pct(r.win_pct)
-
         ])
-
     );
-
 }
 
 
-function quality() {
+function quality(){
 
-    let root = $("quality");
+    const root = $("quality");
 
     root.replaceChildren();
 
+    for(const [s,q] of Object.entries(db.quality || {})){
 
-    for (let [s, q] of Object.entries(db.quality || {})) {
-
-        let card = E("div", null, "quality");
-
+        const card = E("div",null,"quality");
 
         card.append(
 
-            E("small", names[s] || s),
+            E("small",names[s] || s),
 
-            E("strong", fmt(q.results) + " wyników"),
+            E("strong",fmt(q.results)+" wyników"),
 
-            E("p", "Ostatni wynik: " + fmt(q.latest)),
+            E("p","Ostatni wynik: "+dateText(q.latest)),
 
-            E("small", "Nadchodzące: " + fmt(q.fixtures))
-
+            E("small","Nadchodzące: "+fmt(q.fixtures))
         );
 
-
         root.append(card);
-
     }
 
 
     $("notes").replaceChildren(
 
-        ...(db.notes || []).map(n => E("p", n))
-
+        ...(db.notes || []).map(n => E("p",n))
     );
-
 }
 
 
@@ -1402,14 +1312,12 @@ $("sport").onchange = () => {
     list();
 
     tableChoices();
-
 };
 
 
-for (let id of ["league", "date"]) {
+for(const id of ["league","date"]){
 
     $(id).onchange = list;
-
 }
 
 
@@ -1418,22 +1326,20 @@ $("search").oninput = list;
 $("tableLeague").onchange = standings;
 
 
-fetch("./match_center.json", {
+fetch("./match_center.json",{
 
-    cache: "no-store"
+    cache:"no-store"
 
 })
 
 .then(r => {
 
-    if (!r.ok) {
+    if(!r.ok){
 
         throw Error(r.status);
-
     }
 
     return r.json();
-
 })
 
 .then(x => {
@@ -1442,8 +1348,7 @@ fetch("./match_center.json", {
 
     $("status").textContent =
 
-        "Migawka: " + (db.date || "—");
-
+        "Data aktualizacji: "+dateText(db.date);
 
     setChoices();
 
@@ -1452,17 +1357,13 @@ fetch("./match_center.json", {
     tableChoices();
 
     quality();
-
 })
 
 .catch(() => {
 
     $("status").textContent =
 
-        "Nie udało się wczytać match_center.json. "
-
-        + "Sprawdź najnowsze Actions.";
-
+        "Nie udało się wczytać danych. Sprawdź najnowsze Actions.";
 });
 
 </script>
