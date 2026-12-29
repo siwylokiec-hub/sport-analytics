@@ -2,10 +2,10 @@
 <html lang="pl">
 <head>
 
-<meta charset="utf-8">
+<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Sport Analytics – Profile</title>
+<title>Sport Analytics — Centrum analiz</title>
 
 <style>
 
@@ -64,7 +64,7 @@ header {
     height: 36px;
     border-radius: 10px;
     background: var(--accent);
-    color: #000;
+    color: #000000;
     font-weight: 900;
 }
 
@@ -96,8 +96,8 @@ h2 {
 }
 
 h3 {
-    font-size: 16px;
-    margin: 16px 0 10px;
+    font-size: 17px;
+    margin: 24px 0 12px;
 }
 
 .panel {
@@ -181,13 +181,16 @@ th {
 
 .form {
     display: flex;
-    gap: 6px;
-    margin: 12px 0;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 16px 0;
 }
 
 .form span {
-    padding: 5px 9px;
-    border-radius: 5px;
+    padding: 7px 11px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 750;
 }
 
 .W {
@@ -196,8 +199,8 @@ th {
 }
 
 .R {
-    background: #302711;
-    color: #facc15;
+    background: #262626;
+    color: #a3a3a3;
 }
 
 .P {
@@ -205,39 +208,99 @@ th {
     color: #f87171;
 }
 
-.chart {
-    display: grid;
-    gap: 7px;
+#profile .form .R {
+    background: #262626;
+    color: #a3a3a3;
+    border-color: #404040;
 }
 
-.chartrow {
+/* NOWY PANEL OSTATNICH MECZOW */
+
+.recent-list {
     display: grid;
-    grid-template-columns: minmax(90px, 180px) minmax(0, 1fr) 46px;
-    gap: 8px;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 10px;
+    margin: 12px 0 20px;
+}
+
+.recent-match {
+    display: flex;
     align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px;
+    border: 1px solid #303030;
+    border-radius: 12px;
+    background: #191919;
+    min-width: 0;
 }
 
-.chartbars {
+.recent-match:hover {
+    background: #202020;
+    border-color: #454545;
+}
+
+.recent-team {
+    min-width: 0;
     display: grid;
     gap: 4px;
 }
 
-.line {
-    height: 8px;
-    background: #303030;
-    border-radius: 5px;
-    overflow: hidden;
+.recent-team strong {
+    font-size: 15px;
+    overflow-wrap: anywhere;
+    line-height: 1.35;
+    color: #ffffff;
 }
 
-.line span {
+.recent-team small {
+    font-size: 12px;
+    color: #ababab;
+}
+
+.result-chip {
+    flex-shrink: 0;
+    min-width: 86px;
+    text-align: center;
+    padding: 8px 10px;
+    border-radius: 9px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+}
+
+.result-chip strong {
     display: block;
-    height: 100%;
-    background: #a99cff;
-    border-radius: 5px;
+    font-size: 22px;
+    line-height: 1.2;
 }
 
-.line.against span {
-    background: #f87171;
+.result-chip small {
+    display: block;
+    font-size: 11px;
+    color: inherit;
+    font-weight: 600;
+    margin-top: 3px;
+}
+
+/* WYGRANA */
+
+.result-win {
+    background: #122c1b;
+    color: #4ade80;
+}
+
+/* PRZEGRANA */
+
+.result-loss {
+    background: #351919;
+    color: #f87171;
+}
+
+/* REMIS */
+
+.result-draw {
+    background: #262626;
+    color: #a3a3a3;
 }
 
 .empty {
@@ -271,6 +334,18 @@ th {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
 
+    .recent-match {
+        padding: 12px;
+    }
+
+    .result-chip {
+        min-width: 78px;
+    }
+
+    .result-chip strong {
+        font-size: 20px;
+    }
+
 }
 
 </style>
@@ -295,16 +370,16 @@ th {
 
         <nav>
 
-            <a href="index.html">
-                Ligi i ranking
+            <a href="index.html" class="active">
+                Profile i wykresy
+            </a>
+
+            <a href="leagues.html">
+                Ligi i TOP 5
             </a>
 
             <a href="analysis.html">
-                Terminarz / H2H
-            </a>
-
-            <a href="profiles.html" class="active">
-                Profile i testy
+                Terminarz i H2H
             </a>
 
         </nav>
@@ -316,7 +391,7 @@ th {
 
 <main>
 
-<h1>Profile i analiza danych</h1>
+<h1>Centrum analiz sportowych</h1>
 
 <p id="status">Wczytywanie danych...</p>
 
@@ -383,15 +458,15 @@ th {
 
         <label>
 
-            Okno drużynowe
+            Liczba spotkań
 
             <select id="sample">
 
-                <option value="5">5 meczów</option>
+                <option value="5">Ostatnie 5</option>
 
-                <option value="10" selected>10 meczów</option>
+                <option value="10" selected>Ostatnie 10</option>
 
-                <option value="20">20 meczów</option>
+                <option value="20">Ostatnie 20</option>
 
                 <option value="all">Całe archiwum</option>
 
@@ -441,55 +516,59 @@ th {
 
 <section class="panel foot">
 
-    <h2>Źródła i ograniczenia</h2>
+    <details>
 
-    <p id="limits"></p>
+        <summary>Źródła i ograniczenia danych</summary>
 
-    <p>
+        <p id="limits"></p>
 
-        <a href="https://github.com/openfootball/football.json">
-            OpenFootball (CC0)
-        </a>
+        <p>
 
-        ·
+            <a href="https://github.com/openfootball/football.json">
+                OpenFootball (CC0)
+            </a>
 
-        <a href="https://openligadb.de">
-            OpenLigaDB (ODbL 1.0)
-        </a>
+            ·
 
-        · Wikipedia (CC BY-SA 4.0) ·
+            <a href="https://openligadb.de">
+                OpenLigaDB (ODbL 1.0)
+            </a>
 
-        <a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
-            NBA Game Logs (osobiste, niekomercyjne)
-        </a>
+            · Wikipedia (CC BY-SA 4.0) ·
 
-        ·
+            <a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
+                NBA Game Logs – użycie osobiste i niekomercyjne
+            </a>
 
-        <a href="https://moneypuck.com/data.htm">
-            MoneyPuck
-        </a>
+            ·
 
-        ·
+            <a href="https://moneypuck.com/data.htm">
+                MoneyPuck
+            </a>
 
-        <a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
-            NHL Analytics
-        </a>.
+            ·
 
-    </p>
+            <a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
+                NHL Analytics
+            </a>.
 
-    <p>
+        </p>
 
-        Ręczne wpisy darta nie są niezależnie zweryfikowane.
-        Średnia procentów checkoutów opisuje średnią zgłoszonych
-        wartości meczowych, nie łączną skuteczność z prób.
-        Wyniki i formaty darta są rozdzielone według turnieju.
-        Brak danych nie jest zerem.
+        <p>
 
-        <a href="advanced_stats.json">
-            Baza profili
-        </a>.
+            Ręczne wpisy darta nie są niezależnie zweryfikowane.
+            Średnia procentów checkoutów opisuje średnią zgłoszonych
+            wartości meczowych, nie łączną skuteczność z prób.
+            Wyniki i formaty darta są rozdzielone według turnieju.
+            Brak danych nie jest zerem.
 
-    </p>
+            <a href="advanced_stats.json">
+                Baza profili
+            </a>.
+
+        </p>
+
+    </details>
 
 </section>
 
@@ -655,9 +734,7 @@ function setLeagues() {
         ...new Set(
 
             sourceRows()
-
                 .map(category)
-
                 .filter(Boolean)
 
         )
@@ -723,7 +800,6 @@ function filter() {
         )
 
     );
-
 
     $("count").textContent = rows.length + " pozycji";
 
@@ -1120,6 +1196,9 @@ function render() {
     root.append(form);
 
 
+    /* NOWA LISTA OSTATNICH SPOTKAN */
+
+
     let games = (r.recent || [])
 
         .filter(
@@ -1137,107 +1216,100 @@ function render() {
 
         root.append(
 
-            E("h3", "Wykres dostępnych ostatnich wyników"),
+            E("h3", "Ostatnie spotkania"),
 
             E(
                 "p",
-                "Fiolet: zdobyte · czerwony: stracone. "
-                + "Wykres obejmuje do 20 najnowszych zapisanych spotkań; "
-                + "może być krótszy niż próbka statystyk."
+                "Wynik wybranego klubu lub zawodnika jest pierwszy. "
+                + "Lista obejmuje do 20 najnowszych zapisanych spotkań "
+                + "i może być krótsza od próbki statystyk."
             )
 
         );
 
-        let chart = E("div", null, "chart");
-
-        let max = Math.max(
-
-            1,
-
-            ...games.flatMap(
-
-                x => [x.scored, x.conceded]
-
-            )
-
-        );
+        let list = E("div", null, "recent-list");
 
 
-        for (let x of [...games].reverse()) {
+        for (let x of games) {
 
-            let row = E("div", null, "chartrow");
+            let card = E("article", null, "recent-match");
 
-            let bars = E("div", null, "chartbars");
+            let team = E("div", null, "recent-team");
 
+            let venueText = t === "dart"
 
-            for (let [v, c] of [
+                ? ""
 
-                [x.scored, "line"],
+                : x.home
 
-                [x.conceded, "line against"]
+                    ? " · Dom"
 
-            ]) {
-
-                let line = E("div", null, c);
-
-                let bar = E("span");
-
-                bar.style.width = 100 * v / max + "%";
-
-                line.append(bar);
-
-                bars.append(line);
-
-            }
+                    : " · Wyjazd";
 
 
-            row.append(
+            team.append(
 
-                E("small", x.date + " · " + x.opponent),
+                E("small", x.date + venueText),
 
-                bars,
-
-                E("strong", x.scored + ":" + x.conceded)
+                E("strong", x.opponent)
 
             );
 
-            chart.append(row);
+
+            let win = x.scored > x.conceded;
+
+            let loss = x.scored < x.conceded;
+
+
+            let resultClass = win
+
+                ? "result-win"
+
+                : loss
+
+                    ? "result-loss"
+
+                    : "result-draw";
+
+
+            let resultText = win
+
+                ? "Wygrana"
+
+                : loss
+
+                    ? "Przegrana"
+
+                    : "Remis";
+
+
+            let result = E(
+
+                "div",
+
+                null,
+
+                "result-chip " + resultClass
+
+            );
+
+
+            result.append(
+
+                E("strong", x.scored + " : " + x.conceded),
+
+                E("small", resultText)
+
+            );
+
+
+            card.append(team, result);
+
+            list.append(card);
 
         }
 
-
-        root.append(chart);
-
-        root.append(E("h3", "Wyniki"));
-
-
-        table(
-
-            root,
-
-            ["Data", "Rywal", "Wynik", "Miejsce"],
-
-            games.map(x => [
-
-                x.date,
-
-                x.opponent,
-
-                x.scored + ":" + x.conceded,
-
-                t === "dart"
-
-                    ? "—"
-
-                    : x.home
-
-                        ? "Dom"
-
-                        : "Wyjazd"
-
-            ])
-
-        );
+        root.append(list);
 
     }
 
