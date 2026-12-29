@@ -649,7 +649,7 @@ def rank_day(hist, fixtures, today):
             -x["sample"],
             x["home"]
         )
-    )[:5]
+    )[:10]
 
 
 def evaluate(snapshots, hist, today):
