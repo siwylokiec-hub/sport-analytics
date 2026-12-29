@@ -1,1370 +1,1457 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pl">
 <head>
-
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Sport Analytics — Centrum sportowe</title>
+<title>Sport Analytics — Ligi i TOP 5</title>
+
+<link rel="stylesheet" href="./theme.css">
 
 <style>
-
-:root {
-    color-scheme: dark;
-    --bg: #0b1220;
-    --panel: #131e30;
-    --edge: #28364c;
-    --text: #eef3fb;
-    --muted: #9baec5;
-    --accent: #55e3ae;
-    --blue: #77b1fc;
-    --bad: #ed8e8e;
+:root{
+    color-scheme:dark;
+    --panel:#141414;
+    --edge:#303030;
+    --muted:#aaa;
+    --accent:#a99cff;
 }
 
-* {
-    box-sizing: border-box;
+*{box-sizing:border-box}
+
+body{
+    margin:0;
+    background:#000;
+    color:#fff;
+    font:15px/1.5 system-ui,sans-serif;
 }
 
-body {
-    margin: 0;
-    background: var(--bg);
-    color: var(--text);
-    font: 14px system-ui, sans-serif;
-    line-height: 1.55;
+header{
+    background:#080808;
+    border-bottom:1px solid var(--edge);
 }
 
-header {
-    background: #101a2a;
-    border-bottom: 1px solid var(--edge);
+main,.inside{
+    max-width:1180px;
+    margin:auto;
+    padding:20px 24px;
 }
 
-.inside {
-    max-width: 1450px;
-    margin: auto;
-    padding: 16px 24px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    flex-wrap: wrap;
+.inside,.heading{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    flex-wrap:wrap;
 }
 
-.brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 19px;
-    font-weight: 800;
+.brand{
+    font-size:20px;
+    font-weight:800;
 }
 
-.mark {
-    width: 37px;
-    height: 37px;
-    border-radius: 11px;
-    background: var(--accent);
-    color: #0b1220;
-    display: grid;
-    place-items: center;
-    font-size: 22px;
-    font-weight: 900;
+nav{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
 }
 
-a {
-    color: var(--blue);
+a{color:var(--accent)}
+
+nav a{
+    border:1px solid var(--edge);
+    text-decoration:none;
+    padding:9px 12px;
+    border-radius:8px;
 }
 
-nav {
-    display: flex;
-    gap: 9px;
-    flex-wrap: wrap;
+h1{
+    font-size:clamp(28px,4vw,36px);
+    margin:0;
 }
 
-nav a {
-    padding: 9px 13px;
-    border: 1px solid var(--edge);
-    border-radius: 8px;
-    text-decoration: none;
-    color: var(--text);
+h2{font-size:21px;margin:0 0 8px}
+h3{font-size:17px;margin:16px 0 8px}
+
+p,small,label{color:var(--muted)}
+
+.panel{
+    margin:16px 0;
+    background:var(--panel);
+    border:1px solid var(--edge);
+    padding:20px;
+    border-radius:16px;
 }
 
-nav a.active {
-    background: #163b35;
-    color: var(--accent);
-    border-color: #38665a;
+.filters,.metrics{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(158px,1fr));
+    gap:10px;
+    margin:14px 0;
 }
 
-main {
-    max-width: 1450px;
-    margin: auto;
-    padding: 28px 24px;
+label{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
 }
 
-h1 {
-    font-size: clamp(28px, 4vw, 40px);
-    margin: 0;
-    letter-spacing: -1.3px;
+input,select,button{
+    font:inherit;
+    color:#fff;
+    background:#1a1a1a;
+    border:1px solid var(--edge);
+    border-radius:8px;
+    padding:10px;
+    min-width:0;
 }
 
-h2 {
-    font-size: 20px;
-    margin: 0;
+input,select{
+    width:100%;
+    min-height:44px;
 }
 
-h3 {
-    font-size: 16px;
-    margin: 0;
+button{cursor:pointer}
+
+select:disabled{opacity:.5}
+
+.picks{
+    display:grid;
+    gap:10px;
 }
 
-.sub, p, small {
-    color: var(--muted);
+.rank-card{
+    background:#191919;
+    border:1px solid var(--edge);
+    border-radius:12px;
+    padding:16px;
 }
 
-p {
-    margin: 8px 0 16px;
+.rank-card h3{margin:6px 0}
+
+.rank-meta{
+    font-size:13px;
+    color:var(--muted);
 }
 
-.heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-bottom: 14px;
+.rank-event{
+    font-weight:750;
+    color:#d4cbff;
+    margin:8px 0;
 }
 
-.panel {
-    background: var(--panel);
-    border: 1px solid var(--edge);
-    border-radius: 15px;
-    padding: 20px;
-    margin: 18px 0;
+.rate{
+    font-variant-numeric:tabular-nums;
+    color:#d4cbff;
+    font-size:26px;
+    font-weight:800;
 }
 
-.picks {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(228px, 1fr));
-    gap: 12px;
+.rank-line{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:10px;
+    flex-wrap:wrap;
 }
 
-.pick {
-    background: #172439;
-    border: 1px solid var(--edge);
-    border-radius: 12px;
-    padding: 15px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
+.metric{
+    min-width:0;
+    padding:13px;
+    background:#1a1a1a;
+    border:1px solid var(--edge);
+    border-radius:10px;
 }
 
-.picktop {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 5px;
+.metric small{
+    display:block;
+    font-size:13px;
 }
 
-.pick h3 {
-    line-height: 1.32;
+.metric strong{
+    display:block;
+    font-size:25px;
+    color:#d4cbff;
 }
 
-.tag {
-    border: 1px solid #38665a;
-    background: #163b35;
-    color: var(--accent);
-    font-size: 11px;
-    border-radius: 6px;
-    padding: 3px 7px;
+.metric.good strong,.good{color:#4ade80}
+.metric.bad strong,.bad{color:#f87171}
+.metric.neutral strong,.neutral{color:#aaa}
+
+details{
+    margin:10px 0;
+    padding:12px;
+    border:1px solid var(--edge);
+    border-radius:10px;
+    background:#171717;
 }
 
-.market {
-    font-size: 16px;
-    font-weight: 700;
-    color: var(--accent);
+summary{
+    cursor:pointer;
+    font-weight:750;
+    color:#e3defe;
+    padding:3px;
 }
 
-.bar {
-    height: 7px;
-    background: #28364c;
-    border-radius: 8px;
-    overflow: hidden;
+.clubgrid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+    gap:8px;
+    margin-top:12px;
 }
 
-.bar > div {
-    height: 100%;
-    background: var(--accent);
+.club{
+    text-align:left;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:8px;
+    min-width:0;
 }
 
-.statline {
-    display: flex;
-    justify-content: space-between;
-    gap: 7px;
-    font-size: 12px;
-    color: var(--muted);
+.club span{overflow-wrap:anywhere}
+.club small{white-space:nowrap}
+
+.club[aria-pressed=true]{
+    border-color:#a99cff;
+    background:#261f40;
+    color:#d4cbff;
 }
 
-.statline strong {
-    color: var(--text);
+.detail{
+    margin-top:24px;
+    scroll-margin-top:12px;
 }
 
-.filters {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-    gap: 12px;
-    margin: 16px 0;
+.note{font-size:13px}
+
+.form{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    margin:8px 0;
 }
 
-label {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    color: var(--muted);
-    font-size: 12px;
+.form span{
+    font-weight:750;
+    padding:4px 8px;
+    border-radius:5px;
 }
 
-select, input, button {
-    background: #18263b;
-    border: 1px solid var(--edge);
-    color: var(--text);
-    font: inherit;
-    border-radius: 8px;
-    padding: 9px 11px;
-    min-width: 0;
+.W{color:#4ade80}
+.R{color:#aaa}
+.P{color:#f87171}
+
+.table{overflow:auto}
+
+table{
+    width:100%;
+    min-width:520px;
+    border-collapse:collapse;
 }
 
-input, select {
-    width: 100%;
+th,td{
+    text-align:left;
+    padding:9px;
+    border-bottom:1px solid var(--edge);
+    font-variant-numeric:tabular-nums;
 }
 
-button {
-    cursor: pointer;
-}
+th{color:var(--muted)}
 
-button:hover {
-    border-color: var(--accent);
-}
+[hidden]{display:none!important}
 
-.league {
-    border: 1px solid var(--edge);
-    border-radius: 10px;
-    margin: 10px 0;
-    background: #101a2a;
-}
+@media(max-width:600px){
 
-.league summary {
-    cursor: pointer;
-    padding: 12px 15px;
-    font-weight: 700;
-    color: var(--text);
-}
+    main,.inside,.panel{padding:12px}
 
-.league summary span {
-    font-size: 12px;
-    color: var(--muted);
-    font-weight: 400;
-    margin-left: 10px;
-}
-
-.clubgrid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(174px, 1fr));
-    gap: 8px;
-    padding: 0 12px 12px;
-}
-
-.club {
-    display: flex;
-    justify-content: space-between;
-    gap: 8px;
-    align-items: center;
-    text-align: left;
-    min-height: 44px;
-}
-
-.club[aria-pressed=true] {
-    border-color: var(--accent);
-    background: #163b35;
-    color: var(--accent);
-}
-
-.club small {
-    white-space: nowrap;
-}
-
-.detail {
-    border-top: 1px solid var(--edge);
-    margin-top: 14px;
-    padding-top: 16px;
-}
-
-.metrics {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: 8px;
-}
-
-.metric {
-    padding: 12px;
-    border: 1px solid var(--edge);
-    background: #101a2a;
-    border-radius: 10px;
-}
-
-.metric strong {
-    display: block;
-    color: var(--accent);
-    font-size: 23px;
-    font-variant-numeric: tabular-nums;
-}
-
-.form {
-    display: flex;
-    gap: 6px;
-    flex-wrap: wrap;
-    margin: 14px 0;
-}
-
-.form span {
-    padding: 5px 9px;
-    border-radius: 5px;
-    font-weight: 700;
-}
-
-.W {
-    background: #174135;
-    color: var(--accent);
-}
-
-.R {
-    background: #463c28;
-    color: #f5d27b;
-}
-
-.P {
-    background: #422a35;
-    color: var(--bad);
-}
-
-.scroll {
-    overflow: auto;
-}
-
-table {
-    width: 100%;
-    border-collapse: collapse;
-    min-width: 530px;
-}
-
-td, th {
-    padding: 9px 10px;
-    text-align: left;
-    border-bottom: 1px solid var(--edge);
-}
-
-th {
-    color: var(--muted);
-}
-
-.empty {
-    padding: 12px;
-    color: var(--muted);
-}
-
-.hit {
-    color: var(--accent);
-}
-
-.miss {
-    color: var(--bad);
-}
-
-.warning {
-    color: #f5d27b;
-}
-
-details summary {
-    cursor: pointer;
-}
-
-.footer {
-    font-size: 12px;
-    color: var(--muted);
-}
-
-@media (max-width: 600px) {
-
-    main {
-        padding: 18px 12px;
+    .filters,.metrics{
+        grid-template-columns:repeat(2,minmax(0,1fr));
     }
 
-    .inside {
-        padding: 12px;
-    }
+    .metric{padding:10px}
 
-    .panel {
-        padding: 14px;
-    }
+    .metric strong{font-size:22px}
 
-    .filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
+    .clubgrid{grid-template-columns:1fr}
 }
-
 </style>
 </head>
 
 <body>
 
 <header>
+<div class="inside">
 
-    <div class="inside">
+<div class="brand">Sport Analytics</div>
 
-        <div class="brand">
-            <div class="mark">S</div>
-            Sport Analytics
-        </div>
+<nav>
+    <a href="index.html">Profile</a>
+    <a href="leagues.html">Ligi i TOP 5</a>
+    <a href="analysis.html">Terminarz i H2H</a>
+    <a href="match_center.html">Centrum meczowe</a>
+    <a href="tennis.html">Tenis</a>
+    <a href="football_events.html">Archiwum piłkarskie</a>
+</nav>
 
-        <nav>
-
-            <a class="active" href="./index.html">
-                Ligi i ranking
-            </a>
-
-            <a href="./analysis.html">
-                Terminarz / H2H / zawodnicy
-            </a>
-
-        </nav>
-
-    </div>
-
+</div>
 </header>
 
 <main>
 
-<h1>Centrum sportowe</h1>
+<h1>Ligi i TOP 5</h1>
 
-<p id="updated">Wczytywanie danych...</p>
-
-
-<section class="panel">
-
-    <div class="heading">
-
-        <h2>5 typów dnia — ranking statystyczny</h2>
-
-        <span id="rank-date" class="tag"></span>
-
-    </div>
-
-    <p>
-        Ranking oparty na częstości historycznej
-        i dolnej granicy przedziału Wilsona.
-        Wskaźniki nie są prawdopodobieństwem przyszłego
-        wyniku ani gwarancją.
-    </p>
-
-    <div id="picks" class="picks"></div>
-
-    <p id="rank-note" class="sub"></p>
-
-    <details>
-
-        <summary>Historia rankingu i trafność</summary>
-
-        <div id="past" class="scroll"></div>
-
-    </details>
-
-</section>
-
+<p id="updated" role="status">Wczytywanie danych…</p>
 
 <section class="panel">
 
-    <div class="heading">
+<div class="heading">
 
-        <h2>Kluby i zawodnicy według lig</h2>
+<h2>Ranking statystyczny dnia</h2>
 
-        <span id="clubcount" class="sub"></span>
+<small id="rank-date"></small>
 
-    </div>
+</div>
 
-    <div class="filters">
+<p class="note">
+Do pięciu zdarzeń wybranych na podstawie wcześniejszych wyników.
+Procent oznacza częstość w historii,
+a nie prawdopodobieństwo przyszłego wyniku.
+</p>
 
-        <label>
-            Dyscyplina
+<div id="picks" class="picks"></div>
 
-            <select id="sport">
+<p id="rank-note" class="note"></p>
 
-                <option value="football">Piłka nożna</option>
-                <option value="nba">NBA</option>
-                <option value="nhl">NHL</option>
-                <option value="dart">Dart</option>
+<details>
 
-            </select>
+<summary>Historia rankingu i zgodność z wynikami</summary>
 
-        </label>
+<div id="past"></div>
 
-        <label>
-            Liga / turniej
-
-            <select id="league">
-
-                <option value="">Wszystkie</option>
-
-            </select>
-
-        </label>
-
-        <label>
-            Wyszukiwanie
-
-            <input
-                id="search"
-                placeholder="Nazwa klubu lub zawodnika"
-                type="search"
-            >
-
-        </label>
-
-        <label>
-            Próbka
-
-            <select id="sample">
-
-                <option value="5">Ostatnie 5</option>
-                <option value="10" selected>Ostatnie 10</option>
-                <option value="20">Ostatnie 20</option>
-                <option value="all">Cała dostępna historia</option>
-
-            </select>
-
-        </label>
-
-        <label>
-            Miejsce
-
-            <select id="venue">
-
-                <option value="all">Wszystkie</option>
-                <option value="home">Dom</option>
-                <option value="away">Wyjazd</option>
-
-            </select>
-
-        </label>
-
-        <label>
-            Kluby
-
-            <select id="active">
-
-                <option value="all">Wszystkie znane z bazy</option>
-                <option value="upcoming">W bieżącym terminarzu</option>
-
-            </select>
-
-        </label>
-
-    </div>
-
-    <div id="clubs"></div>
-
-    <div id="detail" class="detail" hidden></div>
+</details>
 
 </section>
 
+<section class="panel">
 
-<section class="panel footer">
+<h2>Kluby i zawodnicy według lig</h2>
 
-    <details>
+<div class="filters">
 
-        <summary>Metoda, źródła i ograniczenia</summary>
+<label>
+Dyscyplina
 
-        <p>
-            Ranking: maksymalnie jedno zdarzenie z meczu,
-            do 20 spotkań każdego zespołu w ostatnich
-            90 dniach, minimum 8 na drużynę.
-            Duplikaty w próbce są usuwane.
-            Próg częstości wynosi 65%,
-            a dolna granica Wilsona minimum 50%.
-            Nie uwzględniamy wyników z dnia analizowanego meczu.
-        </p>
+<select id="sport">
+    <option value="football">Piłka nożna</option>
+    <option value="nba">NBA</option>
+    <option value="nhl">NHL</option>
+    <option value="dart">Dart</option>
+</select>
 
-        <p>
-            Wskaźniki opisują historię, nie stanowią
-            skalibrowanej prognozy. Zależności między
-            spotkaniami i niepełne dane mogą zwiększać
-            niepewność. Nie używamy kursów i nie oceniamy
-            opłacalności zakładów. Jeśli brakuje pięciu
-            kwalifikujących się zdarzeń, lista jest krótsza.
-        </p>
+</label>
 
-        <p>
-            Ranking jest migawką dzienną, nie live.
-            Daty odpowiadają kalendarzowi ligowemu.
-            Godziny rozpoczęcia nie są niezależnie potwierdzane.
-            W NBA i NHL analizowany jest wynik końcowy
-            zapisany w źródle, w tym dogrywka lub karne.
-            Dart nie wchodzi obecnie do rankingu ze względu
-            na różne formaty i dostępność danych.
-        </p>
+<label>
+Liga / turniej
+<select id="league"></select>
+</label>
 
-        <p>
-            Kluby są przypisywane do rozgrywek
-            na podstawie dostępnych wyników.
-            Baza nie gwarantuje kompletności sezonów.
-            Rozbieżne wyniki są wykluczane z obliczeń.
-            Brak danych nie jest zerem.
-            Aktualne faule, rzuty rożne i strzały
-            wymagają dodatkowych zweryfikowanych źródeł.
-        </p>
+<label>
+Szukaj
+<input id="search" type="search" placeholder="Nazwa klubu lub zawodnika">
+</label>
 
-        <p>
+<label>
+Liczba meczów
 
-            Źródła:
+<select id="sample">
+    <option value="5">Ostatnie 5</option>
+    <option value="10" selected>Ostatnie 10</option>
+    <option value="20">Ostatnie 20</option>
+    <option value="all">Całe archiwum</option>
+</select>
 
-            <a href="https://github.com/openfootball/football.json">
-                OpenFootball (domena publiczna)
-            </a>;
+</label>
 
-            <a href="https://openligadb.de">
-                OpenLigaDB
-            </a>
+<label>
+Miejsce
 
-            (<a href="https://opendatacommons.org/licenses/odbl/1-0/">
-                ODbL 1.0
-            </a>;
+<select id="venue">
+    <option value="all">Wszystkie</option>
+    <option value="home">Dom</option>
+    <option value="away">Wyjazd</option>
+</select>
 
-            <a href="football_openligadb.json">baza piłki</a>,
+</label>
 
-            <a href="dart_openligadb.json">baza darta</a>);
+<label>
+Lista klubów
 
-            Wikipedia CC BY-SA 4.0;
+<select id="active">
+    <option value="all">Wszystkie z bazy</option>
+    <option value="upcoming">W bieżącym terminarzu</option>
+</select>
 
-            <a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
-                NBA Game Logs
-            </a>
-            — użycie osobiste i niekomercyjne;
+</label>
 
-            <a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
-                NHL Analytics
-            </a>.
+</div>
 
-            <a href="analysis.html">Źródła analiz</a>.
+<p id="clubcount" class="note"></p>
 
-            <a href="insights.json">Wyniki obliczeń</a>.
+<div id="clubs"></div>
 
-        </p>
+<div id="detail" class="detail" hidden></div>
 
-    </details>
+</section>
+
+<section class="panel">
+
+<details>
+
+<summary>Metoda, źródła i ograniczenia</summary>
+
+<p>
+Ranking: maksymalnie jedno zdarzenie z meczu,
+do 20 spotkań każdego zespołu w ostatnich 90 dniach,
+minimum 8 na drużynę.
+Duplikaty w próbce są usuwane.
+Próg częstości wynosi 65%,
+a dolna granica Wilsona minimum 50%.
+Nie uwzględniamy wyników z dnia analizowanego meczu.
+</p>
+
+<p>
+To statystyki opisowe, nie skalibrowana prognoza.
+Zależności między spotkaniami i niepełne dane
+mogą zwiększać niepewność.
+Nie używamy kursów i nie oceniamy opłacalności zakładów.
+Jeśli brakuje pięciu zdarzeń, lista jest krótsza.
+</p>
+
+<p>
+Ranking jest dzienną migawką, nie live.
+Daty odpowiadają kalendarzowi ligowemu;
+godziny nie są niezależnie potwierdzane.
+NBA i NHL obejmują końcowy wynik zapisany przez źródło,
+w tym dogrywkę lub karne.
+Dart nie wchodzi obecnie do rankingu
+ze względu na różne formaty i dostępność danych.
+</p>
+
+<p>
+Baza nie gwarantuje kompletności sezonów.
+Rozbieżne wyniki są wykluczane z obliczeń.
+Brak danych nie jest zerem.
+Aktualne faule, rożne i strzały wymagają osobnego
+zweryfikowanego źródła.
+</p>
+
+<p>
+
+<a href="https://github.com/openfootball/football.json">
+OpenFootball (CC0)
+</a> ·
+
+<a href="https://openligadb.de">OpenLigaDB</a>
+
+(<a href="https://opendatacommons.org/licenses/odbl/1-0/">
+ODbL 1.0
+</a>;
+
+<a href="football_openligadb.json">baza piłki</a>,
+
+<a href="dart_openligadb.json">baza darta</a>)
+
+· Wikipedia CC BY-SA 4.0 ·
+
+<a href="https://huggingface.co/datasets/cbratkovics/nba-game-logs">
+NBA Game Logs — użytek osobisty, niekomercyjny
+</a> ·
+
+<a href="https://huggingface.co/datasets/jjerlee/nhl-analytics">
+NHL Analytics
+</a> ·
+
+<a href="analysis.html">Źródła analiz</a> ·
+
+<a href="insights.json">Wyniki obliczeń</a>.
+
+</p>
+
+</details>
 
 </section>
 
 </main>
 
-
 <script>
-
 "use strict";
 
 const $ = id => document.getElementById(id);
 
 let db = {};
+
 let selected = null;
 
 
-const E = (t, x, c) => {
+const sportNames = {
 
-    let e = document.createElement(t);
+    football:"Piłka nożna",
 
-    if (x != null) {
-        e.textContent = String(x);
-    }
+    nba:"NBA",
 
-    if (c) {
-        e.className = c;
-    }
+    nhl:"NHL",
+
+    dart:"Dart"
+};
+
+
+const markets = {
+
+    f_o15:"Łącznie minimum 2 gole",
+
+    f_o25:"Łącznie minimum 3 gole",
+
+    f_btts:"Obie drużyny zdobywają gola",
+
+    f_u35:"Łącznie maksymalnie 3 gole",
+
+    b_o219:"Łącznie minimum 220 punktów",
+
+    b_u239:"Łącznie maksymalnie 239 punktów",
+
+    b_o229:"Łącznie minimum 230 punktów",
+
+    n_o45:"Łącznie minimum 5 goli",
+
+    n_o55:"Łącznie minimum 6 goli",
+
+    n_u65:"Łącznie maksymalnie 6 goli"
+};
+
+
+function E(tag,text,cls){
+
+    const e = document.createElement(tag);
+
+    if(text != null)e.textContent = String(text);
+
+    if(cls)e.className = cls;
 
     return e;
-};
-
-
-const sportNames = {
-    football: "Piłka nożna",
-    nba: "NBA",
-    nhl: "NHL",
-    dart: "Dart"
-};
-
-
-function pct(v) {
-
-    return v == null ? "—" : v + "%";
-
 }
 
 
-function picks() {
+function fmt(v){
 
-    $("rank-date").textContent = db.date || "Brak daty";
+    return v == null
 
-    let rows = db.today_picks || [];
+        ? "—"
 
-    let box = $("picks");
+        : typeof v === "number"
+
+        ? v.toLocaleString("pl-PL",{
+            maximumFractionDigits:2
+        })
+
+        : String(v);
+}
+
+
+function pct(v){
+
+    return v == null ? "—" : fmt(v)+"%";
+}
+
+
+function dateText(s){
+
+    return /^\d{4}-\d{2}-\d{2}$/.test(s)
+
+        ? s.split("-").reverse().join(".")
+
+        : fmt(s);
+}
+
+
+function norm(s){
+
+    return String(s || "")
+
+        .normalize("NFD")
+
+        .replace(/[\u0300-\u036f]/g,"")
+
+        .toLowerCase();
+}
+
+
+function market(r){
+
+    return markets[r.market_code] || r.market || "—";
+}
+
+
+function grid(root){
+
+    const g = E("div",null,"metrics");
+
+    root.append(g);
+
+    return g;
+}
+
+
+function metric(g,label,value,cls=""){
+
+    const m = E("div",null,"metric "+cls);
+
+    m.append(
+
+        E("small",label),
+
+        E("strong",fmt(value))
+    );
+
+    g.append(m);
+}
+
+
+function block(root,title,note){
+
+    const d = E("details");
+
+    d.append(E("summary",title));
+
+    if(note){
+
+        d.append(E("p",note,"note"));
+    }
+
+    root.append(d);
+
+    return d;
+}
+
+
+function table(root,headers,rows){
+
+    const wrap = E("div",null,"table");
+
+    const t = E("table");
+
+    const head = E("thead");
+
+    const tr = E("tr");
+
+    const body = E("tbody");
+
+    for(const h of headers){
+
+        tr.append(E("th",h));
+    }
+
+    head.append(tr);
+
+    t.append(head);
+
+    for(const row of rows){
+
+        const line = E("tr");
+
+        for(const v of row){
+
+            line.append(
+
+                Array.isArray(v)
+
+                ? E("td",fmt(v[0]),v[1])
+
+                : E("td",fmt(v))
+            );
+        }
+
+        body.append(line);
+    }
+
+    t.append(body);
+
+    wrap.append(t);
+
+    root.append(wrap);
+}
+
+
+function picks(){
+
+    $("rank-date").textContent = dateText(db.date);
+
+    const rows = db.today_picks || [];
+
+    const box = $("picks");
 
     box.replaceChildren();
 
-    for (let [i, r] of rows.entries()) {
 
-        let card = E("article", null, "pick");
+    for(const [i,r] of rows.entries()){
 
-        let head = E("div", null, "picktop");
-
-        head.append(
-            E(
-                "span",
-                "#" + (i + 1) + " · " + sportNames[r.sport],
-                "tag"
-            ),
-            E("small", r.league)
-        );
+        const card = E("article",null,"rank-card");
 
         card.append(
-            head,
-            E("h3", r.home + " – " + r.away),
-            E("div", r.market, "market")
+
+            E(
+                "div",
+                (i+1)+". "+
+                (sportNames[r.sport] || r.sport)+
+                " · "+r.league,
+                "rank-meta"
+            ),
+
+            E("h3",r.home+" – "+r.away),
+
+            E("div",market(r),"rank-event")
         );
 
-        let stat = E("div", null, "statline");
 
-        stat.append(
-            E("span", "Częstość historyczna"),
-            E("strong", pct(r.rate))
+        const line = E("div",null,"rank-line");
+
+        line.append(
+
+            E("small","Częstość w poprzednich meczach"),
+
+            E("strong",pct(r.rate),"rate")
         );
 
-        card.append(stat);
 
-        let bar = E("div", null, "bar");
+        card.append(
 
-        let fill = E("div");
+            line,
 
-        fill.style.width =
-            Math.max(0, Math.min(100, r.rate)) + "%";
+            E(
+                "p",
+                "Zdarzenie wystąpiło w "+
+                fmt(r.hits)+" z "+
+                fmt(r.sample)+" analizowanych meczów.",
+                "note"
+            )
+        );
 
-        bar.append(fill);
 
-        card.append(bar);
+        const d = block(card,"Szczegóły obliczeń");
 
-        for (let [label, value] of [
+        d.append(
 
-            ["Próbka", r.hits + " / " + r.sample],
-            ["Mecze drużyn A / B", r.home_n + " / " + r.away_n],
-            ["Wskaźnik rankingu", pct(r.rank_score)]
+            E(
+                "p",
+                "Liczba meczów: "+
+                r.home+" — "+fmt(r.home_n)+", "+
+                r.away+" — "+fmt(r.away_n)+"."
+            ),
 
-        ]) {
-
-            let row = E("div", null, "statline");
-
-            row.append(
-                E("span", label),
-                E("strong", value)
-            );
-
-            card.append(row);
-        }
+            E(
+                "p",
+                "Wskaźnik rankingu (dolna granica Wilsona): "+
+                pct(r.rank_score)+
+                ". Służy do porządkowania zdarzeń, nie jest prognozą wyniku."
+            )
+        );
 
         box.append(card);
     }
 
 
-    if (!rows.length) {
+    if(!rows.length){
 
         box.append(
+
             E(
                 "p",
-                "Brak zdarzeń spełniających próg danych dla tego dnia.",
-                "empty"
+                "Brak zdarzeń spełniających wymagania danych dla tego dnia."
             )
         );
     }
 
 
-    let local = new Intl.DateTimeFormat(
+    const local = new Intl.DateTimeFormat(
+
         "sv-SE",
+
         {
-            timeZone: "Europe/Warsaw",
-            year: "numeric",
-            month: "2-digit",
-            day: "2-digit"
+            timeZone:"Europe/Warsaw",
+            year:"numeric",
+            month:"2-digit",
+            day:"2-digit"
         }
+
     ).format(new Date());
 
 
     $("rank-note").textContent =
 
-        (rows.length < 5
-            ? "Znaleziono " + rows.length + " zdarzeń. "
-            : "")
+        (
 
-        + "Pierwszy ranking dnia pozostaje zapisany. "
-        + "Daty ligowe, niepotwierdzone godziny startu. "
+            rows.length < 5
 
-        + (db.date !== local
+            ? "Znaleziono "+rows.length+" zdarzeń. "
+
+            : ""
+
+        )
+
+        + "Pierwszy ranking dnia pozostaje zapisany. Daty ligowe, godziny niepotwierdzone. "
+
+        + (
+
+            db.date !== local
+
             ? "To wcześniejsza migawka; poczekaj na aktualizację o 09:00."
-            : "");
+
+            : ""
+        );
 
 
-    let old = Object.entries(db.pick_history || {})
+    const old = Object.entries(db.pick_history || {})
 
         .filter(([d]) => d !== db.date)
 
-        .sort((a, b) => b[0].localeCompare(a[0]))
+        .sort((a,b) => b[0].localeCompare(a[0]))
 
-        .flatMap(([, items]) => items);
-
-
-    let hit = old.filter(r => r.status === "hit").length;
-
-    let miss = old.filter(r => r.status === "miss").length;
-
-    let section = $("past");
+        .flatMap(([,items]) => items);
 
 
-    section.replaceChildren(
+    const hit = old.filter(r => r.status === "hit").length;
 
-        E(
-            "p",
-            "Rozliczone: " + (hit + miss)
-            + " · trafione: " + hit
-            + " · nietrafione: " + miss
-            + " · nierozliczone: " + (old.length - hit - miss)
-            + ". Trafność sprawdzamy tylko na dostępnych wynikach."
-        )
+    const miss = old.filter(r => r.status === "miss").length;
 
+    const section = $("past");
+
+    section.replaceChildren();
+
+    const g = grid(section);
+
+
+    metric(g,"Zgodne z wynikiem",hit,"good");
+
+    metric(g,"Niezgodne z wynikiem",miss,"bad");
+
+    metric(
+        g,
+        "Nierozliczone",
+        old.length-hit-miss,
+        "neutral"
+    );
+
+    metric(
+        g,
+        "Odsetek zgodnych",
+        hit+miss ? pct(100*hit/(hit+miss)) : "—"
     );
 
 
-    if (old.length) {
+    section.append(
 
-        let t = E("table");
-
-        let tr = E("tr");
-
-        for (let x of [
-            "Data",
-            "Mecz",
-            "Zdarzenie",
-            "Wynik",
-            "Status"
-        ]) {
-
-            tr.append(E("th", x));
-        }
-
-        t.append(tr);
+        E(
+            "p",
+            "Ocena na podstawie dostępnych wyników. Nie jest miarą zyskowności.",
+            "note"
+        )
+    );
 
 
-        for (let r of old.slice(0, 100)) {
+    if(old.length){
 
-            let row = E("tr");
+        table(
 
-            for (let x of [
+            section,
 
-                r.date,
+            ["Data","Mecz","Zdarzenie","Wynik","Status"],
 
-                r.home + " – " + r.away,
+            old.slice(0,100).map(r => [
 
-                r.market,
+                dateText(r.date),
+
+                r.home+" – "+r.away,
+
+                market(r),
 
                 r.result || "—",
 
                 r.status === "hit"
-                    ? "Trafiony"
-                    : r.status === "miss"
-                        ? "Nietrafiony"
-                        : "Oczekuje"
 
-            ]) {
+                ? ["Zgodny","good"]
 
-                row.append(E("td", x));
-            }
+                : r.status === "miss"
 
-            t.append(row);
-        }
+                ? ["Niezgodny","bad"]
 
-        section.append(t);
+                : ["Oczekuje","neutral"]
+            ])
+        );
+
+    }else{
+
+        section.append(E("p","Brak wcześniejszych zapisów."));
     }
-
 }
 
 
-function leagueOptions() {
+function leagueOptions(){
 
-    let old = $("league").value;
+    const old = $("league").value;
 
-    let values = [
+    const values = [
 
         ...new Set(
 
             (db.catalog || [])
 
-                .filter(r => r.sport === $("sport").value)
+            .filter(r => r.sport === $("sport").value)
 
-                .map(r => r.league)
-
+            .map(r => r.league)
         )
 
-    ].sort((a, b) => a.localeCompare(b, "pl"));
+    ].sort((a,b) => a.localeCompare(b,"pl"));
 
 
     $("league").replaceChildren(
 
-        new Option("Wszystkie", ""),
+        new Option("Wszystkie",""),
 
-        ...values.map(n => new Option(n, n))
-
+        ...values.map(n => new Option(n,n))
     );
 
 
-    if (values.includes(old)) {
+    if(values.includes(old)){
 
         $("league").value = old;
-
     }
-
 }
 
 
-function clubs() {
+function clubs(){
 
-    let sport = $("sport").value;
+    const sport = $("sport").value;
 
-    let league = $("league").value;
+    const league = $("league").value;
 
-    let q = $("search").value.toLocaleLowerCase("pl");
+    const q = norm($("search").value.trim());
 
-    let active = $("active").value;
+    const active = $("active").value;
 
 
     $("venue").disabled = sport === "dart";
 
-    if (sport === "dart") {
+    if(sport === "dart"){
 
         $("venue").value = "all";
-
     }
 
 
-    let rows = (db.catalog || []).filter(
+    const rows = (db.catalog || []).filter(r =>
 
-        r => r.sport === sport
+        r.sport === sport &&
 
-        && (!league || r.league === league)
+        (!league || r.league === league) &&
 
-        && (!q || r.club.toLocaleLowerCase("pl").includes(q))
+        norm(r.club).includes(q) &&
 
-        && (active !== "upcoming" || r.upcoming)
-
+        (active !== "upcoming" || r.upcoming)
     );
 
 
-    let groups = new Map();
+    if(selected && !rows.includes(selected)){
+
+        selected = null;
+    }
 
 
-    for (let r of rows) {
+    const groups = new Map();
 
-        if (!groups.has(r.league)) {
+    for(const r of rows){
 
-            groups.set(r.league, []);
+        if(!groups.has(r.league)){
 
+            groups.set(r.league,[]);
         }
 
         groups.get(r.league).push(r);
-
     }
 
 
     $("clubcount").textContent =
 
-        rows.length
+        rows.length+" klubów / zawodników w "+
 
-        + " klubów / zawodników w "
-
-        + groups.size
-
-        + " rozgrywkach";
+        groups.size+" rozgrywkach";
 
 
-    let root = $("clubs");
+    const root = $("clubs");
 
     root.replaceChildren();
 
 
-    if (!rows.length) {
+    if(!rows.length){
 
-        root.append(
-
-            E("p", "Brak pasujących pozycji.", "empty")
-
-        );
-
+        root.append(E("p","Brak pasujących pozycji."));
     }
 
 
-    for (let [name, items] of [...groups].sort(
-        (a, b) => a[0].localeCompare(b[0], "pl")
-    )) {
+    for(const [name,items] of [...groups].sort(
 
-        let group = E("details", null, "league");
+        (a,b) => a[0].localeCompare(b[0],"pl")
 
-        group.open = !!league || !!q || groups.size === 1;
+    )){
 
-        let summary = E("summary", name);
+        const d = E("details");
 
-        summary.append(
-            E("span", items.length + " pozycji")
+        d.open =
+
+            !!league ||
+
+            !!q ||
+
+            groups.size === 1 ||
+
+            items.includes(selected);
+
+
+        d.append(
+
+            E("summary",name+" ("+items.length+")")
         );
 
-        group.append(summary);
 
-        let grid = E("div", null, "clubgrid");
-
-
-        for (let r of items.sort(
-            (a, b) => a.club.localeCompare(b.club, "pl")
-        )) {
-
-            let button = E("button", null, "club");
+        const g = E("div",null,"clubgrid");
 
 
-            button.setAttribute(
+        for(const r of items.sort(
+
+            (a,b) => a.club.localeCompare(b.club,"pl")
+
+        )){
+
+            const b = E("button",null,"club");
+
+            b.setAttribute(
+
                 "aria-pressed",
+
                 String(selected === r)
             );
 
 
-            let info = r.stats?.[$("venue").value]?.[$("sample").value];
+            const s = r.stats?.[
+
+                $("venue").value
+
+            ]?.[
+
+                $("sample").value
+            ];
 
 
-            button.append(
+            b.append(
 
-                E("span", r.club),
+                E("span",r.club),
 
-                E("small", (info?.games || 0) + " m")
-
+                E("small",(s?.games || 0)+" meczów")
             );
 
 
-            button.onclick = () => {
+            b.onclick = () => {
 
                 selected = r;
 
+                root.querySelectorAll(".club")
 
-                root.querySelectorAll(".club").forEach(
+                    .forEach(x =>
 
-                    x => x.setAttribute(
-                        "aria-pressed",
-                        String(x === button)
-                    )
+                        x.setAttribute(
 
-                );
+                            "aria-pressed",
 
+                            String(x === b)
+                        )
+                    );
 
                 detail();
 
-
                 $("detail").scrollIntoView({
 
-                    block: "start",
+                    block:"start",
 
-                    behavior: "smooth"
-
+                    behavior:"smooth"
                 });
-
             };
 
-
-            grid.append(button);
-
+            g.append(b);
         }
 
+        d.append(g);
 
-        group.append(grid);
-
-        root.append(group);
-
+        root.append(d);
     }
-
-
-    if (selected && !rows.includes(selected)) {
-
-        selected = null;
-
-    }
-
 
     detail();
-
 }
 
 
-function detail() {
+function detail(){
 
-    let box = $("detail");
+    const box = $("detail");
 
     box.replaceChildren();
 
     box.hidden = !selected;
 
-    if (!selected) return;
+    if(!selected)return;
 
 
-    let s = selected.stats?.[$("venue").value]?.[$("sample").value] || {};
+    const s = selected.stats?.[
+
+        $("venue").value
+
+    ]?.[
+
+        $("sample").value
+
+    ] || {};
 
 
     box.append(
 
-        E("h2", selected.club),
+        E("h2",selected.club),
 
         E(
             "p",
-            selected.league
-            + " · "
-            + $("sample").selectedOptions[0].textContent
-            + " · "
-            + $("venue").selectedOptions[0].textContent
+            selected.league+" · "+
+            $("sample").selectedOptions[0].textContent+" · "+
+            $("venue").selectedOptions[0].textContent
         )
-
     );
 
 
-    if (!s.games) {
+    if(!s.games){
 
         box.append(
 
             E(
                 "p",
-                "Brak potwierdzonych wyników w tym zakresie.",
-                "empty"
+                "Brak potwierdzonych wyników w tym zakresie."
             )
-
         );
 
         return;
     }
 
 
-    let stats = [
+    const t = selected.sport;
 
-        ["Mecze", s.games],
+    const unit = t === "nba"
 
-        ["Wygrane", s.wins],
+        ? "punktów"
 
-        ["Remisy", s.draws],
+        : t === "dart"
 
-        ["Przegrane", s.losses],
+        ? "jednostek wyniku"
 
-        ["Wygrane %", pct(s.win_rate)],
-
-        ["Zdobyte", s.scored_total],
-
-        ["Stracone", s.conceded_total],
-
-        ["Śr. zdobyte", s.scored_avg],
-
-        ["Śr. stracone", s.conceded_avg],
-
-        ["Śr. suma", s.total_avg]
-
-    ];
+        : "goli";
 
 
-    if (selected.sport === "football") {
+    const g = grid(box);
 
-        stats.push(
+    metric(g,"Liczba meczów",s.games);
 
-            ["Powyżej 1,5", pct(s.over_15)],
+    metric(g,"Wygrane mecze",s.wins,"good");
 
-            ["Powyżej 2,5", pct(s.over_25)],
+    metric(g,"Remisy",s.draws,"neutral");
 
-            ["Powyżej 3,5", pct(s.over_35)],
+    metric(g,"Przegrane mecze",s.losses,"bad");
 
-            ["Obie strzelą", pct(s.btts)],
+    metric(g,"Odsetek wygranych",pct(s.win_rate));
 
-            ["Czyste konto", pct(s.clean_sheet)],
+    metric(g,"Średnia zdobytych "+unit+" / mecz",s.scored_avg);
 
-            ["Bez gola", pct(s.failed_to_score)],
+    metric(g,"Średnia straconych "+unit+" / mecz",s.conceded_avg);
 
-            ["Wyniki HT (próbka)", s.ht_n],
+    metric(g,"Łączna średnia "+unit+" / mecz",s.total_avg);
 
-            ["Prowadzenie do przerwy", pct(s.ht_leading)],
 
-            ["Gol do przerwy", pct(s.ht_over_05)],
+    if(t === "dart"){
 
-            ["Śr. goli do przerwy", s.ht_goals_avg]
+        box.append(
 
+            E(
+                "p",
+                "Jednostki wyniku zależą od formatu turnieju: legi lub sety.",
+                "note"
+            )
         );
-
     }
 
 
-    if (selected.sport === "nba") {
+    if(s.form?.length){
 
-        for (let n of [219.5, 229.5, 239.5]) {
+        box.append(E("h3","Forma drużyny"));
 
-            stats.push([
+        const f = E("div",null,"form");
 
-                "Suma > " + n,
+        for(const x of [...s.form].reverse()){
 
-                pct(s["over_" + n])
+            const e = E("span",x,x);
 
-            ]);
+            e.title = {
 
+                W:"Wygrana",
+
+                R:"Remis",
+
+                P:"Przegrana"
+
+            }[x] || x;
+
+            f.append(e);
         }
 
+        box.append(
+
+            f,
+
+            E(
+                "small",
+                "W — wygrana · R — remis · P — przegrana, od najstarszej. Ostatni dostępny wynik: "+
+                dateText(s.latest)
+            )
+        );
     }
 
 
-    if (selected.sport === "nhl") {
+    if(selected.recent?.length){
 
-        stats.push(
+        box.append(
 
-            ["Suma > 4,5", pct(s.over_45)],
+            E("h3","Ostatnie dostępne spotkania"),
 
-            ["Suma > 5,5", pct(s.over_55)],
-
-            ["Suma > 6,5", pct(s.over_65)],
-
-            ["Czyste konto", pct(s.shutout)]
-
+            E(
+                "p",
+                "Maksymalnie 10, niezależnie od filtra dom / wyjazd. Wynik wybranego klubu jest pierwszy.",
+                "note"
+            )
         );
 
-    }
+
+        table(
+
+            box,
+
+            ["Data","Rywal","Wynik","Miejsce"],
+
+            selected.recent.slice(0,10).map(r => {
+
+                const m = String(r.score || "")
+
+                    .match(/^(\d+)\s*:\s*(\d+)$/);
 
 
-    if (selected.sport === "dart") {
+                const c = m
 
-        stats.push(
+                    ? Number(m[1]) > Number(m[2])
 
-            ["Śr. 3 lotek", s.dart_avg],
+                    ? "good"
 
-            ["Próbka średniej", s.dart_avg_n]
+                    : Number(m[1]) < Number(m[2])
 
+                    ? "bad"
+
+                    : "neutral"
+
+                    : "";
+
+
+                return [
+
+                    dateText(r.date),
+
+                    r.opponent,
+
+                    [r.score,c],
+
+                    t === "dart" ? "—" : r.venue
+                ];
+            })
         );
-
-    }
-
-
-    let grid = E("div", null, "metrics");
-
-
-    for (let [n, v] of stats) {
-
-        let m = E("div", null, "metric");
-
-        m.append(
-
-            E("small", n),
-
-            E("strong", v ?? "—")
-
-        );
-
-        grid.append(m);
-
-    }
-
-
-    box.append(grid);
-
-
-    let form = E("div", null, "form");
-
-
-    for (let x of [...(s.form || [])].reverse()) {
-
-        form.append(E("span", x, x));
-
     }
 
 
     box.append(
 
-        form,
+        E("h3","Szczegółowe statystyki"),
 
         E(
-            "small",
-            "Forma: W — wygrana, R — remis, P — przegrana, "
-            + "od najstarszej. Ostatni dostępny wynik: "
-            + (s.latest || "—")
+            "p",
+            "Odsetki mówią, jak często zdarzenie występowało w historii. „—” oznacza brak danych.",
+            "note"
         )
-
     );
 
 
-    let recent = selected.recent || [];
+    let d = block(box,"Łączne wyniki");
+
+    let gg = grid(d);
+
+    metric(gg,"Zdobyte "+unit+" — suma",s.scored_total);
+
+    metric(gg,"Stracone "+unit+" — suma",s.conceded_total);
 
 
-    if (recent.length) {
+    if(t === "football"){
 
-        box.append(
 
-            E(
-                "h3",
-                "10 ostatnich dostępnych spotkań (wszystkie miejsca)"
-            )
+        d = block(box,"Liczba goli w meczu i obrona");
 
+        gg = grid(d);
+
+
+        for(const [n,k] of [
+
+            ["Łącznie minimum 2 gole","over_15"],
+
+            ["Łącznie minimum 3 gole","over_25"],
+
+            ["Łącznie minimum 4 gole","over_35"],
+
+            ["Obie drużyny zdobyły gola","btts"],
+
+            ["Bez straty gola","clean_sheet"],
+
+            ["Bez zdobytego gola","failed_to_score"]
+
+        ]){
+
+            metric(gg,n,pct(s[k]));
+        }
+
+
+        d = block(
+
+            box,
+
+            "Pierwsza połowa",
+
+            "Dotyczy tylko spotkań z dostępnym wynikiem do przerwy."
+        );
+
+        gg = grid(d);
+
+
+        metric(
+            gg,
+            "Liczba meczów z wynikiem do przerwy",
+            s.ht_n
+        );
+
+        metric(
+            gg,
+            "Prowadzenie do przerwy",
+            pct(s.ht_leading)
+        );
+
+        metric(
+            gg,
+            "Minimum 1 gol do przerwy",
+            pct(s.ht_over_05)
+        );
+
+        metric(
+            gg,
+            "Średnia goli w pierwszej połowie",
+            s.ht_goals_avg
         );
 
 
-        let div = E("div", null, "scroll");
-
-        let t = E("table");
-
-        let tr = E("tr");
+    }else if(t === "nba" || t === "nhl"){
 
 
-        for (let x of ["Data", "Rywal", "Wynik", "Miejsce"]) {
+        d = block(
 
-            tr.append(E("th", x));
+            box,
 
+            t === "nba"
+
+            ? "Łączna liczba punktów"
+
+            : "Łączna liczba goli"
+        );
+
+
+        gg = grid(d);
+
+
+        if(t === "nba"){
+
+            for(const n of [219.5,229.5,239.5]){
+
+                metric(
+
+                    gg,
+
+                    "Łącznie min. "+Math.ceil(n)+" punktów",
+
+                    pct(s["over_"+n])
+                );
+            }
         }
 
-        t.append(tr);
 
+        if(t === "nhl"){
 
-        for (let r of recent) {
+            for(const n of [4,5,6]){
 
-            let tr = E("tr");
+                metric(
 
+                    gg,
 
-            for (let v of [
+                    "Łącznie min. "+(n+1)+" goli",
 
-                r.date,
-
-                r.opponent,
-
-                r.score,
-
-                selected.sport === "dart" ? "—" : r.venue
-
-            ]) {
-
-                tr.append(E("td", v));
-
+                    pct(s["over_"+n+"5"])
+                );
             }
 
-            t.append(tr);
+            metric(
 
+                gg,
+
+                "Bez straty gola",
+
+                pct(s.shutout)
+            );
         }
 
 
-        div.append(t);
+    }else{
 
-        box.append(div);
+        d = block(box,"Średnie darta");
 
+        gg = grid(d);
+
+        metric(
+
+            gg,
+
+            "Średnia punktów z 3 lotek",
+
+            s.dart_avg
+        );
+
+        metric(
+
+            gg,
+
+            "Liczba meczów z dostępną średnią",
+
+            s.dart_avg_n
+        );
     }
-
 }
 
 
@@ -1375,73 +1462,72 @@ $("sport").onchange = () => {
     leagueOptions();
 
     clubs();
-
 };
 
 
-for (let id of [
+for(const id of [
+
     "league",
+
     "active",
+
     "sample",
+
     "venue",
+
     "search"
-]) {
+
+]){
 
     $(id).addEventListener(
 
         id === "search" ? "input" : "change",
 
         clubs
-
     );
-
 }
 
 
-fetch("./insights.json?t=" + Date.now())
+fetch("./insights.json",{
 
-    .then(r => {
+    cache:"no-store"
 
-        if (!r.ok) throw Error(r.status);
+})
 
-        return r.json();
+.then(r => {
 
-    })
+    if(!r.ok)throw Error(r.status);
 
-    .then(x => {
+    return r.json();
+})
 
-        db = x;
+.then(x => {
 
-        $("updated").textContent =
+    db = x;
 
-            "Dzienna migawka: "
+    $("updated").textContent =
 
-            + (x.date || "—")
+        "Data aktualizacji: "+dateText(x.date)+
 
-            + " · terminarz: "
+        " · terminarz: "+fmt(x.fixture_updated_at);
 
-            + (x.fixture_updated_at || "brak");
+    picks();
 
+    leagueOptions();
 
-        picks();
+    clubs();
+})
 
-        leagueOptions();
+.catch(() => {
 
-        clubs();
+    $("updated").textContent =
 
-    })
+        "Nie udało się wczytać bazy statystyk. Sprawdź GitHub Actions.";
 
-    .catch(() => {
+    picks();
 
-        $("updated").textContent =
-
-            "Nie udało się wczytać bazy statystyk. Sprawdź GitHub Actions.";
-
-        picks();
-
-        clubs();
-
-    });
+    clubs();
+});
 
 </script>
 
