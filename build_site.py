@@ -34,6 +34,8 @@ ASSETS = [
     "football_wiki_results.json",
     "h2h.json",
     "data_quality.json",
+    "match_details.json",
+    "match_details.js",
 ]
 
 CSS = """
@@ -186,6 +188,9 @@ def inject(html, page):
             '<a href="daily_picks.html">Ranking dnia</a>'
         )
 
+    if page in ("index.html", "match_center.html"):
+        html = html.replace("</body>", '<script src="./match_details.js"></script>\n</body>', 1)
+
     return html
 
 
@@ -246,7 +251,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 1.9: pakiet gotowy.")
+    print("Sport Analytics 2.0: pakiet gotowy.")
 
 
 if __name__ == "__main__":

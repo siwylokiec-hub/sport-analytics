@@ -357,12 +357,12 @@ def nba_players(blob, accepted, today):
         "stl",
         "blk",
         "fg3m",
-        "tov"
+        "tov",
+        "fgm", "fga", "fg3a", "ftm", "fta", "oreb", "dreb", "pf", "plus_minus"
     ]
 
-    table = pq.read_table(
-        io.BytesIO(blob),
-        columns=fields
+    table = pq.ParquetFile(io.BytesIO(blob)).read(
+        columns=fields, use_threads=False
     )
 
     groups = defaultdict(list)
@@ -396,7 +396,10 @@ def nba_players(blob, accepted, today):
 
         for label, g in (
             ("Sezon", rows),
-            ("Ostatnie 10", rows[:10])
+            ("Ostatnie 5", rows[:5]),
+            ("Ostatnie 10", rows[:10]),
+            ("Ostatnie 15", rows[:15]),
+            ("Ostatnie 20", rows[:20])
         ):
 
             v = {
@@ -423,6 +426,11 @@ def nba_players(blob, accepted, today):
 
                 v[f + "_n"] = len(nums)
 
+            for label, made, att in (("fg_pct","fgm","fga"),("fg3_pct","fg3m","fg3a"),("ft_pct","ftm","fta")):
+                paired=[(r[made],r[att]) for r in g if r[made] is not None and r[att] is not None and 0<=r[made]<=r[att]]
+                attempts=sum(x[1] for x in paired)
+                v[label]=round(100*sum(x[0] for x in paired)/attempts,2) if attempts else None
+                v[label+"_n"]=len(paired)
             out.append(v)
 
     return sorted(

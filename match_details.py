@@ -1,0 +1,182 @@
+"""Detailed match stats, aligned with reconciled final scores. No missing-value imputation."""
+import io
+import math
+from collections import defaultdict
+from datetime import datetime
+from pathlib import Path
+from zoneinfo import ZoneInfo
+import pyarrow.parquet as pq
+import advanced_stats as adv
+import daily_insights as di
+import history_stats as h
+import update_stats as b
+
+ROOT=Path(__file__).resolve().parent
+NHL_BOX="https://huggingface.co/datasets/jjerlee/nhl-analytics/resolve/main/data/team_box.parquet"
+NBA_FIELDS=("reb","oreb","dreb","ast","stl","blk","tov","pf","fgm","fga","fg3m","fg3a","ftm","fta")
+NHL_FIELDS=("shots","hits","shots_blocked","goals_pp","pim","takeaways","giveaways","faceoff_win_pct")
+FOOT_FIELDS=("corners","foul_events","yellow_cards","second_yellows","red_cards","shots","accurate_shots","passes","accurate_passes")
+
+def number(x):
+    try:
+        if isinstance(x,bool): return None
+        v=float(x)
+        if not math.isfinite(v) or v<0:return None
+        return int(v) if v.is_integer() else round(v,2)
+    except (ValueError,TypeError,OverflowError):return None
+
+def ratio(a,c):
+    return round(a/c*100,2) if a is not None and c and 0<=a<=c else None
+
+def team_sum(rows, fields):
+    result={}
+    for f in fields:
+        vals=[number(r.get(f)) for r in rows]
+        if vals and all(v is not None for v in vals):
+            result[f]=sum(vals)
+    for label,m,a in (("fg_pct","fgm","fga"),("fg3_pct","fg3m","fg3a"),("ft_pct","ftm","fta")):
+        v=ratio(result.get(m),result.get(a))
+        if v is not None:result[label]=v
+    return result
+
+def key(r):
+    return (r["date"],r["league"],r["home"],r["away"],r["score"])
+
+def detail(r):
+    score=di.score(r)
+    if not score:return {}
+    row={"date":r["date"],"league":r["league"],"home":r["home"],"away":r["away"],"score":r["score"],"status":r["status"],"source":r.get("source",""),"stats_home":{},"stats_away":{}}
+    sport=r.get("sport")
+    if sport:
+        row["home_id"]=di.club_id(sport,r["league"],r["home"])
+        row["away_id"]=di.club_id(sport,r["league"],r["away"])
+    if r.get("half_time"):
+        try:
+            a,c=map(int,r["half_time"].split(":"))
+            if 0<=a<=score[0] and 0<=c<=score[1]:
+                row["half_time"]=f"{a}:{c}"
+                row["stats_home"]={"first_half_goals":a,"second_half_goals":score[0]-a}
+                row["stats_away"]={"first_half_goals":c,"second_half_goals":score[1]-c}
+        except (ValueError,TypeError,AttributeError):pass
+    if r.get("avg_home") is not None or r.get("avg_away") is not None:
+        for side in ("home","away"):
+            v=number(r.get("avg_"+side))
+            if v is not None and 0<v<=180:row["stats_"+side]["dart_avg"]=v
+    return row
+
+def nba_boxes(blob,url,today):
+    # Verify both lineups and the summed final score before attaching totals.
+    cols=["game_id","game_date","player_id","team","opponent","home","minutes","pts",*NBA_FIELDS]
+    table=pq.ParquetFile(io.BytesIO(blob)).read(columns=cols,use_threads=False)
+    groups=defaultdict(list)
+    for r in table.to_pylist():
+        d=b.iso_day(r["game_date"])
+        if isinstance(r["home"],bool) and today-h.timedelta(days=h.HISTORY_DAYS)<=d<=today:
+            groups[str(r["game_id"])].append(r)
+    out={}
+    for rows in groups.values():
+        home=[r for r in rows if r["home"]];away=[r for r in rows if not r["home"]]
+        if not home or not away or len({r["player_id"] for r in rows})!=len(rows):continue
+        if len({r["game_date"] for r in rows})!=1:continue
+        if len({r["team"] for r in home})!=1 or len({r["team"] for r in away})!=1:continue
+        if {r["opponent"] for r in home}!={away[0]["team"]} or {r["opponent"] for r in away}!={home[0]["team"]}:continue
+        hm=sum(r["minutes"] or 0 for r in home);am=sum(r["minutes"] or 0 for r in away)
+        if hm<238 or am<238 or abs(hm-am)>2 or abs((hm-240)-25*round((hm-240)/25))>2:continue
+        if any(number(r["pts"]) is None for r in rows):continue
+        hs=sum(r["pts"] for r in home);as_=sum(r["pts"] for r in away)
+        hn=b.team_name(home[0]["team"],b.NBA_TEAMS);an=b.team_name(away[0]["team"],b.NBA_TEAMS)
+        if not hn or not an or hs==as_:continue
+        r={"date":b.iso_day(home[0]["game_date"]).isoformat(),"league":"NBA","home":hn,"away":an,"score":f"{hs}:{as_}"}
+        out[key(r)]=(team_sum(home,NBA_FIELDS),team_sum(away,NBA_FIELDS))
+    return out
+
+def nhl_boxes(blob,known,today):
+    table=pq.ParquetFile(io.BytesIO(blob)).read(columns=["game_id","game_date","team","is_home","goals",*NHL_FIELDS],use_threads=False)
+    groups=defaultdict(list)
+    for r in table.to_pylist():
+        d=b.iso_day(r["game_date"])
+        if today-h.timedelta(days=h.HISTORY_DAYS)<=d<=today:
+            groups[str(r["game_id"])].append(r)
+    out={}
+    lookup={(r["date"],r["home"],r["away"]):r for r in known}
+    for rows in groups.values():
+        if len(rows)!=2 or {r["is_home"] for r in rows}!={True,False}:continue
+        home,away=sorted(rows,key=lambda r:not r["is_home"])
+        if b.iso_day(home["game_date"])!=b.iso_day(away["game_date"]):continue
+        names=[b.team_name(r["team"],b.NHL_TEAMS) for r in (home,away)]
+        r=lookup.get((b.iso_day(home["game_date"]).isoformat(),*names))
+        if not r:continue
+        # A shootout may add one official goal not counted in the team box.
+        goals=tuple(number(x.get("goals")) for x in (home,away))
+        actual=di.score(r)
+        if goals!=actual:
+            if r.get("status")!="AP" or None in goals or not (
+                (actual[0]>actual[1] and goals==(actual[0]-1,actual[1])) or
+                (actual[1]>actual[0] and goals==(actual[0],actual[1]-1))
+            ):continue
+        out[key(r)]=tuple({f:v for f in NHL_FIELDS if (v:=number(x.get(f))) is not None} for x in (home,away))
+    return out
+
+def historical_football(root):
+    # Separate historical 2017/18 event material, never mixed with current averages.
+    source=h.load(root/"football_events.json");out=[]
+    for club in source.get("clubs",[]):
+        for r in club.get("history",[]):
+            if r.get("venue")!="home":continue
+            a,c=number(r.get("goals")),number(r.get("conceded"))
+            if a is None or c is None:continue
+            out.append({"date":r["date"],"league":club["league"],"home":club["name"],"away":r["opponent"],"score":f"{a}:{c}","status":"FT","archive":True,"source":"https://doi.org/10.6084/m9.figshare.c.4415000","stats_home":{f:v for f in FOOT_FIELDS if (v:=number(r.get(f))) is not None},"stats_away":{f:v for f in FOOT_FIELDS if (v:=number(r.get("against",{}).get(f))) is not None}})
+    return out
+
+def run(root=ROOT,today=None,dl=None):
+    today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    dl=dl or b.Downloader()
+    hist,*_=adv.matches(root)
+    hist={s:[r for r in rows if r["date"]<=today.isoformat()] for s,rows in hist.items()}
+    path=root/"match_details.json";old=h.load(path);warnings=[]
+    data={s:[detail({**r,"sport":s}) for r in rows] for s,rows in hist.items()}
+    for sport in ("nba","nhl"):
+        previous={key(x):x for x in old.get("matches",{}).get(sport,[])}
+        for r in data[sport]:
+            p=previous.get(key(r))
+            if p and p.get("detail_source"):
+                for side in ("home","away"):r["stats_"+side]=p["stats_"+side]
+                r["detail_source"]=p["detail_source"]
+    lookup={s:{key(r):r for r in data[s]} for s in ("nba","nhl")}
+    season=b.season_start(today)
+    checked=old.get("nba_checked",{})
+    for yr in range(season-5,season+1):
+        url=b.NBA_DATA+f"game_logs_{b.season_label(yr)}.parquet"
+        if yr<season and checked.get(url,"")>=(today-h.timedelta(days=14)).isoformat() and any(r.get("detail_source")==url for r in data["nba"]):continue
+        try:
+            boxes=nba_boxes(dl.raw(url),url,today)
+            matched=0
+            for k,(a,c) in boxes.items():
+                if k in lookup["nba"]:
+                    lookup["nba"][k].update(stats_home=a,stats_away=c,detail_source=url);matched+=1
+                else:
+                    # The verified player-point sum can fill otherwise absent games,
+                    # but must not overwrite a conflicting score from existing sources.
+                    pass
+            if matched:checked[url]=today.isoformat()
+            else:warnings.append(f"NBA {yr}: no matching validated games")
+        except Exception as e:warnings.append(f"NBA {yr}: {str(e)[:160]}")
+    try:
+        boxes=nhl_boxes(dl.raw(NHL_BOX),hist["nhl"],today)
+        for k,(a,c) in boxes.items():
+            lookup["nhl"][k].update(stats_home=a,stats_away=c,detail_source=NHL_BOX)
+        if not boxes:warnings.append("NHL: no matching validated team boxes")
+    except Exception as e:warnings.append("NHL: "+str(e)[:160])
+    data["football"].extend(historical_football(root))
+    for rows in data.values():rows.sort(key=lambda r:r["date"],reverse=True)
+    payload={"checked_at":today.isoformat(),"matches":data,"warnings":warnings,
+             "sources":{"football":"OpenFootball / OpenLigaDB / Wikipedia, plus historical Wyscout CC BY 4.0","nba":"cbratkovics NBA Game Logs; CC0 packaging, underlying league rights reserved","nhl":"jjerlee NHL Analytics; publisher MIT, underlying league rights reserved","dart":"Existing validated sources"}}
+    # Compact JSON, atomic persistence.
+    import json
+    tmp=path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":"),allow_nan=False),encoding="utf-8")
+    tmp.replace(path)
+    print("Detailed matches:",{s:sum(bool(r["stats_home"] or r["stats_away"]) for r in rows) for s,rows in data.items()})
+    for w in warnings:print("::warning::"+w)
+
+if __name__=="__main__":run()
