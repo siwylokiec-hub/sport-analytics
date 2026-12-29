@@ -39,7 +39,7 @@ jobs:
 
       - name: Testy parserow i zabezpieczen
         run: |
-          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights test_advanced_stats test_refresh_v19 test_match_details
+          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights test_advanced_stats test_refresh_v19 test_match_details test_archive_all
           python -m py_compile match_center.py tennis_stats.py football_events.py build_site.py
 
       - name: Pobierz publiczne dane
@@ -93,6 +93,12 @@ jobs:
       - name: Szczegolowe statystyki meczowe
         run: python match_details.py
 
+      - name: Szczegolowe statystyki zawodnikow
+        run: python player_match_logs.py
+
+      - name: Wspolne archiwum wszystkich dyscyplin
+        run: python archive_all.py
+
       - name: Przygotuj najnowsza wersje aplikacji
         run: python build_site.py
 
@@ -101,7 +107,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git add data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_wiki_results.json match_details.json
+          git add data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_wiki_results.json match_details.json player_logs
 
           for archive in tennis_stats.json football_events.json; do
             if python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); sys.exit(0 if d.get("complete") and (d.get("players") or d.get("clubs")) else 1)' "$archive"; then
