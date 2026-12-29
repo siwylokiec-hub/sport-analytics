@@ -388044,6 +388044,9 @@
     }
   ],
   "warnings": [
+    "NBA 2021: no games passed validation",
+    "NBA 2022: no games passed validation",
+    "NBA 2023: no games passed validation",
     "Dart 2022: Darts session table not recognized",
     "Dart 2023: Darts session table not recognized",
     "Dart 2024: Darts session table not recognized",
@@ -388101,6 +388104,7 @@
     "https://api.openligadb.de/getmatchdata/bl1/2025": "2026-12-29",
     "https://api.openligadb.de/getmatchdata/ucl/2025": "2026-12-29"
   },
+  "ol_metadata_v1": true,
   "history_days": 1830,
   "nba_player_source": "https://huggingface.co/datasets/cbratkovics/nba-game-logs",
   "nba_player_use": "Personal non-commercial aggregate statistics; source CC0 packaging, underlying NBA rights not relicensed."

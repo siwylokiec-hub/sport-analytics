@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 18:48 UTC",
+  "updated_at": "2026-12-29 19:43 UTC",
   "football": [
     {
       "date": "2026-11-29",
@@ -6770,7 +6770,7 @@
       "score": "134:120",
       "status": "FT",
       "league": "NBA",
-      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Boston_Celtics_season",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Cleveland_Cavaliers_season",
       "license": "CC BY-SA 4.0",
       "date_basis": "league-local"
     },
@@ -6781,11 +6781,9 @@
       "score": "101:113",
       "status": "FT",
       "league": "NBA",
-      "source": "https://huggingface.co/datasets/cbratkovics/nba-game-logs/resolve/main/game_logs/game_logs_2026-27.parquet",
-      "license": "CC0 packaging; personal/non-commercial use",
-      "event_id": "0022600461",
-      "date_basis": "league-local",
-      "score_method": "sum player points; minutes validated"
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Minnesota_Timberwolves_season",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "league-local"
     },
     {
       "date": "2026-12-28",
@@ -6794,7 +6792,7 @@
       "score": "110:107",
       "status": "FT",
       "league": "NBA",
-      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Golden_State_Warriors_season",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Phoenix_Suns_season",
       "license": "CC BY-SA 4.0",
       "date_basis": "league-local"
     },
@@ -6805,11 +6803,9 @@
       "score": "108:95",
       "status": "FT",
       "league": "NBA",
-      "source": "https://huggingface.co/datasets/cbratkovics/nba-game-logs/resolve/main/game_logs/game_logs_2026-27.parquet",
-      "license": "CC0 packaging; personal/non-commercial use",
-      "event_id": "0022600458",
-      "date_basis": "league-local",
-      "score_method": "sum player points; minutes validated"
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Toronto_Raptors_season",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "league-local"
     },
     {
       "date": "2026-12-29",
@@ -12097,8 +12093,8 @@
   "source_status": {
     "football": {
       "state": "partial",
-      "checked_at": "2026-12-29T18:46:40+00:00",
-      "last_success": "2026-12-29T18:46:40+00:00",
+      "checked_at": "2026-12-29T19:42:10+00:00",
+      "last_success": "2026-12-29T19:42:10+00:00",
       "rows": 386,
       "fresh_rows": 386,
       "latest_result": null,
@@ -12109,10 +12105,10 @@
     },
     "nba": {
       "state": "partial",
-      "checked_at": "2026-12-29T18:46:40+00:00",
-      "last_success": "2026-12-29T18:46:40+00:00",
+      "checked_at": "2026-12-29T19:42:10+00:00",
+      "last_success": "2026-12-29T19:42:10+00:00",
       "rows": 250,
-      "fresh_rows": 505,
+      "fresh_rows": 503,
       "latest_result": "2026-12-28",
       "warnings": [
         "Conflicting reports: 2026-11-29 Memphis Grizzlies vs Los Angeles Lakers",
@@ -12123,8 +12119,8 @@
     },
     "nhl": {
       "state": "partial",
-      "checked_at": "2026-12-29T18:46:40+00:00",
-      "last_success": "2026-12-29T18:46:40+00:00",
+      "checked_at": "2026-12-29T19:42:10+00:00",
+      "last_success": "2026-12-29T19:42:10+00:00",
       "rows": 253,
       "fresh_rows": 439,
       "latest_result": "2026-12-28",
@@ -12140,8 +12136,8 @@
     },
     "dart": {
       "state": "ok",
-      "checked_at": "2026-12-29T18:46:40+00:00",
-      "last_success": "2026-12-29T18:46:40+00:00",
+      "checked_at": "2026-12-29T19:42:10+00:00",
+      "last_success": "2026-12-29T19:42:10+00:00",
       "rows": 117,
       "fresh_rows": 117,
       "latest_result": "2026-12-29",
