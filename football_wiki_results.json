@@ -12,9 +12,9 @@
       "matched_home": 20,
       "matched_away": 20,
       "expected_past_fixtures": 170,
-      "confirmed": 170,
+      "confirmed": 172,
       "conflicts": 0,
-      "latest_result": "2026-12-27",
+      "latest_result": "2026-12-29",
       "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League"
     },
     {
@@ -96,7 +96,7 @@
       "matched_home": 18,
       "matched_away": 18,
       "expected_past_fixtures": 144,
-      "confirmed": 138,
+      "confirmed": 139,
       "conflicts": 0,
       "latest_result": "2026-12-27",
       "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga"
@@ -20617,6 +20617,22 @@
     },
     {
       "date": "2026-12-27",
+      "home": "Casa Pia AC",
+      "away": "FC Famalicão",
+      "score": "2:2",
+      "status": "FT",
+      "league": "Primeira Liga",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "OpenFootball fixture date; not independently verified",
+      "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/pt.1.json",
+      "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
+      "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga?action=history",
+      "half_time": "",
+      "season": "2026-27"
+    },
+    {
+      "date": "2026-12-27",
       "home": "FC Porto",
       "away": "CD Nacional",
       "score": "3:1",
@@ -20660,6 +20676,38 @@
       "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.2.json",
       "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
       "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship?action=history",
+      "half_time": "",
+      "season": "2026-27"
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Hull City AFC",
+      "away": "Leeds United FC",
+      "score": "0:5",
+      "status": "FT",
+      "league": "Premier League",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "OpenFootball fixture date; not independently verified",
+      "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json",
+      "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League?action=history",
+      "half_time": "",
+      "season": "2026-27"
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham Hotspur FC",
+      "away": "Brighton & Hove Albion FC",
+      "score": "1:1",
+      "status": "FT",
+      "league": "Premier League",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "OpenFootball fixture date; not independently verified",
+      "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json",
+      "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League?action=history",
       "half_time": "",
       "season": "2026-27"
     }

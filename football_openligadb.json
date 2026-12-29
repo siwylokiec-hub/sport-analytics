@@ -80923,6 +80923,93 @@
       "city": "Manchester",
       "round": "17. Spieltag",
       "kickoff_utc": "2026-12-27T16:30:00Z"
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Hull City",
+      "away": "Leeds United",
+      "score": "0:5",
+      "status": "FT",
+      "league": "Premier League",
+      "source": "https://api.openligadb.de/getmatchdata/pl/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:3",
+      "event_id": "86704",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "Dominic Calvert-Lewin",
+          "minute": 5,
+          "penalty": true,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "J. Justin",
+          "minute": 37,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:3",
+          "scorer": "N. Elvedi",
+          "minute": 40,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:4",
+          "scorer": "A. Stach",
+          "minute": 80,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:5",
+          "scorer": "A. Stach",
+          "minute": 87,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "MKM Stadium",
+      "city": "Kingston Upon Hull",
+      "round": "18. Spieltag",
+      "kickoff_utc": "2026-12-29T19:30:00Z"
+    },
+    {
+      "date": "2026-12-29",
+      "home": "Tottenham Hotspur FC",
+      "away": "Brighton & Hove Albion",
+      "score": "1:1",
+      "status": "FT",
+      "league": "Premier League",
+      "source": "https://api.openligadb.de/getmatchdata/pl/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "86708",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "O. Marmoush",
+          "minute": 4,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "C. Kostoulas",
+          "minute": 33,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Tottenham Hotspur Stadium",
+      "city": "London",
+      "round": "18. Spieltag",
+      "kickoff_utc": "2026-12-29T19:30:00Z"
     }
   ],
   "team_stats": [
@@ -84080,16 +84167,16 @@
       "league": "Premier League",
       "team": "Brighton & Hove Albion",
       "window": "Całe archiwum",
-      "games": 17,
+      "games": 18,
       "wins": 10,
-      "draws": 3,
+      "draws": 4,
       "losses": 4,
-      "for_avg": 2.12,
-      "against_avg": 0.65,
-      "total_avg": 2.76,
+      "for_avg": 2.06,
+      "against_avg": 0.67,
+      "total_avg": 2.72,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
@@ -84097,14 +84184,14 @@
       "window": "Ostatnie 10",
       "games": 10,
       "wins": 5,
-      "draws": 2,
-      "losses": 3,
-      "for_avg": 1.3,
-      "against_avg": 0.6,
+      "draws": 3,
+      "losses": 2,
+      "for_avg": 1.4,
+      "against_avg": 0.5,
       "total_avg": 1.9,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
@@ -84320,16 +84407,16 @@
       "league": "Premier League",
       "team": "Hull City",
       "window": "Całe archiwum",
-      "games": 17,
+      "games": 18,
       "wins": 6,
       "draws": 7,
-      "losses": 4,
-      "for_avg": 1.35,
-      "against_avg": 1.0,
-      "total_avg": 2.35,
+      "losses": 5,
+      "for_avg": 1.28,
+      "against_avg": 1.22,
+      "total_avg": 2.5,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
@@ -84337,14 +84424,14 @@
       "window": "Ostatnie 10",
       "games": 10,
       "wins": 4,
-      "draws": 4,
-      "losses": 2,
-      "for_avg": 1.5,
-      "against_avg": 1.0,
-      "total_avg": 2.5,
+      "draws": 3,
+      "losses": 3,
+      "for_avg": 1.4,
+      "against_avg": 1.4,
+      "total_avg": 2.8,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
@@ -84380,31 +84467,31 @@
       "league": "Premier League",
       "team": "Leeds United",
       "window": "Całe archiwum",
-      "games": 17,
-      "wins": 7,
+      "games": 18,
+      "wins": 8,
       "draws": 6,
       "losses": 4,
-      "for_avg": 1.29,
-      "against_avg": 0.82,
-      "total_avg": 2.12,
+      "for_avg": 1.5,
+      "against_avg": 0.78,
+      "total_avg": 2.28,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
       "team": "Leeds United",
       "window": "Ostatnie 10",
       "games": 10,
-      "wins": 5,
-      "draws": 2,
+      "wins": 6,
+      "draws": 1,
       "losses": 3,
-      "for_avg": 1.3,
+      "for_avg": 1.8,
       "against_avg": 0.8,
-      "total_avg": 2.1,
+      "total_avg": 2.6,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
@@ -84560,31 +84647,31 @@
       "league": "Premier League",
       "team": "Tottenham Hotspur FC",
       "window": "Całe archiwum",
-      "games": 17,
+      "games": 18,
       "wins": 6,
-      "draws": 5,
+      "draws": 6,
       "losses": 6,
       "for_avg": 1.06,
       "against_avg": 1.0,
       "total_avg": 2.06,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     },
     {
       "league": "Premier League",
       "team": "Tottenham Hotspur FC",
       "window": "Ostatnie 10",
       "games": 10,
-      "wins": 5,
-      "draws": 2,
+      "wins": 4,
+      "draws": 3,
       "losses": 3,
-      "for_avg": 1.2,
-      "against_avg": 0.7,
+      "for_avg": 1.1,
+      "against_avg": 0.8,
       "total_avg": 1.9,
       "dart_avg": null,
       "dart_avg_n": 0,
-      "latest": "2026-12-26"
+      "latest": "2026-12-29"
     }
   ],
   "checked_at": "2026-12-29",
