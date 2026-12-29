@@ -3,220 +3,197 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Sport Analytics — Centrum statystyk</title>
+<title>Sport Analytics — Terminarz i H2H</title>
+<link rel="stylesheet" href="./theme.css">
 
 <style>
 :root{
     color-scheme:dark;
-    --bg:#0b1220;
-    --panel:#131e30;
-    --edge:#28364c;
-    --text:#eef3fb;
-    --muted:#9baec5;
-    --accent:#55e3ae;
-    --blue:#77b1fc;
-    --bad:#ed8e8e;
+    --bg:#090909;
+    --panel:#141414;
+    --edge:#303030;
+    --text:#f4f4f5;
+    --muted:#b0b0b8;
+    --green:#57df9b;
+    --red:#ff8585;
+    --grey:#b0b0b8;
 }
+
 *{box-sizing:border-box}
+
 body{
     margin:0;
     background:var(--bg);
     color:var(--text);
-    font:14px system-ui,sans-serif;
-    line-height:1.55
+    font:15px/1.5 system-ui,sans-serif;
 }
+
 header{
+    background:#101010;
     border-bottom:1px solid var(--edge);
-    background:#101a2a
 }
-header .inside{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:12px;
-    padding:18px 24px;
-    max-width:1450px;
-    margin:auto
-}
-.brand{
-    display:flex;
-    gap:12px;
-    align-items:center;
-    font-size:19px;
-    font-weight:800;
-    letter-spacing:-.4px
-}
-.mark{
-    width:37px;
-    height:37px;
-    background:var(--accent);
-    border-radius:11px;
-    display:grid;
-    place-items:center;
-    color:#0b1220;
-    font-size:22px;
-    font-weight:900
-}
-#updated{
-    color:var(--muted);
-    font-size:12px;
-    text-align:right
-}
-main{
-    max-width:1450px;
+
+.inside,main{
+    max-width:1350px;
     margin:auto;
-    padding:28px 24px
+    padding:20px;
 }
+
+.inside{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+}
+
 h1{
-    font-size:clamp(26px,4vw,40px);
+    font-size:clamp(25px,4vw,36px);
     margin:0;
-    letter-spacing:-1.6px
 }
-h2{font-size:18px;margin:0 0 14px}
-p{color:var(--muted);margin:8px 0 20px}
-a{color:var(--blue)}
-.sports,.views{
+
+h2{font-size:19px;margin:0 0 12px}
+h3{margin:0 0 8px}
+
+p,.muted,small{color:var(--muted)}
+a{color:#8acaff}
+
+nav,.tabs,.head{
     display:flex;
     gap:8px;
     flex-wrap:wrap;
-    margin:20px 0
+    align-items:center;
+    margin:15px 0;
 }
+
+.head{justify-content:space-between}
+
 button,select,input{
     font:inherit;
-    background:#18263b;
+    background:#1c1c1c;
     color:var(--text);
     border:1px solid var(--edge);
     border-radius:9px;
-    padding:10px 12px
+    padding:10px;
+    min-width:0;
 }
+
 button{cursor:pointer}
-button:hover{border-color:var(--accent)}
-button[aria-pressed=true]{
-    background:#163b35;
-    border-color:var(--accent);
-    color:var(--accent);
-    font-weight:700
+
+button:hover,button:focus-visible{
+    border-color:var(--green);
 }
-.panel{
+
+button[aria-pressed=true]{
+    color:var(--green);
+    border-color:var(--green);
+    background:#14271e;
+}
+
+.panel,.card{
     background:var(--panel);
     border:1px solid var(--edge);
-    border-radius:16px;
-    padding:20px;
-    margin-bottom:16px
+    border-radius:15px;
+    padding:18px;
+    margin:14px 0;
 }
-.filters{
+
+.filters,.cards,.metrics{
     display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:12px
+    grid-template-columns:repeat(auto-fit,minmax(170px,1fr));
+    gap:12px;
 }
-label{
+
+.filters label{
     display:flex;
     flex-direction:column;
     gap:6px;
     color:var(--muted);
-    font-size:12px
+    font-size:13px;
 }
-input,select{width:100%;min-width:0}
-input:disabled,select:disabled{opacity:.5}
-.metrics,.comparison{
-    display:grid;
-    grid-template-columns:repeat(auto-fit,minmax(160px,1fr));
-    gap:12px;
-    margin:16px 0
-}
-.metric,.teamcard{
-    padding:16px;
-    background:var(--panel);
-    border:1px solid var(--edge);
-    border-radius:13px
-}
-.metric strong{
-    display:block;
-    font-size:27px;
-    color:var(--accent);
-    font-variant-numeric:tabular-nums
-}
-.sub{color:var(--muted);font-size:12px}
-.teamcard h3{margin:0 0 8px;line-height:1.2}
-.form{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
-.matchdot{
-    font-size:11px;
-    font-weight:bold;
-    border-radius:6px;
-    padding:5px 7px;
-    background:#28364c
-}
-.win{color:#55e3ae;background:#174135}
-.loss{color:var(--bad);background:#422a35}
-.draw{color:#f5d27b;background:#463c28}
-.bars{display:grid;gap:7px}
-.barline{
-    display:grid;
-    grid-template-columns:82px 1fr 38px;
-    align-items:center;
-    gap:5px;
-    font-size:11px;
-    color:var(--muted)
-}
-.track{
-    height:8px;
-    background:#24354a;
-    border-radius:9px;
-    overflow:hidden
-}
-.fill{
-    height:100%;
-    background:var(--accent);
-    border-radius:9px
-}
-.fill.away{background:var(--blue)}
-.table{overflow:auto}
-table{
+
+.filters input,.filters select{
     width:100%;
-    border-collapse:collapse;
-    min-width:640px
 }
-th,td{
-    text-align:left;
-    padding:11px 12px;
+
+.metrics .card{margin:0}
+
+.metrics strong{
+    display:block;
+    font-size:25px;
+    font-variant-numeric:tabular-nums;
+}
+
+.cards{
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));
+}
+
+.win{color:var(--green)!important}
+.loss{color:var(--red)!important}
+.draw{color:var(--grey)!important}
+
+.game{
+    display:grid;
+    grid-template-columns:94px minmax(0,1fr) auto;
+    gap:10px;
+    padding:10px 0;
     border-bottom:1px solid var(--edge);
-    white-space:nowrap
+    align-items:center;
 }
-th{
-    color:var(--muted);
-    font-size:12px;
-    background:#172439
+
+.game strong{
+    font-size:18px;
+    white-space:nowrap;
+    font-variant-numeric:tabular-nums;
 }
+
+.table{overflow:auto}
+
+table{
+    border-collapse:collapse;
+    width:100%;
+    min-width:600px;
+}
+
+td,th{
+    text-align:left;
+    padding:12px 10px;
+    border-bottom:1px solid var(--edge);
+    font-variant-numeric:tabular-nums;
+}
+
 th button{
     border:0;
-    background:transparent;
-    color:inherit;
+    background:none;
+    color:var(--muted);
+    text-align:left;
     padding:0;
-    text-align:left
 }
-td{font-variant-numeric:tabular-nums}
-tr:hover td{background:#172439}
-.status{color:var(--muted)}
-.warning{color:#eac67e}
-.empty{padding:18px;color:var(--muted)}
-.foot{font-size:12px;color:var(--muted)}
-.sectionhead{
-    display:flex;
-    align-items:center;
-    justify-content:space-between;
-    gap:10px;
-    flex-wrap:wrap
+
+td:first-child{font-weight:600}
+
+details{margin-top:14px}
+
+summary{
+    cursor:pointer;
+    color:var(--text);
+    padding:8px 0;
 }
-.sectionhead h2{margin:0}
-.hidden,[hidden]{display:none!important}
+
+[hidden]{display:none!important}
 
 @media(max-width:600px){
-    main{padding:18px 12px}
-    header .inside{padding:14px 12px}
-    .panel{padding:14px}
-    .filters{grid-template-columns:repeat(2,minmax(0,1fr))}
-    .metric strong{font-size:23px}
-    .brand{font-size:16px}
+    main,.inside{padding:12px}
+    .panel,.card{padding:12px}
+
+    .filters{
+        grid-template-columns:repeat(2,minmax(0,1fr));
+    }
+
+    .game{
+        grid-template-columns:77px minmax(0,1fr) auto;
+        font-size:13px;
+    }
 }
 </style>
 </head>
@@ -224,180 +201,174 @@ tr:hover td{background:#172439}
 <body>
 
 <header>
-<div class="inside">
-    <div class="brand">
-        <div class="mark">S</div>
-        Sport Analytics
+    <div class="inside">
+        <strong>Sport Analytics</strong>
+        <small id="updated">Ładowanie danych…</small>
     </div>
-    <div id="updated">Ładowanie danych...</div>
-</div>
 </header>
 
 <main>
 
-<h1>Centrum statystyk</h1>
+<h1>Terminarz i H2H</h1>
 
-<p id="subtitle">
-    Wyniki, terminarz i porównania drużyn
-    na podstawie dostępnych danych.
+<p>
+    Wybierz dyscyplinę, ligę i drużynę,
+    aby sprawdzić mecze oraz formę.
 </p>
 
-<nav class="sports" aria-label="Dyscyplina">
-    <button data-sport="football" aria-pressed="true">
-        ⚽ Piłka nożna
-    </button>
-    <button data-sport="nba" aria-pressed="false">
-        🏀 NBA
-    </button>
-    <button data-sport="nhl" aria-pressed="false">
-        🏒 NHL
-    </button>
-    <button data-sport="dart" aria-pressed="false">
-        🎯 Dart
-    </button>
+<nav aria-label="Dyscyplina">
+    <button data-sport="football">⚽ Piłka nożna</button>
+    <button data-sport="nba">🏀 NBA</button>
+    <button data-sport="nhl">🏒 NHL</button>
+    <button data-sport="dart">🎯 Dart</button>
 </nav>
 
-<div class="views" aria-label="Widok">
-    <button data-view="fixtures" aria-pressed="false">
-        Terminarz
-    </button>
-    <button data-view="results" aria-pressed="false">
-        Wyniki
-    </button>
-    <button data-view="teams" aria-pressed="true">
-        Drużyny / forma
-    </button>
-    <button data-view="h2h" aria-pressed="false">
-        H2H / porównanie
-    </button>
-    <button data-view="players" aria-pressed="false">
-        Zawodnicy
-    </button>
+<div class="tabs" aria-label="Widok">
+    <button data-view="fixtures">Terminarz</button>
+    <button data-view="results">Ostatnie wyniki</button>
+    <button data-view="teams">Forma drużyn</button>
+    <button data-view="h2h">Porównanie H2H</button>
+    <button data-view="players">Zawodnicy</button>
 </div>
 
 <section class="panel">
 
-<div class="sectionhead">
-    <h2>Filtry</h2>
-    <button id="reset">Wyczyść</button>
+<div class="head">
+    <h2>Wybierz dane</h2>
+    <button id="reset">Wyczyść filtry</button>
 </div>
 
 <div class="filters">
 
-    <label>
-        Źródło
+    <label id="l-source">
+        Źródło danych
         <select id="source"></select>
     </label>
 
-    <label>
-        Rozgrywki
+    <label id="l-league">
+        Liga / turniej
         <select id="league"></select>
     </label>
 
-    <label>
+    <label id="l-team">
         Drużyna / zawodnik A
         <select id="team"></select>
     </label>
 
-    <label>
-        Rywal / zawodnik B
+    <label id="l-opponent">
+        Rywal B
         <select id="opponent"></select>
     </label>
 
-    <label>
-        Od
-        <input type="date" id="from">
-    </label>
-
-    <label>
-        Do
-        <input type="date" id="to">
-    </label>
-
-    <label>
-        Miejsce
-        <select id="venue">
-            <option value="">Wszystkie</option>
-            <option value="home">Dom</option>
-            <option value="away">Wyjazd</option>
-        </select>
-    </label>
-
-    <label>
-        Próbka
+    <label id="l-window">
+        Liczba meczów
         <select id="window">
             <option value="5">Ostatnie 5</option>
             <option value="10" selected>Ostatnie 10</option>
             <option value="20">Ostatnie 20</option>
-            <option value="all">Wszystkie dostępne</option>
+            <option value="all">Wszystkie</option>
         </select>
     </label>
 
     <label>
         Wyszukiwanie
-        <input id="search" type="search" placeholder="Wpisz nazwę">
+        <input id="search" type="search" placeholder="Nazwa">
     </label>
 
 </div>
 
-<p id="filter-note" class="sub"></p>
+<details>
+
+    <summary>Dodatkowe filtry</summary>
+
+    <div class="filters">
+
+        <label id="l-from">
+            Data od
+            <input type="date" id="from">
+        </label>
+
+        <label id="l-to">
+            Data do
+            <input type="date" id="to">
+        </label>
+
+        <label id="l-venue">
+            Miejsce
+            <select id="venue">
+                <option value="">Wszystkie</option>
+                <option value="home">Dom</option>
+                <option value="away">Wyjazd</option>
+            </select>
+        </label>
+
+    </div>
+
+</details>
+
+<p id="note"></p>
 
 </section>
 
-<div id="metrics" class="metrics"></div>
+<div class="metrics" id="metrics"></div>
 
-<section class="panel" id="compare" hidden>
+<section class="panel" id="comparison" hidden>
 
-    <h2>Porównanie i ostatnia forma</h2>
+    <h2>Ostatnia forma</h2>
 
-    <div class="comparison" id="cards"></div>
+    <p>
+        <span class="win">Wygrana</span> ·
+        <span class="loss">Przegrana</span> ·
+        <span class="draw">Remis</span>.
+        Wynik od strony wybranej drużyny.
+    </p>
 
-    <div id="h2h-note" class="sub"></div>
+    <div id="cards" class="cards"></div>
+
+    <div id="h2h-summary"></div>
 
 </section>
 
 <section class="panel">
 
-    <div class="sectionhead">
-        <h2 id="table-title">Dane</h2>
-        <div class="sub" id="count"></div>
+    <div class="head">
+        <h2 id="title">Mecze</h2>
+        <small id="count"></small>
     </div>
 
-    <div class="table" id="output"></div>
+    <label id="l-details">
+        <input id="details" type="checkbox">
+        Pokaż wszystkie kolumny
+    </label>
 
-    <button id="more" hidden>Pokaż więcej</button>
+    <div id="output" class="table"></div>
+
+    <button id="more" hidden>Pokaż kolejne 50</button>
 
 </section>
 
-<section class="panel foot">
+<section class="panel">
 
 <details>
 
-<summary>Źródła, licencje i ograniczenia</summary>
+<summary>Źródła i ograniczenia danych</summary>
 
 <p>
-    OpenFootball — domena publiczna;
-    <a href="https://github.com/openfootball/football.json">projekt</a>.
+    <a href="https://github.com/openfootball/football.json">
+        OpenFootball
+    </a> — domena publiczna.
 
-    <a href="https://openligadb.de">Data: OpenLigaDB</a> —
+    <a href="https://openligadb.de">OpenLigaDB</a> —
 
     <a href="https://opendatacommons.org/licenses/odbl/1-0/">
         ODbL 1.0
     </a>.
 
-    Osobne bazy:
-
-    <a href="football_openligadb.json">piłka</a>,
-
-    <a href="dart_openligadb.json">dart</a>.
-
     Wikipedia — CC BY-SA 4.0, linki do artykułów
     i historii autorów.
 
-    Daty La Ligi pochodzą z terminarza OpenFootball,
+    Daty La Ligi pochodzą z OpenFootball,
     bez niezależnej weryfikacji.
-
-    Wyniki w rozbieżności nie wchodzą do średnich.
 </p>
 
 <p>
@@ -410,40 +381,31 @@ tr:hover td{background:#172439}
     </a>,
 
     <a href="https://moneypuck.com/data.htm">MoneyPuck.com</a>
-    — statystyki sezonowe NHL, bez ostatnich 10 indywidualnych
-    spotkań; użycie niekomercyjne.
+    (NHL, użycie niekomercyjne).
 
     Średnie NBA do osobistego, niekomercyjnego użytku.
-
-    Darta nie porównujemy automatycznie między turniejami
-    o różnych jednostkach wyniku (sety/legi).
-
-    Brak rożnych, strzałów i fauli dla aktualnej piłki
-    oznacza brak zweryfikowanego źródła, nie zero.
 </p>
 
 <p>
-    <a href="legacy.html">
-        Poprzedni terminarz i ręczne statystyki darta
-    </a>
-    ·
-    <a href="history-legacy.html">
-        Poprzedni panel
-    </a>
+    Brak danych nie oznacza zera.
+    Sprzeczne wyniki nie wchodzą do średnich.
+    Darta porównujemy wyłącznie w ramach jednego turnieju.
+    Wyniki opisują historię, nie gwarantują przyszłych rezultatów.
 </p>
 
 <p>
-    To statystyki opisowe, nie prognozy.
-    Dane mogą być niekompletne.
-    <a href="history.json">Baza historyczna</a>
-    ·
-    <a href="extras.json">Rozszerzenia</a>.
+    <a href="history.json">Historia</a> ·
+    <a href="extras.json">Rozszerzenia</a> ·
+    <a href="football_openligadb.json">Piłka OpenLigaDB</a> ·
+    <a href="dart_openligadb.json">Dart OpenLigaDB</a>
 </p>
 
 <ul id="warnings"></ul>
 
 </details>
+
 </section>
+
 </main>
 
 <script>
@@ -452,45 +414,31 @@ tr:hover td{background:#172439}
 
 const $ = id => document.getElementById(id);
 
-let db = {};
+const db = {};
+
 let sport = "football";
-let view = "teams";
-let limit = 100;
+let view = "fixtures";
+let limit = 50;
 let sortKey = "";
-let sortDirection = 1;
+let direction = 1;
 
+function E(tag,text,cls){
 
-function E(t, x, c) {
-    let e = document.createElement(t);
-    if (x != null) e.textContent = String(x);
-    if (c) e.className = c;
+    const e = document.createElement(tag);
+
+    if(text != null) e.textContent = String(text);
+
+    if(cls) e.className = cls;
+
     return e;
 }
 
 
-function safe(s) {
-    try {
-        let u = new URL(s);
-
-        return u.protocol === "https:" &&
-            [
-                "api.openligadb.de",
-                "raw.githubusercontent.com",
-                "en.wikipedia.org",
-                "huggingface.co",
-                "moneypuck.com",
-                "www.moneypuck.com"
-            ].includes(u.hostname)
-            ? u.href
-            : null;
-
-    } catch {
-        return null;
-    }
-}
+const unique = a => [...new Set(a.filter(Boolean))]
+    .sort((a,b) => a.localeCompare(b,"pl"));
 
 
-const today = () => new Intl.DateTimeFormat("sv-SE", {
+const today = () => new Intl.DateTimeFormat("sv-SE",{
     timeZone:"Europe/Warsaw",
     year:"numeric",
     month:"2-digit",
@@ -498,42 +446,73 @@ const today = () => new Intl.DateTimeFormat("sv-SE", {
 }).format(new Date());
 
 
-const score = r => {
+const score = r =>
 
-    if (
-        !["FT","AOT","AP"].includes(r.status)
-        || !/^\d+:\d+$/.test(r.score || "")
-    ) {
-        return null;
-    }
+    ["FT","AOT","AP"].includes(r.status)
+    && /^\d+:\d+$/.test(r.score || "")
 
-    return r.score.split(":").map(Number);
+    ? r.score.split(":").map(Number)
+
+    : null;
+
+
+const num = x => x == null || x === "" ? "—" : x;
+
+
+const fmt = x => x == null
+
+    ? "—"
+
+    : Number(x).toLocaleString("pl-PL",{
+        maximumFractionDigits:2
+    });
+
+
+const unit = () =>
+
+    sport === "football" || sport === "nhl"
+
+    ? "gole"
+
+    : sport === "nba"
+
+    ? "punkty"
+
+    : $("source").value === "dartol"
+
+    ? "legi"
+
+    : "sety";
+
+
+const names = {
+    FT:"Zakończony",
+    AOT:"Dogrywka",
+    AP:"Karne / SO",
+    NS:"Zaplanowany",
+    UNKNOWN:"Niepotwierdzony",
+    CONFLICT:"Sprzeczne dane",
+    POST:"Przełożony",
+    CANC:"Odwołany"
 };
 
 
-function unique(v) {
-    return [...new Set(v.filter(Boolean))]
-        .sort((a,b) => a.localeCompare(b,"pl"));
-}
+function options(id,values,first="Wszystkie"){
 
+    const old = $(id).value;
 
-function options(id, values, first = "Wszystkie") {
-
-    let prev = $(id).value;
-
-    $(id).replaceChildren(new Option(first,""));
-
-    values.forEach(x =>
-        $(id).append(new Option(x,x))
+    $(id).replaceChildren(
+        new Option(first,""),
+        ...values.map(v => new Option(v,v))
     );
 
-    if (values.includes(prev)) {
-        $(id).value = prev;
-    }
+    if(values.includes(old)) $(id).value = old;
 }
 
 
-function sourceOptions() {
+function sources(){
+
+    const old = $("source").value;
 
     const list = sport === "football"
 
@@ -547,53 +526,55 @@ function sourceOptions() {
 
         ? [
             ["history","PDC Worlds — sety"],
-            ["dartol","PDC — inne turnieje (legi)"]
+            ["dartol","PDC — legi"]
         ]
 
         : [
             ["history",sport.toUpperCase()+" — archiwum"]
         ];
 
-    const previous = $("source").value;
-
     $("source").replaceChildren(
         ...list.map(([v,n]) => new Option(n,v))
     );
 
-    if (list.some(([v]) => v === previous)) {
-        $("source").value = previous;
-    }
-
-    if (sport === "football" && view === "fixtures") {
-        $("source").value = "history";
+    if(list.some(x => x[0] === old)){
+        $("source").value = old;
     }
 }
 
 
-function pool() {
+function pool(){
 
-    if (view === "fixtures") {
-        let r = db.current?.[sport];
+    if(view === "fixtures"){
+
+        const r = db.current?.[sport];
 
         return Array.isArray(r)
+
             ? r
-            : (r?.upcoming_events || []);
+
+            : r?.upcoming_events || [];
     }
 
-    if ($("source").value === "ol")
-        return db.ol?.matches || [];
+    const s = $("source").value;
 
-    if ($("source").value === "laliga")
-        return db.extra?.laliga || [];
+    return s === "ol"
 
-    if ($("source").value === "dartol")
-        return db.dartol?.matches || [];
+        ? db.ol?.matches || []
 
-    return db.history?.matches?.[sport] || [];
+        : s === "laliga"
+
+        ? db.extra?.laliga || []
+
+        : s === "dartol"
+
+        ? db.dartol?.matches || []
+
+        : db.history?.matches?.[sport] || [];
 }
 
 
-function playerPool() {
+function playerPool(){
 
     return sport === "nba"
 
@@ -610,215 +591,194 @@ function playerPool() {
 }
 
 
-function refreshOptions() {
+function teams(){
 
-    let r = view === "players"
-        ? playerPool()
-        : pool();
+    const rows = (
+        view === "players" ? playerPool() : pool()
+    ).filter(r =>
 
-    options("league",unique(r.map(x => x.league)));
-
-    refreshTeams();
-}
-
-
-function refreshTeams() {
-
-    let r = (
         view === "players"
-            ? playerPool()
-            : pool()
-    ).filter(x =>
-
-        !$("league").value
-        || x.league === $("league").value
+        || !$("league").value
+        || r.league === $("league").value
     );
 
-    let names = unique(
-        r.flatMap(x =>
+    const list = unique(
+        rows.flatMap(r =>
             view === "players"
-                ? [x.team]
-                : [x.home,x.away]
+                ? [r.team]
+                : [r.home,r.away]
         )
     );
 
-    options("team",names,"Wszystkie");
-    options("opponent",names,"Wybierz rywala");
+    options("team",list);
+    options("opponent",list,"Wybierz rywala");
 }
 
 
-function setMode() {
+function refresh(){
+
+    options(
+        "league",
+        unique(pool().map(r => r.league))
+    );
+
+    teams();
+}
+
+
+function mode(){
+
+    const p = view === "players";
+    const f = view === "fixtures";
 
     document.querySelectorAll("[data-sport]").forEach(b =>
-
         b.setAttribute(
             "aria-pressed",
-            String(b.dataset.sport === sport)
+            b.dataset.sport === sport
         )
     );
 
     document.querySelectorAll("[data-view]").forEach(b =>
-
         b.setAttribute(
             "aria-pressed",
-            String(b.dataset.view === view)
+            b.dataset.view === view
         )
     );
 
-    let player = view === "players";
-    let fixture = view === "fixtures";
+    const hide = (id,v) => {
+        $("l-"+id).hidden = v;
+    };
 
-    $("source").disabled = fixture || player;
-    $("league").disabled = player;
-    $("opponent").disabled = player || view === "teams";
-    $("venue").disabled = player || sport === "dart";
+    hide("source",f || p);
+    hide("league",p);
+    hide("opponent",view !== "h2h");
 
-    $("window").disabled =
-        fixture
-        || view === "results"
-        || (player && sport === "nhl");
+    hide(
+        "window",
+        f || view === "results" || (p && sport !== "nba")
+    );
 
-    $("from").disabled = player;
-    $("to").disabled = player;
+    hide("venue",p || sport === "dart");
+    hide("from",p);
+    hide("to",p);
 
-    $("filter-note").textContent = player
+    if(
+        p
+        && sport === "nba"
+        && !["10","all"].includes($("window").value)
+    ){
+        $("window").value = "10";
+    }
+
+    $("note").textContent = p
 
         ? (
-            sport === "nhl"
-                ? "MoneyPuck.com: średnie sezonowe; filtr ostatnich meczów nie jest dostępny."
-                : sport === "nba"
-                ? "NBA: dostępne średnie sezonowe i ostatnie 10 występów."
-                : "Nie ma oddzielnych statystyk zawodników dla tego źródła."
+            sport === "nba"
+                ? "NBA: średnie sezonowe lub z ostatnich 10 występów."
+                : sport === "nhl"
+                ? "NHL: dane sezonowe MoneyPuck."
+                : "Brak osobnej bazy zawodników."
         )
 
-        : fixture
+        : view === "h2h"
 
-        ? "Terminarz z bieżącej bazy. Daty według kalendarza rozgrywek."
+        ? "Wybierz ligę i dwie różne drużyny."
+
+        : f
+
+        ? "Najbliższe spotkania z bieżącej bazy."
 
         : sport === "dart"
 
-        ? "Wybierz konkretny turniej; wyniki w setach i legach są rozdzielone."
+        ? "Wybierz turniej, aby nie mieszać legów i setów."
 
-        : "Wybór źródła zapobiega podwójnemu liczeniu spotkań.";
-
-    if (player && sport === "nhl") {
-        $("window").value = "all";
-    }
-
-    if (
-        player
-        && sport === "nba"
-        && !["10","all"].includes($("window").value)
-    ) {
-        $("window").value = "10";
-    }
+        : "Dane są liczone osobno dla każdego źródła i ligi.";
 }
 
 
-function criteria(r) {
+function involved(r,t){
 
-    let l = $("league").value;
-    let f = $("from").value;
-    let t = $("to").value;
-
-    return (!l || r.league === l)
-        && (!f || r.date >= f)
-        && (!t || r.date <= t);
-}
-
-
-function venueOk(r, team) {
-
-    let v = $("venue").value;
-
-    return sport === "dart"
-        || !v
-        || !team
-        || (v === "home"
-            ? r.home === team
-            : r.away === team);
-}
-
-
-function involved(r,t) {
     return !t || r.home === t || r.away === t;
 }
 
 
-function forTeam(rows,team) {
+function venue(r,t){
 
-    return rows
+    const v = $("venue").value;
 
-        .filter(r =>
-            score(r)
-            && involved(r,team)
-            && venueOk(r,team)
-        )
-
-        .map(r => {
-
-            let s = score(r);
-
-            return {
-                date:r.date,
-                a:r.home === team ? s[0] : s[1],
-                b:r.home === team ? s[1] : s[0],
-                opp:r.home === team ? r.away : r.home,
-                dart:r.home === team ? r.avg_home : r.avg_away
-            };
-
-        })
-
-        .sort((a,b) => b.date.localeCompare(a.date));
+    return sport === "dart"
+        || !v
+        || !t
+        || (v === "home" ? r.home === t : r.away === t);
 }
 
 
-function sample(g) {
+function search(r){
 
-    let n = $("window").value;
-
-    return n === "all" ? g : g.slice(0,Number(n));
+    return Object.values(r)
+        .filter(x => typeof x === "string")
+        .join(" ")
+        .toLocaleLowerCase("pl")
+        .includes(
+            $("search").value.trim().toLocaleLowerCase("pl")
+        );
 }
 
 
-function stats(g) {
+function sample(rows){
 
-    let n = g.length;
+    return $("window").value === "all"
 
-    if (!n) {
+        ? rows
+
+        : rows.slice(0,Number($("window").value));
+}
+
+
+function forTeam(rows,t,filterVenue=true){
+
+    return rows.filter(r =>
+
+        score(r)
+        && involved(r,t)
+        && (!filterVenue || venue(r,t))
+
+    ).map(r => {
+
+        const s = score(r);
+        const h = r.home === t;
 
         return {
-            games:0,
-            wins:0,
-            draws:0,
-            losses:0,
-            avg:null,
-            against:null,
-            total:null
+            date:r.date,
+            a:s[h ? 0 : 1],
+            b:s[h ? 1 : 0],
+            opp:h ? r.away : r.home,
+            dart:h ? r.avg_home : r.avg_away
         };
-    }
 
-    let avg = k =>
-        Math.round(
-            g.reduce((v,r) => v+r[k],0)/n*100
-        )/100;
+    }).sort((a,b) => b.date.localeCompare(a.date));
+}
 
-    let av = g.filter(r =>
+
+function stats(g){
+
+    const n = g.length;
+
+    const mean = k => n
+
+        ? g.reduce((s,r) => s+r[k],0)/n
+
+        : null;
+
+    const av = g.filter(r =>
+
         r.dart !== ""
         && r.dart != null
         && Number.isFinite(Number(r.dart))
+
     ).map(r => Number(r.dart));
 
     return {
-
-        dart_avg:av.length
-            ? Math.round(
-                av.reduce((a,b) => a+b,0)/av.length*100
-            )/100
-            : null,
-
-        dart_n:av.length,
-
         games:n,
 
         wins:g.filter(r => r.a > r.b).length,
@@ -827,167 +787,158 @@ function stats(g) {
 
         losses:g.filter(r => r.a < r.b).length,
 
-        avg:avg("a"),
+        avg:mean("a"),
 
-        against:avg("b"),
+        against:mean("b"),
 
-        total:Math.round((avg("a")+avg("b"))*100)/100
+        total:n ? mean("a")+mean("b") : null,
+
+        dart_avg:av.length
+
+            ? av.reduce((a,b) => a+b,0)/av.length
+
+            : null,
+
+        dart_n:av.length
     };
 }
 
 
-function metric(label,v) {
+function metrics(items,place=$("metrics")){
 
-    let a = E("div",null,"metric");
+    place.replaceChildren(
 
-    a.append(
-        E("div",label,"sub"),
-        E("strong",v)
-    );
+        ...items.map(([name,value]) => {
 
-    return a;
-}
+            const c = E("div",null,"card");
 
-
-function showMetrics(entries) {
-
-    $("metrics").replaceChildren(
-        ...entries.map(([a,b]) => metric(a,b))
-    );
-}
-
-
-function textMatch(r,q) {
-
-    return !q || Object.values(r)
-        .filter(x => typeof x === "string")
-        .join(" ")
-        .toLocaleLowerCase("pl")
-        .includes(q);
-}
-
-
-function comparison(rows,a,b) {
-
-    let cards = $("cards");
-
-    cards.replaceChildren();
-
-    let gs = [a,b].filter(Boolean).map(t => [
-        t,sample(forTeam(rows,t))
-    ]);
-
-    let max = Math.max(
-        1,
-        ...gs.flatMap(([,g]) =>
-            g.flatMap(r => [r.a,r.b])
-        )
-    );
-
-    for (let [name,g] of gs) {
-
-        let s = stats(g);
-
-        let card = E("div",null,"teamcard");
-
-        card.append(
-
-            E("h3",name),
-
-            E(
-                "div",
-                s.games+" meczów · "
-                +s.wins+"W "+s.draws+"R "+s.losses+"P",
-                "sub"
-            )
-        );
-
-        let form = E("div",null,"form");
-
-        for (let r of g.slice(0,10).reverse()) {
-
-            let k = r.a > r.b
-                ? "win"
-                : r.a < r.b
-                ? "loss"
-                : "draw";
-
-            let f = E(
-                "span",
-                r.a+":"+r.b,
-                "matchdot "+k
+            c.append(
+                E("small",name),
+                E("strong",value)
             );
 
-            f.title = r.date+" · "+r.opp;
-
-            form.append(f);
-        }
-
-        card.append(
-
-            form,
-
-            E(
-                "div",
-                "Średnio zdobyte: "+(s.avg ?? "—")
-                +" · stracone: "+(s.against ?? "—"),
-                "sub"
-            )
-        );
-
-        let bars = E("div",null,"bars");
-
-        for (let r of g.slice(0,5).reverse()) {
-
-            for (let [num,cl] of [
-                [r.a,""],
-                [r.b,"away"]
-            ]) {
-
-                let line = E("div",null,"barline");
-
-                let track = E("div",null,"track");
-
-                let fill = E("div",null,"fill "+cl);
-
-                fill.style.width = (100*num/max)+"%";
-
-                track.append(fill);
-
-                line.append(
-                    E("span",r.date),
-                    track,
-                    E("span",num)
-                );
-
-                bars.append(line);
-            }
-        }
-
-        card.append(bars);
-        cards.append(card);
-    }
-
-    $("compare").hidden = !gs.length;
-
-    $("h2h-note").textContent =
-        "Zielone: zdobyte · niebieskie: stracone. "
-        +"Ostatnie wyniki w kolejności od najstarszego.";
+            return c;
+        })
+    );
 }
 
 
-const mc = [
+function comparison(rows,a,b,h2h){
+
+    $("comparison").hidden = false;
+
+    $("cards").replaceChildren();
+
+    $("h2h-summary").replaceChildren();
+
+    for(const t of [a,b].filter(Boolean)){
+
+        const g = sample(
+            forTeam(rows,t,!h2h)
+        );
+
+        const s = stats(g);
+
+        const c = E("div",null,"card");
+
+        c.append(
+
+            E("h3",t),
+
+            E(
+                "p",
+                s.games+" meczów · "
+                +s.wins+" wygranych · "
+                +s.draws+" remisów · "
+                +s.losses+" przegranych"
+            ),
+
+            E(
+                "p",
+                "Średnio zdobyte "+unit()+": "
+                +fmt(s.avg)
+                +" · stracone: "
+                +fmt(s.against)
+            )
+        );
+
+        if(!g.length){
+            c.append(
+                E("p","Brak wyników w tym zakresie.")
+            );
+        }
+
+        for(const r of g.slice(0,10)){
+
+            const d = E("div",null,"game");
+
+            d.append(
+
+                E("small",r.date),
+
+                E("span",r.opp),
+
+                E(
+                    "strong",
+                    r.a+":"+r.b,
+                    r.a > r.b
+
+                        ? "win"
+
+                        : r.a < r.b
+
+                        ? "loss"
+
+                        : "draw"
+                )
+            );
+
+            c.append(d);
+        }
+
+        $("cards").append(c);
+    }
+
+    if(h2h){
+
+        const g = sample(
+
+            forTeam(
+                rows.filter(r => involved(r,b) && venue(r,a)),
+                a,
+                false
+            )
+        );
+
+        const s = stats(g);
+
+        $("h2h-summary").append(
+
+            E("h3","Bilans bezpośredni"),
+
+            E(
+                "p",
+                s.games+" spotkań · "
+                +a+": "+s.wins+" wygranych · "
+                +b+": "+s.losses+" wygranych · remisy: "
+                +s.draws
+            )
+        );
+    }
+}
+
+
+const matchCols = [
     ["date","Data"],
-    ["league","Rozgrywki"],
+    ["league","Liga"],
     ["home","Gospodarz"],
     ["away","Gość"],
     ["score","Wynik"],
-    ["status","Status"],
-    ["source","Źródło"]
+    ["status","Status"]
 ];
 
 
-const tc = [
+const teamCols = [
     ["team","Drużyna / zawodnik"],
     ["league","Liga"],
     ["games","Mecze"],
@@ -995,352 +946,117 @@ const tc = [
     ["draws","Remisy"],
     ["losses","Przegrane"],
     ["avg","Śr. zdobyte"],
-    ["against","Śr. stracone"],
-    ["total","Śr. suma"]
+    ["against","Śr. stracone"]
 ];
 
 
-const pcNBA = [
+const nbaCols = [
     ["player","Zawodnik"],
     ["team","Drużyna"],
     ["games","Mecze"],
-    ["minutes","Minuty"],
     ["pts","Punkty"],
     ["reb","Zbiórki"],
-    ["ast","Asysty"],
-    ["stl","Przechwyty"],
-    ["blk","Bloki"],
-    ["fg3m","Trójki"],
-    ["tov","Straty"]
+    ["ast","Asysty"]
 ];
 
 
-const pcNHL = [
+const nhlCols = [
     ["player","Zawodnik"],
     ["team","Drużyna"],
-    ["position","Poz."],
     ["games","Mecze"],
-    ["minutes","Minuty"],
     ["goals","Gole"],
     ["assists","Asysty"],
-    ["points","Punkty"],
-    ["shots","Strzały"],
-    ["hits","Hity"],
-    ["blocks","Bloki"],
-    ["xg","xG"],
-    ["save_pct","Obrony %"],
-    ["goals_against","Str. gole"],
-    ["source","Źródło"]
+    ["points","Punkty"]
 ];
 
 
-const statusNames = {
-    FT:"Zakończony",
-    AOT:"Dogrywka",
-    AP:"Karne / SO",
-    NS:"Zaplanowany",
-    UNKNOWN:"Niepotwierdzony",
-    CONFLICT:"Sprzeczne dane",
-    POST:"Przełożony",
-    CANC:"Odwołany"
-};
+function safeLink(v){
+
+    try{
+
+        const u = new URL(v);
+
+        return u.protocol === "https:"
+
+            && [
+                "api.openligadb.de",
+                "raw.githubusercontent.com",
+                "en.wikipedia.org",
+                "huggingface.co",
+                "moneypuck.com",
+                "www.moneypuck.com"
+            ].includes(u.hostname)
+
+            ? u
+
+            : null;
+
+    }catch{
+
+        return null;
+    }
+}
 
 
-function render() {
+function table(rows,cols,a){
 
-    setMode();
+    if(sortKey && cols.some(([k]) => k === sortKey)){
 
-    let a = $("team").value;
-    let b = $("opponent").value;
+        rows.sort((x,y) => {
 
-    let q = $("search").value.toLocaleLowerCase("pl");
+            const p = x[sortKey];
+            const q = y[sortKey];
 
-    let r = pool().filter(criteria);
+            if(p == null) return q == null ? 0 : 1;
 
-    let res = [];
-    let cols = mc;
-    let title = "";
+            if(q == null) return -1;
 
-    $("compare").hidden = true;
+            return direction*(
 
+                typeof p === "number"
+                && typeof q === "number"
 
-    if (view === "players") {
+                ? p-q
 
-        res = playerPool().filter(x =>
-
-            (!a || x.team === a)
-
-            && textMatch(x,q)
-
-            && (
-                sport !== "nba"
-                || x.window === (
-                    $("window").value === "all"
-                        ? "Sezon"
-                        : "Ostatnie 10"
+                : String(p).localeCompare(
+                    String(q),
+                    "pl",
+                    {numeric:true}
                 )
-            )
-        );
-
-        cols = sport === "nba" ? pcNBA : pcNHL;
-
-        title = "Statystyki zawodników";
-
-        showMetrics([
-            ["Wiersze",res.length],
-            [
-                "Dostępny zakres",
-                sport === "nhl"
-                    ? "Sezon"
-                    : $("window").value === "all"
-                    ? "Sezon"
-                    : "Ostatnie 10"
-            ]
-        ]);
-
-    } else if (view === "teams") {
-
-        let groups = new Map();
-
-        for (let x of r) {
-
-            if (!score(x)) continue;
-
-            for (let t of [x.home,x.away]) {
-
-                if (
-                    !t
-                    || a && t !== a
-                    || !venueOk(x,t)
-                ) continue;
-
-                let k = x.league+"|"+t;
-
-                if (!groups.has(k)) {
-
-                    groups.set(k,{
-                        team:t,
-                        league:x.league,
-                        rows:[]
-                    });
-                }
-
-                groups.get(k).rows.push(x);
-            }
-        }
-
-        res = [...groups.values()]
-
-            .map(g => ({
-                team:g.team,
-                league:g.league,
-                ...stats(
-                    sample(
-                        forTeam(g.rows,g.team)
-                    )
-                )
-            }))
-
-            .filter(x => textMatch(x,q));
-
-        cols = sport === "dart"
-
-            ? [
-                ...tc,
-                ["dart_avg","Śr. 3 lotek"],
-                ["dart_n","Próbka średniej"]
-            ]
-
-            : tc;
-
-        title = "Statystyki drużyn";
-
-        showMetrics([
-            ["Drużyny / turnieje",res.length],
-            ["Wyniki dostępne",r.filter(score).length]
-        ]);
-
-        if (a && $("league").value) {
-            comparison(r,a,"");
-        }
-
-    } else {
-
-        res = r.filter(x =>
-
-            involved(x,a)
-            && involved(x,b)
-            && venueOk(x,a)
-            && textMatch(x,q)
-        );
-
-        if (view === "fixtures") {
-
-            res = res
-
-                .filter(x => x.date >= today())
-
-                .sort((x,y) =>
-                    x.date.localeCompare(y.date)
-                );
-
-        } else {
-
-            res.sort((x,y) =>
-                y.date.localeCompare(x.date)
-            );
-        }
-
-        if (view === "h2h") {
-
-            title = "Bezpośrednie spotkania (H2H)";
-
-            if (
-                !a
-                || !b
-                || a === b
-                || !$("league").value
-            ) {
-
-                res = [];
-
-            } else {
-
-                comparison(r,a,b);
-
-                res = res.filter(x =>
-                    score(x)
-                    && involved(x,a)
-                    && involved(x,b)
-                );
-
-                res = sample(res);
-            }
-
-        } else {
-
-            title = view === "fixtures"
-                ? "Nadchodzące mecze"
-                : "Wyniki historyczne";
-        }
-
-        if (sport === "football") {
-
-            cols = [
-                ...mc.slice(0,4),
-                ["half_time","Do przerwy"],
-                ...mc.slice(4)
-            ];
-        }
-
-        if (sport === "dart") {
-
-            cols = [
-                ...mc,
-                ["avg_home","Śr. 1"],
-                ["avg_away","Śr. 2"]
-            ];
-        }
-
-        showMetrics([
-            ["Spotkania",res.length],
-            ["Zakończone",res.filter(score).length],
-            [
-                "Niepotwierdzone",
-                res.filter(x =>
-                    x.status === "CONFLICT"
-                    || x.status === "UNKNOWN"
-                ).length
-            ]
-        ]);
-    }
-
-    $("table-title").textContent = title;
-
-    $("count").textContent =
-        res.length+" pozycji · "
-        +Math.min(limit,res.length)+" widoczne";
-
-    $("more").hidden = res.length <= limit;
-
-    if (
-        view === "h2h"
-        && (!a || !b || a === b || !$("league").value)
-    ) {
-
-        $("output").replaceChildren(
-
-            E(
-                "p",
-                "Wybierz ligę i dwie różne drużyny, aby zobaczyć H2H.",
-                "empty"
-            )
-        );
-
-        return;
-    }
-
-    if (!res.length) {
-
-        $("output").replaceChildren(
-
-            E(
-                "p",
-                "Brak danych dla wybranych filtrów.",
-                "empty"
-            )
-        );
-
-        return;
-    }
-
-    if (sortKey && cols.some(([k]) => k === sortKey)) {
-
-        res.sort((a,b) => {
-
-            let x = a[sortKey];
-            let y = b[sortKey];
-
-            if (x == null) return y == null ? 0 : 1;
-            if (y == null) return -1;
-
-            return sortDirection*(
-                typeof x === "number"
-                && typeof y === "number"
-                    ? x-y
-                    : String(x).localeCompare(String(y),"pl")
             );
         });
     }
 
-    let t = E("table");
+    const t = E("table");
+    const head = E("thead");
+    const tr = E("tr");
 
-    let head = E("thead");
+    for(const [k,n] of cols){
 
-    let tr = E("tr");
+        const th = E("th");
 
-    for (let [key,label] of cols) {
+        const button = E(
 
-        let th = E("th");
-
-        let button = E(
             "button",
-            label+(
-                sortKey === key
-                    ? sortDirection === 1
-                        ? " ↑"
-                        : " ↓"
+
+            n+(
+                sortKey === k
+
+                    ? direction === 1 ? " ↑" : " ↓"
+
                     : ""
             )
         );
 
         button.onclick = () => {
 
-            sortDirection = sortKey === key
-                ? -sortDirection
+            direction = sortKey === k
+
+                ? -direction
+
                 : 1;
 
-            sortKey = key;
+            sortKey = k;
 
             render();
         };
@@ -1353,64 +1069,390 @@ function render() {
     head.append(tr);
     t.append(head);
 
-    let tb = E("tbody");
+    const body = E("tbody");
 
-    for (let x of res.slice(0,limit)) {
+    for(const r of rows.slice(0,limit)){
 
-        let tr = E("tr");
+        const tr = E("tr");
 
-        for (let [k] of cols) {
+        for(const [k] of cols){
 
-            let td = E("td");
+            const td = E("td");
 
-            let v = x[k];
+            const v = r[k];
 
-            if (k === "source" && safe(v)) {
+            const link = k === "source"
+                ? safeLink(v)
+                : null;
 
-                let l = E("a","Źródło");
+            if(link){
 
-                l.href = safe(v);
+                const l = E("a","Źródło");
+
+                l.href = link.href;
                 l.target = "_blank";
                 l.rel = "noopener noreferrer";
 
                 td.append(l);
 
-                if (new URL(v).hostname === "en.wikipedia.org") {
+                if(link.hostname === "en.wikipedia.org"){
 
-                    let h = E("a"," · autorzy");
+                    link.searchParams.set("action","history");
 
-                    h.href = v+"?action=history";
+                    const h = E("a"," · autorzy");
+
+                    h.href = link.href;
 
                     td.append(h);
                 }
 
-            } else {
+            }else{
 
                 td.textContent =
-                    k === "score" && x.status === "CONFLICT"
+
+                    k === "score" && r.status === "CONFLICT"
+
                         ? "—"
+
                         : k === "status"
-                        ? statusNames[v] || v || "—"
-                        : v == null || v === ""
-                        ? "—"
-                        : String(v);
+
+                        ? names[v] || num(v)
+
+                        : typeof v === "number"
+
+                        ? fmt(v)
+
+                        : num(v);
+            }
+
+            if(k === "score" && a && score(r)){
+
+                const [h,g] = score(r);
+
+                const d = r.home === a ? h-g : g-h;
+
+                td.className = d > 0
+
+                    ? "win"
+
+                    : d < 0
+
+                    ? "loss"
+
+                    : "draw";
             }
 
             tr.append(td);
         }
 
-        tb.append(tr);
+        body.append(tr);
     }
 
-    t.append(tb);
+    t.append(body);
 
     $("output").replaceChildren(t);
 }
 
 
-function resetFilters() {
+function render(){
 
-    for (let id of [
+    mode();
+
+    const a = $("team").value;
+    const b = $("opponent").value;
+    const l = $("league").value;
+    const f = $("from").value;
+    const to = $("to").value;
+    const detail = $("details").checked;
+
+    const base = pool().filter(r =>
+
+        (!l || r.league === l)
+
+        && (!f || r.date >= f)
+
+        && (!to || r.date <= to)
+    );
+
+    let rows = [];
+    let cols = matchCols;
+    let title = "";
+    let message = "";
+
+    $("comparison").hidden = true;
+
+
+    if(view === "players"){
+
+        rows = playerPool().filter(r =>
+
+            (!a || r.team === a)
+
+            && search(r)
+
+            && (
+                sport !== "nba"
+
+                || r.window === (
+                    $("window").value === "all"
+                        ? "Sezon"
+                        : "Ostatnie 10"
+                )
+            )
+        );
+
+        cols = sport === "nba"
+
+            ? nbaCols
+
+            : nhlCols;
+
+        if(detail){
+
+            cols = [
+
+                ...cols,
+
+                ...(sport === "nba"
+
+                    ? [
+                        ["minutes","Minuty"],
+                        ["stl","Przechwyty"],
+                        ["blk","Bloki"],
+                        ["fg3m","Trójki"],
+                        ["tov","Straty"]
+                    ]
+
+                    : [
+                        ["position","Pozycja"],
+                        ["minutes","Minuty"],
+                        ["shots","Strzały"],
+                        ["hits","Hity"],
+                        ["blocks","Bloki"],
+                        ["xg","Oczekiwane gole (xG)"],
+                        ["save_pct","Obrony %"],
+                        ["goals_against","Stracone gole"],
+                        ["source","Źródło"]
+                    ]
+                )
+            ];
+        }
+
+        title = "Statystyki zawodników";
+
+        metrics([
+
+            ["Zawodnicy / rekordy",rows.length],
+
+            [
+                "Zakres",
+
+                sport === "nhl"
+                || $("window").value === "all"
+
+                    ? "Sezon"
+
+                    : "Ostatnie 10"
+            ]
+        ]);
+
+
+    }else if(view === "teams"){
+
+        const groups = new Map();
+
+        for(const r of base.filter(score)){
+
+            for(const t of [r.home,r.away]){
+
+                if(!t || (a && t !== a) || !venue(r,t)){
+                    continue;
+                }
+
+                const key = JSON.stringify([r.league,t]);
+
+                if(!groups.has(key)){
+
+                    groups.set(key,{
+                        team:t,
+                        league:r.league,
+                        rows:[]
+                    });
+                }
+
+                groups.get(key).rows.push(r);
+            }
+        }
+
+        rows = [...groups.values()]
+
+            .map(g => ({
+                team:g.team,
+                league:g.league,
+
+                ...stats(
+                    sample(
+                        forTeam(g.rows,g.team)
+                    )
+                )
+            }))
+
+            .filter(search);
+
+        cols = [...teamCols];
+
+        if(detail){
+
+            cols.push(
+                ["total","Śr. suma wyniku"]
+            );
+        }
+
+        if(sport === "dart"){
+
+            cols.push(
+                ["dart_avg","Śr. 3 lotek"],
+                ["dart_n","Liczba pomiarów"]
+            );
+        }
+
+        title = "Forma — "+unit();
+
+        metrics([
+            ["Drużyny / turnieje",rows.length],
+            ["Dostępne zakończone mecze",base.filter(score).length]
+        ]);
+
+        if(a && l){
+
+            comparison(base,a,"",false);
+        }
+
+
+    }else{
+
+        rows = base.filter(r =>
+
+            involved(r,a)
+
+            && venue(r,a)
+
+            && search(r)
+        );
+
+        if(view === "fixtures"){
+
+            rows = rows
+
+                .filter(r => r.date >= today())
+
+                .sort((x,y) => x.date.localeCompare(y.date));
+
+            title = "Nadchodzące mecze";
+
+        }else{
+
+            rows.sort((x,y) => y.date.localeCompare(x.date));
+
+            title = "Wyniki historyczne";
+        }
+
+
+        if(view === "h2h"){
+
+            title = "Bezpośrednie spotkania (H2H)";
+
+            if(!a || !b || a === b || !l){
+
+                rows = [];
+
+                message = "Wybierz ligę i dwie różne drużyny.";
+
+            }else{
+
+                rows = sample(
+
+                    rows.filter(r =>
+                        score(r) && involved(r,b)
+                    )
+                );
+
+                comparison(base,a,b,true);
+            }
+        }
+
+
+        if(detail){
+
+            cols = [
+
+                ...cols,
+
+                ...(sport === "football"
+
+                    ? [
+                        ["half_time","Do przerwy"]
+                    ]
+
+                    : sport === "dart"
+
+                    ? [
+                        ["avg_home","Śr. gospodarza"],
+                        ["avg_away","Śr. gościa"]
+                    ]
+
+                    : []
+                ),
+
+                ["source","Źródło"]
+            ];
+        }
+
+        metrics([
+
+            ["Spotkania",rows.length],
+
+            ["Zakończone",rows.filter(score).length],
+
+            [
+                "Niepotwierdzone",
+
+                rows.filter(r =>
+                    ["CONFLICT","UNKNOWN"].includes(r.status)
+                ).length
+            ]
+        ]);
+    }
+
+    $("title").textContent = title;
+
+    $("count").textContent =
+
+        rows.length+" pozycji · "
+        +Math.min(limit,rows.length)+" widocznych";
+
+    $("more").hidden = rows.length <= limit;
+
+    if(rows.length){
+
+        table(rows,cols,a);
+
+    }else{
+
+        $("output").replaceChildren(
+
+            E(
+                "p",
+                message || "Brak danych dla wybranych filtrów."
+            )
+        );
+    }
+}
+
+
+function reset(){
+
+    for(const id of [
         "league",
         "team",
         "opponent",
@@ -1418,55 +1460,52 @@ function resetFilters() {
         "to",
         "venue",
         "search"
-    ]) {
+    ]){
+
         $(id).value = "";
     }
 
     $("window").value = "10";
 
-    limit = 100;
+    limit = 50;
 
     sortKey = "";
 
-    refreshOptions();
+    refresh();
 }
 
 
-document.querySelectorAll("[data-sport]").forEach(x =>
+document.querySelectorAll("[data-sport]").forEach(b =>
 
-    x.onclick = () => {
+    b.onclick = () => {
 
-        sport = x.dataset.sport;
+        sport = b.dataset.sport;
 
-        sourceOptions();
+        sources();
 
-        resetFilters();
-
-        render();
-    }
-);
-
-
-document.querySelectorAll("[data-view]").forEach(x =>
-
-    x.onclick = () => {
-
-        view = x.dataset.view;
-
-        sourceOptions();
-
-        limit = 100;
-
-        sortKey = "";
-
-        refreshOptions();
+        reset();
 
         render();
     }
 );
 
 
-for (let id of [
+document.querySelectorAll("[data-view]").forEach(b =>
+
+    b.onclick = () => {
+
+        view = b.dataset.view;
+
+        sources();
+
+        reset();
+
+        render();
+    }
+);
+
+
+for(const id of [
     "source",
     "league",
     "team",
@@ -1475,8 +1514,9 @@ for (let id of [
     "to",
     "venue",
     "window",
-    "search"
-]) {
+    "search",
+    "details"
+]){
 
     $(id).addEventListener(
 
@@ -1484,15 +1524,11 @@ for (let id of [
 
         () => {
 
-            limit = 100;
+            limit = 50;
 
-            if (id === "source") {
-                refreshOptions();
-            }
+            if(id === "source") refresh();
 
-            if (id === "league") {
-                refreshTeams();
-            }
+            if(id === "league") teams();
 
             render();
         }
@@ -1501,13 +1537,17 @@ for (let id of [
 
 
 $("reset").onclick = () => {
-    resetFilters();
+
+    reset();
+
     render();
 };
 
 
 $("more").onclick = () => {
-    limit += 100;
+
+    limit += 50;
+
     render();
 };
 
@@ -1525,11 +1565,10 @@ Promise.allSettled(
 
     Object.entries(files).map(async ([k,f]) => {
 
-        let r = await fetch(
-            "./"+f+"?t="+Date.now()
-        );
+        const r = await fetch("./"+f+"?t="+Date.now());
 
-        if (!r.ok) {
+        if(!r.ok){
+
             throw Error(f);
         }
 
@@ -1539,37 +1578,44 @@ Promise.allSettled(
 ).then(results => {
 
     $("updated").textContent =
+
         "Baza: "+(
+
             db.current?.updated_at
+
             || db.history?.checked_at
+
             || "brak danych"
         );
 
-    let warnings = [
-        ...(db.history?.warnings || []),
-        ...(db.ol?.warnings || []),
-        ...(db.extra?.warnings || []),
-        ...(db.dartol?.warnings || [])
-    ];
+    for(const k of Object.keys(files)){
 
-    for (let w of warnings) {
+        for(const w of db[k]?.warnings || []){
 
-        $("warnings").append(E("li",w));
+            $("warnings").append(E("li",w));
+        }
     }
 
-    if (results.some(r => r.status === "rejected")) {
+    const missing = Object.values(files)
+
+        .filter((_,i) => results[i].status === "rejected");
+
+    if(missing.length){
 
         $("warnings").append(
+
             E(
                 "li",
-                "Nie udało się wczytać wszystkich źródeł."
+                "Nie wczytano: "+missing.join(", ")
             )
         );
+
+        $("updated").textContent += " · Niepełne dane";
     }
 
-    sourceOptions();
+    sources();
 
-    refreshOptions();
+    refresh();
 
     render();
 });
