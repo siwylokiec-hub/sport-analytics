@@ -36,6 +36,8 @@ function center(data){
  const controls=el("div",undefined,"controls20"),sport=el("select"),search=el("input"),mode=el("select"),out=el("div"),more=el("button","Pokaż więcej");
  for(const [k,v] of Object.entries(sports)){const o=el("option",v);o.value=k;sport.append(o);}
  for(const [k,v] of [["all","Wszystkie wyniki"],["rich","Tylko mecze ze statystykami"],["archive","Piłka – archiwum 2017/18"]]){const o=el("option",v);o.value=k;mode.append(o);}
+ const requestedSport=new URLSearchParams(location.search).get("sport");
+ if([...sport.options].some(o=>o.value===requestedSport))sport.value=requestedSport;
  search.placeholder="Np. Real Madrid";search.type="search";
  for(const [name,input] of [["Dyscyplina",sport],["Drużyna / liga",search],["Zakres",mode]]){const l=el("label",name);l.append(input);controls.append(l);}
  panel.append(controls,out,more);

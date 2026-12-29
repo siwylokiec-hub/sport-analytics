@@ -7,13 +7,21 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent
 
+SPORT_PAGES = {
+    "football.html": ("football", "Piłka nożna"),
+    "nba.html": ("nba", "NBA"),
+    "nhl.html": ("nhl", "NHL"),
+    "dart.html": ("dart", "Dart"),
+    "tennis_archive.html": ("tennis", "Tenis"),
+}
+
 PAGES = [
     ("profiles.html", "index.html", "Profile"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
-    ("tennis.html", "tennis.html", "Tenis"),
-    ("football_events.html", "football_events.html", "Archiwum meczów"),
+    ("tennis.html", "tennis.html", "Profile tenisowe"),
+    ("football_events.html", "football_events.html", "Archiwum"),
     ("data_quality.html", "data_quality.html", "Dane i jakość"),
 ]
 
@@ -38,6 +46,7 @@ ASSETS = [
     "match_details.js",
     "archive_all.js",
     "archive_extra.json",
+    "sport_context.js",
 ]
 
 CSS = """
@@ -48,6 +57,15 @@ CSS = """
     align-items:center;
     gap:8px;
 }
+.unified-nav .sports-nav,.unified-nav .tools-nav {
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    flex:1 1 100%;
+}
+.unified-nav .sports-nav a {font-weight:700; padding:11px 15px}
+.unified-nav .tools-nav a {font-size:13px}
+.unified-nav a.sport-context {border-color:#8b7cff;color:#c4b8ff}
 .unified-nav a {
     display:inline-block;
     padding:9px 12px;
@@ -104,19 +122,37 @@ REDIRECT = """
 
 
 def navigation(current):
-    links = []
-    for _, url, label in PAGES:
-        active = (
-            ' class="active" aria-current="page"'
-            if url == current else ""
-        )
-        links.append(f'<a href="./{url}"{active}>{label}</a>')
+    def item(url, label, sport=None):
+        active = ' class="active" aria-current="page"' if url == current else ""
+        attr = f' data-sport-nav="{sport}"' if sport else ""
+        return f'<a href="./{url}"{active}{attr}>{label}</a>'
+    sports = "".join(item(url, label, sport) for url, (sport, label) in SPORT_PAGES.items())
+    tools = "".join(item(url, label) for _, url, label in PAGES if url != "tennis.html")
+    if current == "tennis.html":
+        tools += item("tennis.html", "Profile tenisowe")
+    return ('<nav class="unified-nav" aria-label="Menu główne">'
+            '<div class="sports-nav">' + sports + '</div>'
+            '<div class="tools-nav">' + tools + '</div></nav>')
 
-    return (
-        '<nav class="unified-nav" aria-label="Menu główne">'
-        + "".join(links)
-        + "</nav>"
-    )
+
+def sport_page(template, page):
+    sport, label = SPORT_PAGES[page]
+    html = template.replace("<body>", f'<body data-sport="{sport}">', 1)
+    html = html.replace("Sport Analytics — Archiwum meczów", "Sport Analytics — " + label, 1)
+    html = html.replace("<h1>Archiwum meczów</h1>", f"<h1>{label}</h1>", 1)
+    if sport == "tennis":
+        links = [("tennis.html", "Profile zawodników")]
+    else:
+        links = [
+            (f"index.html?sport={sport}", "Profile i porównywarka"),
+            (f"match_center.html?sport={sport}", "Centrum meczowe"),
+            (f"leagues.html?sport={sport}", "Ligi i drużyny"),
+        ]
+        if sport != "dart":
+            links.append((f"daily_picks.html?sport={sport}", "Typy dnia"))
+    sub = '<div class="sport-links" aria-label="Narzędzia dyscypliny"><a class="current" href="./' + page + '">Archiwum</a>'
+    sub += "".join(f'<a href="./{url}">{name}</a>' for url, name in links) + '</div>'
+    return html.replace('<div id="sport-tools"></div>', sub, 1)
 
 
 def inject(html, page):
@@ -193,6 +229,9 @@ def inject(html, page):
     if page in ("index.html", "match_center.html"):
         html = html.replace("</body>", '<script src="./match_details.js"></script>\n</body>', 1)
 
+    if page in ("index.html", "match_center.html", "leagues.html", "daily_picks.html"):
+        html = html.replace("<script>", '<script src="./sport_context.js"></script>\n<script>', 1)
+
     return html
 
 
@@ -219,7 +258,7 @@ def validate(output):
             if not (path.parent / link).is_file():
                 raise RuntimeError(f"Brak pliku: {path.name} -> {link}")
 
-    for _, dest, _ in PAGES:
+    for dest in [dest for _, dest, _ in PAGES] + list(SPORT_PAGES):
         html = (output / dest).read_text(encoding="utf-8")
         if navigation(dest) not in html:
             raise RuntimeError(f"Nieprawidłowe menu: {dest}")
@@ -251,12 +290,17 @@ def build(root=ROOT):
         (output / dest).write_text(inject(html, dest), encoding="utf-8")
         print("Gotowa strona:", dest)
 
+    template = (root / "football_events.html").read_text(encoding="utf-8")
+    for dest in SPORT_PAGES:
+        (output / dest).write_text(inject(sport_page(template, dest), dest), encoding="utf-8")
+        print("Gotowa zakładka sportowa:", dest)
+
     (output / "profiles.html").write_text(REDIRECT, encoding="utf-8")
     (output / "analysis.html").write_text(REDIRECT.replace("./index.html", "./match_center.html"), encoding="utf-8")
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.1: pakiet gotowy.")
+    print("Sport Analytics 2.2: pakiet gotowy.")
 
 
 if __name__ == "__main__":
