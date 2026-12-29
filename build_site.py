@@ -1,4 +1,4 @@
-"""Build the current GitHub Pages site without changing source HTML files."""
+"""Build the current Sport Analytics GitHub Pages site."""
 
 import re
 import shutil
@@ -13,16 +13,18 @@ ROOT = Path(__file__).resolve().parent
 
 PAGES = [
 
+    ("profiles.html", "index.html", "Profile"),
+
     (
-        "profiles.html",
-        "index.html",
-        "Profile i wykresy"
+        "daily_picks.html",
+        "daily_picks.html",
+        "Typy dnia · TOP 10"
     ),
 
     (
         "insights.html",
         "leagues.html",
-        "Ligi i TOP 5"
+        "Ligi i kluby"
     ),
 
     (
@@ -37,11 +39,7 @@ PAGES = [
         "Centrum meczowe"
     ),
 
-    (
-        "tennis.html",
-        "tennis.html",
-        "Tenis"
-    ),
+    ("tennis.html", "tennis.html", "Tenis"),
 
     (
         "football_events.html",
@@ -85,7 +83,6 @@ CSS = """
 <style id="unified-navigation">
 
 .unified-nav {
-
     display:flex;
     flex-wrap:wrap;
     align-items:center;
@@ -93,7 +90,6 @@ CSS = """
 }
 
 .unified-nav a {
-
     display:inline-block;
     padding:9px 12px;
     text-decoration:none;
@@ -104,7 +100,6 @@ CSS = """
 }
 
 .unified-nav a.active {
-
     background:#261f40;
     color:#b7adff;
     border-color:#8b7cff;
@@ -113,17 +108,14 @@ CSS = """
 
 .unified-nav a:hover,
 .unified-nav a:focus-visible {
-
     border-color:#8b7cff;
 }
 
 .R,.draw {
-
     color:#aaa !important;
 }
 
 .R {
-
     background:#262626 !important;
     border-color:#404040 !important;
 }
@@ -131,12 +123,10 @@ CSS = """
 @media(max-width:600px){
 
     .unified-nav {
-
         width:100%;
     }
 
     .unified-nav a {
-
         flex:1;
         text-align:center;
         font-size:12px;
@@ -174,10 +164,13 @@ REDIRECT = """
 </p>
 
 <a href="./index.html" style="color:#a99cff">
+
     Otwórz Sport Analytics
+
 </a>
 
 </body>
+
 </html>
 """
 
@@ -217,14 +210,15 @@ def inject(html, page):
     if "</head>" not in html or "</body>" not in html:
 
         raise ValueError(
+
             f"Brak sekcji head lub body: {page}"
         )
 
 
-    # Nowe zakładki mają już własny ciemny motyw.
-
     if page not in (
+
         "tennis.html",
+
         "football_events.html"
     ):
 
@@ -263,6 +257,7 @@ def inject(html, page):
     if not m:
 
         raise ValueError(
+
             f"Brak nagłówka: {page}"
         )
 
@@ -302,6 +297,7 @@ def inject(html, page):
             flags=re.I | re.S
         )
 
+
         if n != 1:
 
             raise ValueError(
@@ -320,8 +316,7 @@ def inject(html, page):
     )
 
 
-    # Uruchomienie funkcji ulubionych,
-    # porównywania i eksportowania profili.
+    # Ulubione, porównywarka i eksport profili.
 
     if page == "index.html":
 
@@ -337,7 +332,7 @@ def inject(html, page):
             )
 
 
-    # Usunięcie linków do starych wersji aplikacji.
+    # Usuwanie odnośników do poprzednich wersji.
 
     if page == "analysis.html":
 
@@ -354,6 +349,18 @@ def inject(html, page):
             count=1,
 
             flags=re.I | re.S
+        )
+
+
+    # Przekierowanie rankingu do nowej zakładki.
+
+    if page == "match_center.html":
+
+        html = html.replace(
+
+            '<a href="leagues.html">Ranking dnia</a>',
+
+            '<a href="daily_picks.html">Ranking dnia</a>'
         )
 
 
@@ -377,11 +384,14 @@ class LocalLinks(HTMLParser):
 
                 continue
 
+
             url = urlsplit(value)
+
 
             if not url.scheme and not url.netloc and url.path:
 
                 self.links.append(
+
                     unquote(url.path)
                 )
 
@@ -392,9 +402,11 @@ def validate(output):
 
         parser = LocalLinks()
 
+
         parser.feed(
 
             path.read_text(
+
                 encoding="utf-8"
             )
         )
@@ -410,8 +422,27 @@ def validate(output):
                 )
 
 
+    # Kontrola wspólnego menu wszystkich zakładek.
+
+    for _, dest, _ in PAGES:
+
+        html = (output / dest).read_text(
+
+            encoding="utf-8"
+        )
+
+
+        if navigation(dest) not in html:
+
+            raise RuntimeError(
+
+                f"Nieprawidłowe menu: {dest}"
+            )
+
+
     print(
-        "Sprawdzono lokalne odnośniki wszystkich stron."
+
+        "Sprawdzono lokalne odnośniki i menu wszystkich stron."
     )
 
 
@@ -467,11 +498,8 @@ def build(root=ROOT):
 
     for src, dest, _ in PAGES:
 
-        html = (
+        html = (root / src).read_text(
 
-            root / src
-
-        ).read_text(
             encoding="utf-8"
         )
 
@@ -485,7 +513,9 @@ def build(root=ROOT):
 
 
         print(
+
             "Gotowa strona:",
+
             dest
         )
 
@@ -505,7 +535,8 @@ def build(root=ROOT):
 
 
     print(
-        "Sport Analytics 1.6: pakiet gotowy."
+
+        "Sport Analytics 1.8: pakiet gotowy."
     )
 
 
