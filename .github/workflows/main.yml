@@ -77,9 +77,9 @@ jobs:
           rm -f _site/legacy.html
           rm -f _site/history-legacy.html
 
-          cp insights.html _site/index.html
+          cp profiles.html _site/index.html
+          cp insights.html _site/leagues.html
           cp dashboard.html _site/analysis.html
-          cp profiles.html _site/profiles.html
           cp theme.css _site/theme.css
 
           cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_profiles.json advanced_stats.json _site/
@@ -89,9 +89,9 @@ jobs:
           from pathlib import Path
 
           pages = [
-              ("index.html", "Ligi i TOP 5"),
-              ("analysis.html", "Terminarz i H2H"),
-              ("profiles.html", "Profile i wykresy")
+              ("index.html", "Profile i wykresy"),
+              ("leagues.html", "Ligi i TOP 5"),
+              ("analysis.html", "Terminarz i H2H")
           ]
 
           for page, title in pages:
@@ -104,6 +104,7 @@ jobs:
                   raise RuntimeError(f"Brak sekcji head w {page}")
 
               if 'href="./theme.css"' not in html:
+
                   html = html.replace(
                       "</head>",
                       '<link rel="stylesheet" href="./theme.css">\n</head>',
@@ -112,6 +113,7 @@ jobs:
 
               css = """
               <style>
+
               .unified-nav {
                   display: flex;
                   flex-wrap: wrap;
@@ -141,6 +143,7 @@ jobs:
               }
 
               @media(max-width:600px) {
+
                   .unified-nav {
                       width: 100%;
                   }
@@ -150,7 +153,9 @@ jobs:
                       text-align: center;
                       font-size: 12px;
                   }
+
               }
+
               </style>
               """
 
@@ -229,7 +234,31 @@ jobs:
 
               print(f"Gotowa strona: {page}")
 
-          print("Sport Analytics Black Edition: publikacja najnowszej wersji.")
+          redirect = """
+          <!DOCTYPE html>
+          <html lang="pl">
+          <head>
+              <meta charset="UTF-8">
+              <meta name="viewport" content="width=device-width, initial-scale=1">
+              <meta http-equiv="refresh" content="0; url=./index.html">
+              <link rel="canonical" href="./index.html">
+              <title>Sport Analytics</title>
+          </head>
+          <body style="background:#000;color:#fff;font-family:Arial">
+              <p>Przekierowanie do najnowszej wersji aplikacji...</p>
+              <a href="./index.html" style="color:#8b7cff">
+                  Otworz Sport Analytics
+              </a>
+          </body>
+          </html>
+          """
+
+          Path("_site/profiles.html").write_text(
+              redirect,
+              encoding="utf-8"
+          )
+
+          print("Najnowszy panel ustawiony jako strona glowna.")
           PY
 
       - name: Przekaz pakiet strony
