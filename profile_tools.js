@@ -31,6 +31,7 @@ const typeNames = {
 };
 
 
+const allowedTypes = new Set([...$("type").options].map(o=>o.value));
 const storageKey = "sport-analytics-favorites-v1";
 
 let favorites = [];
@@ -433,6 +434,7 @@ function save(){
 
 
 function openFavorite(f){
+    if(!allowedTypes.has(f.type)) return;
 
     if(!resolve(f)){
 
@@ -1414,7 +1416,7 @@ function refresh(){
     actions.append(csv);
 
 
-    for(const f of favorites){
+    for(const f of favorites.filter(f => allowedTypes.has(f.type))){
 
         const wrapper = node(
 
@@ -1476,7 +1478,7 @@ function refresh(){
 
         ? "Zapis w przeglądarce jest niedostępny. Ulubione działają do przeładowania strony."
 
-        : favorites.length
+        : favorites.some(f => allowedTypes.has(f.type))
 
         ? "Ulubione zapisane w tej przeglądarce."
 

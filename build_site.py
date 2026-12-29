@@ -7,21 +7,22 @@ from urllib.parse import urlsplit, unquote
 
 ROOT = Path(__file__).resolve().parent
 
-SPORT_PAGES = {
-    "football.html": ("football", "Piłka nożna"),
-    "nba.html": ("nba", "NBA"),
-    "nhl.html": ("nhl", "NHL"),
-    "dart.html": ("dart", "Dart"),
-    "tennis_archive.html": ("tennis", "Tenis"),
+SPORTS = {
+    "football": ("football.html", "football_archive.html", "⚽ Piłka nożna", ("football",)),
+    "nba": ("nba.html", "nba_archive.html", "🏀 NBA", ("nba", "nba_players")),
+    "nhl": ("nhl.html", "nhl_archive.html", "🏒 NHL", ("nhl", "nhl_skaters", "nhl_goalies")),
+    "dart": ("dart.html", "dart_archive.html", "🎯 Dart", ("dart", "dart_manual")),
+    "tennis": ("tennis.html", "tennis_archive.html", "🎾 Tenis", ()),
 }
+SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
+               for page in (main, archive)}
+PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
-    ("profiles.html", "index.html", "Profile"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
-    ("tennis.html", "tennis.html", "Profile tenisowe"),
-    ("football_events.html", "football_events.html", "Archiwum"),
+    ("football_events.html", "football_events.html", "Archiwum wszystkich sportów"),
     ("data_quality.html", "data_quality.html", "Dane i jakość"),
 ]
 
@@ -63,7 +64,10 @@ CSS = """
     gap:6px;
     flex:1 1 100%;
 }
-.unified-nav .sports-nav a {font-weight:700; padding:11px 15px}
+.unified-nav .sports-nav a {font-weight:700; padding:11px 15px; white-space:nowrap}
+.sport-links{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.sport-links a{border:1px solid #444;border-radius:8px;background:#141414;color:#ddd;text-decoration:none;padding:9px 13px}
+.sport-links a.current{color:#c4b8ff;border-color:#8572e1;background:#26203b}
 .unified-nav .tools-nav a {font-size:13px}
 .unified-nav a.sport-context {border-color:#8b7cff;color:#c4b8ff}
 .unified-nav a {
@@ -122,37 +126,76 @@ REDIRECT = """
 
 
 def navigation(current):
+    current_sport = SPORT_PAGES.get(current)
     def item(url, label, sport=None):
-        active = ' class="active" aria-current="page"' if url == current else ""
+        active = (' class="active" aria-current="page"' if url == current else
+                  ' class="active" aria-current="true"' if sport and sport == current_sport else "")
         attr = f' data-sport-nav="{sport}"' if sport else ""
         return f'<a href="./{url}"{active}{attr}>{label}</a>'
-    sports = "".join(item(url, label, sport) for url, (sport, label) in SPORT_PAGES.items())
-    tools = "".join(item(url, label) for _, url, label in PAGES if url != "tennis.html")
-    if current == "tennis.html":
-        tools += item("tennis.html", "Profile tenisowe")
+    sports = "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
+    tools = "".join(item(url, label) for _, url, label in PAGES)
     return ('<nav class="unified-nav" aria-label="Menu główne">'
             '<div class="sports-nav">' + sports + '</div>'
             '<div class="tools-nav">' + tools + '</div></nav>')
 
 
-def sport_page(template, page):
-    sport, label = SPORT_PAGES[page]
-    html = template.replace("<body>", f'<body data-sport="{sport}">', 1)
-    html = html.replace("Sport Analytics — Archiwum meczów", "Sport Analytics — " + label, 1)
-    html = html.replace("<h1>Archiwum meczów</h1>", f"<h1>{label}</h1>", 1)
-    if sport == "tennis":
-        links = [("tennis.html", "Profile zawodników")]
-    else:
-        links = [
-            (f"index.html?sport={sport}", "Profile i porównywarka"),
-            (f"match_center.html?sport={sport}", "Centrum meczowe"),
-            (f"leagues.html?sport={sport}", "Ligi i drużyny"),
-        ]
+def sport_tools(sport, current):
+    main, archive, _, _ = SPORTS[sport]
+    links = [(main, "Profile i porównywarka"), (archive, "Archiwum")]
+    if sport != "tennis":
+        links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
+                      (f"leagues.html?sport={sport}", "Ligi i drużyny")])
         if sport != "dart":
             links.append((f"daily_picks.html?sport={sport}", "Typy dnia"))
-    sub = '<div class="sport-links" aria-label="Narzędzia dyscypliny"><a class="current" href="./' + page + '">Archiwum</a>'
-    sub += "".join(f'<a href="./{url}">{name}</a>' for url, name in links) + '</div>'
-    return html.replace('<div id="sport-tools"></div>', sub, 1)
+    return '<nav class="sport-links" aria-label="Narzędzia dyscypliny">' + "".join(
+        f'<a href="./{url}"' + (' class="current" aria-current="page"' if url == current else '') +
+        f'>{label}</a>' for url, label in links) + '</nav>'
+
+
+def sport_archive(template, sport):
+    _, archive, label, _ = SPORTS[sport]
+    html = template.replace("<body>", f'<body data-sport="{sport}">', 1)
+    html = html.replace("Sport Analytics — Archiwum meczów", "Sport Analytics — " + label + " — archiwum", 1)
+    html = html.replace("<h1>Archiwum meczów</h1>", f"<h1>{label} — archiwum</h1>", 1)
+    return html.replace('<div id="sport-tools"></div>', sport_tools(sport, archive), 1)
+
+
+def sport_profile(template, sport):
+    main, _, label, allowed = SPORTS[sport]
+    html = template.replace("<body>", f'<body data-profile-sport="{sport}">', 1)
+    if sport == "tennis":
+        return re.sub(r'(</h1>)', lambda m: m[0] + sport_tools(sport, main), html, count=1)
+    html = html.replace("<h1>Statystyki sportowe</h1>", f"<h1>{label}</h1>" + sport_tools(sport, main), 1)
+    html = re.sub(r'<title>.*?</title>', f'<title>Sport Analytics — {label}</title>', html, count=1, flags=re.S)
+    # Keep only the profile types belonging to this sport; all original rendering
+    # and player/team selection code stays intact.
+    def restrict(m):
+        return m[1] + "".join(o[0] for o in re.finditer(
+            r'<option value="([^"]+)">.*?</option>', m[2], re.S) if o[1] in allowed) + m[3]
+    html, n = re.subn(r'(<select id="type">)(.*?)(</select>)', restrict, html, count=1, flags=re.S)
+    if n != 1 or not all(f'value="{t}"' in html for t in allowed):
+        raise ValueError(f"Brak typów profili {sport}")
+    html = html.replace("Dyscyplina\n\n<select", "Rodzaj profilu\n\n<select", 1)
+    # The per-sport aggregate exists, while daily counts are shared. Label those
+    # explicitly so the global daily totals are never mistaken for a sport.
+    html = html.replace('const b = db.backtest || {};', 'const global = db.backtest || {};\n    const b = global.by_sport?.[document.body.dataset.profileSport] || {};', 1)
+    html = html.replace('$("backnote").textContent = b.note || "Brak testu.";','$("backnote").textContent = (global.note || "Brak testu.") + " Wyniki dotyczą tej dyscypliny; zestawienie dzienne niżej łączy wszystkie sporty.";')
+    html = html.replace('metric(g,"Liczba dni",b.days);','metric(g,"Okno testu (dni)",global.days);')
+    html = html.replace('Object.entries(b.by_sport || {})','Object.entries(global.by_sport || {}).filter(([k]) => k === document.body.dataset.profileSport)')
+    html = html.replace('detail(root,"Wyniki według dat")','detail(root,"Wyniki według dat — wszystkie sporty")')
+    html = html.replace('...(b.daily || [])','...(global.daily || [])')
+    return html
+
+
+def home_redirect():
+    return REDIRECT.replace('./index.html', './football.html').replace(
+        '</head>', """<script>
+const targets = {football:'football.html',nba:'nba.html',nhl:'nhl.html',dart:'dart.html',tennis:'tennis.html'};
+const sport = new URLSearchParams(location.search).get('sport');
+if (Object.hasOwn(targets,sport)) location.replace('./'+targets[sport]);
+else location.replace('./football.html');
+</script>
+</head>""", 1)
 
 
 def inject(html, page):
@@ -202,7 +245,7 @@ def inject(html, page):
 
     html = html[:m.start()] + header + html[m.end():]
 
-    if page == "index.html":
+    if page in PROFILE_PAGES:
         if 'src="./profile_tools.js"' not in html:
             html = html.replace(
                 "</body>",
@@ -226,10 +269,10 @@ def inject(html, page):
             '<a href="daily_picks.html">Ranking dnia</a>'
         )
 
-    if page in ("index.html", "match_center.html"):
+    if page in PROFILE_PAGES or page == "match_center.html":
         html = html.replace("</body>", '<script src="./match_details.js"></script>\n</body>', 1)
 
-    if page in ("index.html", "match_center.html", "leagues.html", "daily_picks.html"):
+    if page in ("match_center.html", "leagues.html", "daily_picks.html"):
         html = html.replace("<script>", '<script src="./sport_context.js"></script>\n<script>', 1)
 
     return html
@@ -268,7 +311,7 @@ def validate(output):
 
 def build(root=ROOT):
     output = root / "_site"
-    required = [src for src, _, _ in PAGES] + ASSETS
+    required = [src for src, _, _ in PAGES] + ["profiles.html", "tennis.html"] + ASSETS
     missing = [name for name in required if not (root / name).is_file()]
 
     if missing:
@@ -290,17 +333,19 @@ def build(root=ROOT):
         (output / dest).write_text(inject(html, dest), encoding="utf-8")
         print("Gotowa strona:", dest)
 
-    template = (root / "football_events.html").read_text(encoding="utf-8")
-    for dest in SPORT_PAGES:
-        (output / dest).write_text(inject(sport_page(template, dest), dest), encoding="utf-8")
-        print("Gotowa zakładka sportowa:", dest)
-
-    (output / "profiles.html").write_text(REDIRECT, encoding="utf-8")
+    archive_template = (root / "football_events.html").read_text(encoding="utf-8")
+    for sport, (main, archive, _, _) in SPORTS.items():
+        template = (root / ("tennis.html" if sport == "tennis" else "profiles.html")).read_text(encoding="utf-8")
+        (output / main).write_text(inject(sport_profile(template, sport), main), encoding="utf-8")
+        (output / archive).write_text(inject(sport_archive(archive_template, sport), archive), encoding="utf-8")
+        print("Gotowe profile i archiwum:", sport)
+    (output / "index.html").write_text(home_redirect(), encoding="utf-8")
+    (output / "profiles.html").write_text(home_redirect(), encoding="utf-8")
     (output / "analysis.html").write_text(REDIRECT.replace("./index.html", "./match_center.html"), encoding="utf-8")
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.2: pakiet gotowy.")
+    print("Sport Analytics 2.3: pakiet gotowy.")
 
 
 if __name__ == "__main__":
