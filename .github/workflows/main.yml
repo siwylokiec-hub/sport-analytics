@@ -20,12 +20,14 @@ jobs:
   update:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 45
 
     steps:
 
       - name: Pobierz repozytorium
         uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
 
       - name: Python 3.11
         uses: actions/setup-python@v6
@@ -38,6 +40,7 @@ jobs:
       - name: Testy parserow i zabezpieczen
         run: |
           python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights test_advanced_stats
+          python -m py_compile match_center.py tennis_stats.py football_events.py build_site.py
 
       - name: Pobierz publiczne dane
         run: python update_stats.py
@@ -54,6 +57,36 @@ jobs:
       - name: Profile sportowe i test historyczny
         run: python advanced_stats.py
 
+      - name: Centrum meczowe i tabele
+        run: python match_center.py
+
+      - name: Archiwum ATP i WTA
+        run: python tennis_stats.py
+
+      - name: Archiwum zdarzen pilkarskich
+        run: python football_events.py
+
+      - name: Sprawdz komplet nowych archiwow
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for name, field in (
+              ("tennis_stats.json", "players"),
+              ("football_events.json", "clubs"),
+          ):
+              data = json.loads(Path(name).read_text(encoding="utf-8"))
+
+              if not data.get("complete") or not data.get(field):
+                  print(f"::warning::{name}: archiwum niepelne. Ponowienie przy kolejnej aktualizacji.")
+              else:
+                  print(f"{name}: komplet, {len(data[field])} profili")
+          PY
+
+      - name: Przygotuj najnowsza wersje aplikacji
+        run: python build_site.py
+
       - name: Zapisz bazy danych
         run: |
           git config user.name "github-actions[bot]"
@@ -61,205 +94,22 @@ jobs:
 
           git add data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json
 
+          for archive in tennis_stats.json football_events.json; do
+            if python -c 'import json,sys; d=json.load(open(sys.argv[1], encoding="utf-8")); sys.exit(0 if d.get("complete") and (d.get("players") or d.get("clubs")) else 1)' "$archive"; then
+              git add "$archive"
+            else
+              echo "::warning::Nie zapisano niepelnego archiwum $archive"
+            fi
+          done
+
           if ! git diff --cached --quiet; then
             git commit -m "Update public sports data"
-            git pull --rebase origin main
+            git pull --rebase --autostash origin main
             git push origin HEAD:main
           fi
 
       - name: Konfiguracja GitHub Pages
         uses: actions/configure-pages@v5
-
-      - name: Przygotuj najnowsza wersje aplikacji
-        run: |
-          mkdir -p _site
-
-          rm -f _site/legacy.html
-          rm -f _site/history-legacy.html
-
-          cp profiles.html _site/index.html
-          cp insights.html _site/leagues.html
-          cp dashboard.html _site/analysis.html
-          cp theme.css _site/theme.css
-
-          cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_profiles.json advanced_stats.json _site/
-
-          python - <<'PY'
-          import re
-          from pathlib import Path
-
-          pages = [
-              ("index.html", "Profile i wykresy"),
-              ("leagues.html", "Ligi i TOP 5"),
-              ("analysis.html", "Terminarz i H2H")
-          ]
-
-          for page, title in pages:
-
-              path = Path("_site") / page
-
-              html = path.read_text(encoding="utf-8")
-
-              if "</head>" not in html:
-                  raise RuntimeError(f"Brak sekcji head w {page}")
-
-              if 'href="./theme.css"' not in html:
-
-                  html = html.replace(
-                      "</head>",
-                      '<link rel="stylesheet" href="./theme.css">\n</head>',
-                      1
-                  )
-
-              css = """
-              <style>
-
-              .unified-nav {
-                  display: flex;
-                  flex-wrap: wrap;
-                  align-items: center;
-                  gap: 8px;
-              }
-
-              .unified-nav a {
-                  display: inline-block;
-                  padding: 10px 14px;
-                  text-decoration: none;
-                  border-radius: 9px;
-                  background: #141414;
-                  border: 1px solid #292929;
-                  color: #d4d4d4;
-              }
-
-              .unified-nav a.active {
-                  background: #261f40;
-                  color: #b7adff;
-                  border-color: #8b7cff;
-                  font-weight: 700;
-              }
-
-              .unified-nav a:hover {
-                  border-color: #8b7cff;
-              }
-
-              @media(max-width:600px) {
-
-                  .unified-nav {
-                      width: 100%;
-                  }
-
-                  .unified-nav a {
-                      flex: 1;
-                      text-align: center;
-                      font-size: 12px;
-                  }
-
-              }
-
-              </style>
-              """
-
-              html = html.replace(
-                  "</head>",
-                  css + "</head>",
-                  1
-              )
-
-              nav = '<nav class="unified-nav" aria-label="Menu glowne">'
-
-              for url, label in pages:
-
-                  active = (
-                      ' class="active" aria-current="page"'
-                      if url == page
-                      else ""
-                  )
-
-                  nav += (
-                      '<a href="' + url + '"'
-                      + active
-                      + '>'
-                      + label
-                      + '</a>'
-                  )
-
-              nav += "</nav>"
-
-              match = re.search(
-                  r"<header\b[^>]*>.*?</header>",
-                  html,
-                  re.I | re.S
-              )
-
-              if not match:
-                  raise RuntimeError(f"Brak naglowka w {page}")
-
-              header = match.group(0)
-
-              if re.search(r"<nav\b", header, re.I):
-
-                  header = re.sub(
-                      r"<nav\b[^>]*>.*?</nav>",
-                      lambda _: nav,
-                      header,
-                      count=1,
-                      flags=re.I | re.S
-                  )
-
-              else:
-
-                  header, n = re.subn(
-                      r"</div>\s*</header>",
-                      lambda _: nav + "</div></header>",
-                      header,
-                      count=1,
-                      flags=re.I
-                  )
-
-                  if n != 1:
-                      raise RuntimeError(
-                          f"Nie udalo sie dodac menu w {page}"
-                      )
-
-              html = (
-                  html[:match.start()]
-                  + header
-                  + html[match.end():]
-              )
-
-              path.write_text(
-                  html,
-                  encoding="utf-8"
-              )
-
-              print(f"Gotowa strona: {page}")
-
-          redirect = """
-          <!DOCTYPE html>
-          <html lang="pl">
-          <head>
-              <meta charset="UTF-8">
-              <meta name="viewport" content="width=device-width, initial-scale=1">
-              <meta http-equiv="refresh" content="0; url=./index.html">
-              <link rel="canonical" href="./index.html">
-              <title>Sport Analytics</title>
-          </head>
-          <body style="background:#000;color:#fff;font-family:Arial">
-              <p>Przekierowanie do najnowszej wersji aplikacji...</p>
-              <a href="./index.html" style="color:#8b7cff">
-                  Otworz Sport Analytics
-              </a>
-          </body>
-          </html>
-          """
-
-          Path("_site/profiles.html").write_text(
-              redirect,
-              encoding="utf-8"
-          )
-
-          print("Najnowszy panel ustawiony jako strona glowna.")
-          PY
 
       - name: Przekaz pakiet strony
         uses: actions/upload-pages-artifact@v3
