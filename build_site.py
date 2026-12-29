@@ -19,6 +19,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("lamaki.html", "lamaki.html", "🔄 Łamaki HT/FT"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
@@ -48,6 +49,7 @@ ASSETS = [
     "archive_all.js",
     "archive_extra.json",
     "sport_context.js",
+    "lamaki.js",
 ]
 
 CSS = """
@@ -126,7 +128,7 @@ REDIRECT = """
 
 
 def navigation(current):
-    current_sport = SPORT_PAGES.get(current)
+    current_sport = "football" if current == "lamaki.html" else SPORT_PAGES.get(current)
     def item(url, label, sport=None):
         active = (' class="active" aria-current="page"' if url == current else
                   ' class="active" aria-current="true"' if sport and sport == current_sport else "")
@@ -142,6 +144,8 @@ def navigation(current):
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main, "Profile i porównywarka"), (archive, "Archiwum")]
+    if sport == "football":
+        links.append(("lamaki.html", "🔄 Łamaki HT/FT"))
     if sport != "tennis":
         links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
                       (f"leagues.html?sport={sport}", "Ligi i drużyny")])
@@ -345,7 +349,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.3: pakiet gotowy.")
+    print("Sport Analytics 2.4: pakiet gotowy.")
 
 
 if __name__ == "__main__":

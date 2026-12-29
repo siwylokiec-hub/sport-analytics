@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport Analytics — Łamaki HT/FT</title>
+<link rel="stylesheet" href="./theme.css">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#000;color:#eee;color-scheme:dark;font:15px/1.5 system-ui,sans-serif}
+header{background:#080808;border-bottom:1px solid #303030}header>div,main{max-width:1180px;margin:auto;padding:20px}main{padding-top:12px}
+h1{font-size:clamp(26px,4vw,36px);margin:8px 0}h2{font-size:19px;margin:0 0 12px}.muted{color:#aaa}a{color:#b7adff}button,input,select{font:inherit}
+.panel{padding:16px;border:1px solid #303030;background:#111;border-radius:12px;margin:16px 0}.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}.controls label{color:#bbb;font-size:13px;display:block;min-width:0}
+select,input{display:block;width:100%;margin-top:5px;border:1px solid #454545;background:#171717;color:#eee;border-radius:8px;padding:10px;min-width:0;max-width:100%}
+button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;padding:9px 14px;cursor:pointer}button:disabled{opacity:.5;cursor:default}
+[hidden]{display:none !important}.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.metric{border:1px solid #282828;background:#161616;padding:12px;border-radius:10px}.metric strong{display:block;font-size:24px;color:#f2efff}.metric small{display:block;color:#a8a8a8}
+.scroll{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:right;padding:10px 8px;border-bottom:1px solid #2c2c2c;vertical-align:middle}td:first-child,th:first-child{text-align:left;color:#bbb}
+.match{padding:12px 0;border-bottom:1px solid #2c2c2c}.match-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto) minmax(0,1fr);align-items:center;text-align:center;gap:8px}.team-home{text-align:right;overflow-wrap:anywhere;font-weight:600}.team-away{text-align:left;overflow-wrap:anywhere;font-weight:600}.score{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.ht{font-size:12px;color:#aaa}.info{text-align:center;color:#aaa;font-size:12px;margin-top:5px}.type{display:inline-block;border:1px solid #6655a2;border-radius:6px;padding:2px 6px;margin:0 4px;color:#d4c8ff;font-weight:700}
+.pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.win{color:#55db8b}.loss{color:#ff7373}.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}.rank-grid>.panel{min-width:0;margin:0}
+@media(max-width:700px){header>div,main{padding:14px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.match-line{font-size:12px}th,td{padding:8px 5px}}
+</style>
+</head>
+<body>
+<header><div><strong>Sport Analytics</strong><nav></nav></div></header>
+<main>
+<h1>🔄 Łamaki HT/FT</h1>
+<nav class="sport-links" aria-label="Narzędzia piłki nożnej"><a href="./football.html">⚽ Profile</a><a href="./football_archive.html">Archiwum</a><a href="./lamaki.html" class="current" aria-current="page">Łamaki HT/FT</a></nav>
+<p class="muted">1/2: gospodarze prowadzą do przerwy, wygrywają goście. 2/1: odwrotnie. Liczymy wyłącznie wyniki po 90 minutach, bez dogrywek i karnych.</p>
+<p id="status" role="status">Wczytywanie danych…</p>
+<section class="panel controls" aria-label="Filtry archiwum">
+<label>Liga<select id="league"><option value="">Wszystkie</option></select></label>
+<label>Sezon<select id="season"><option value="">Wszystkie</option></select></label>
+<label>Drużyna<select id="team"><option value="">Wszystkie</option></select></label>
+<label>Przeciwnik / H2H<select id="opponent" disabled><option value="">Wszyscy</option></select></label>
+<label>Miejsce drużyny<select id="venue" disabled><option value="">Wszędzie</option><option value="home">Dom</option><option value="away">Wyjazd</option></select></label>
+<label>Rodzaj łamaka<select id="kind"><option value="">1/2 i 2/1</option><option value="1/2">1/2</option><option value="2/1">2/1</option></select></label>
+<label>Data od<input type="date" id="from"></label>
+<label>Data do<input type="date" id="to"></label>
+<label>Min. meczów w rankingu<select id="minimum"><option value="5">5</option><option value="15" selected>15</option><option value="30">30</option><option value="50">50</option></select></label>
+<label>Sortowanie<select id="sort"><option value="new">Najnowsze</option><option value="old">Najstarsze</option></select></label>
+<button id="reset" type="button">Wyczyść filtry</button>
+</section>
+<section class="metrics" id="metrics" aria-label="Podsumowanie"></section>
+<section id="club-metrics" class="metrics" hidden aria-label="Statystyki wybranej drużyny"></section>
+<section class="panel"><h2>Historia łamaków</h2><p id="count" class="muted"></p><div id="matches"></div><div class="pagination"><button id="prev" type="button">Poprzednia</button><span id="page"></span><button id="next" type="button">Następna</button></div></section>
+<div class="rank-grid">
+<section class="panel"><h2>Drużyny według częstości</h2><p class="muted">Uwzględnia łamaki z udziałem klubu, wygrane i przegrane. Mianownik: wyniki z HT/FT.</p><div class="scroll" id="team-rank"></div></section>
+<section class="panel"><h2>Ligi według częstości</h2><p class="muted">Statystyki historyczne, nie przewidywanie wyniku.</p><div class="scroll" id="league-rank"></div></section>
+</div>
+<section class="panel"><h2>Metodologia i kompletność</h2><p class="muted">Procent łamaków = liczba łamaków / liczba meczów z poprawnym wynikiem HT i FT. Mecze bez wyniku do przerwy, sprzeczne wyniki i spotkania z dogrywką lub karnymi nie wchodzą do próby. Średnia przerwa oznacza liczbę innych zweryfikowanych spotkań między kolejnymi łamakami wybranej drużyny, w aktualnym zakresie filtrów. Braki danych ograniczają interpretację.</p><p class="muted">Źródła: istniejąca baza Sport Analytics (OpenFootball, OpenLigaDB, Wikipedia; archiwalne dane Wyscout tylko jeśli mają potwierdzony wynik HT). Odświeżanie razem z codzienną aktualizacją strony.</p></section>
+</main>
+<script src="./lamaki.js"></script>
+</body></html>
