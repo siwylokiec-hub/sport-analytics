@@ -70,53 +70,166 @@ jobs:
       - name: Konfiguracja GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Przygotuj strone Black Edition
+      - name: Przygotuj najnowsza wersje aplikacji
         run: |
           mkdir -p _site
 
-          cp index.html _site/legacy.html
-          cp analysis.html _site/history-legacy.html
+          rm -f _site/legacy.html
+          rm -f _site/history-legacy.html
 
           cp insights.html _site/index.html
           cp dashboard.html _site/analysis.html
-
-          cp theme.css _site/theme.css
           cp profiles.html _site/profiles.html
+          cp theme.css _site/theme.css
 
           cp data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_profiles.json advanced_stats.json _site/
 
           python - <<'PY'
+          import re
           from pathlib import Path
 
-          for page in ("index.html", "analysis.html"):
+          pages = [
+              ("index.html", "Ligi i TOP 5"),
+              ("analysis.html", "Terminarz i H2H"),
+              ("profiles.html", "Profile i wykresy")
+          ]
+
+          for page, title in pages:
+
               path = Path("_site") / page
+
               html = path.read_text(encoding="utf-8")
 
               if "</head>" not in html:
                   raise RuntimeError(f"Brak sekcji head w {page}")
 
-              html = html.replace(
-                  "</head>",
-                  '<link rel="stylesheet" href="./theme.css">\n</head>',
-                  1
-              )
-
-              html = html.replace(
-                  "<main>",
-                  '<main><p><a href="profiles.html">Profile i wykresy / test historyczny TOP 5</a></p>',
-                  1
-              )
-
-              if page == "analysis.html":
+              if 'href="./theme.css"' not in html:
                   html = html.replace(
-                      "<main>",
-                      '<main><p><a href="index.html">← Ligi i typy dnia</a></p>',
+                      "</head>",
+                      '<link rel="stylesheet" href="./theme.css">\n</head>',
                       1
                   )
 
-              path.write_text(html, encoding="utf-8")
+              css = """
+              <style>
+              .unified-nav {
+                  display: flex;
+                  flex-wrap: wrap;
+                  align-items: center;
+                  gap: 8px;
+              }
 
-          print("Black Edition: kolorystyka zostala podlaczona.")
+              .unified-nav a {
+                  display: inline-block;
+                  padding: 10px 14px;
+                  text-decoration: none;
+                  border-radius: 9px;
+                  background: #141414;
+                  border: 1px solid #292929;
+                  color: #d4d4d4;
+              }
+
+              .unified-nav a.active {
+                  background: #261f40;
+                  color: #b7adff;
+                  border-color: #8b7cff;
+                  font-weight: 700;
+              }
+
+              .unified-nav a:hover {
+                  border-color: #8b7cff;
+              }
+
+              @media(max-width:600px) {
+                  .unified-nav {
+                      width: 100%;
+                  }
+
+                  .unified-nav a {
+                      flex: 1;
+                      text-align: center;
+                      font-size: 12px;
+                  }
+              }
+              </style>
+              """
+
+              html = html.replace(
+                  "</head>",
+                  css + "</head>",
+                  1
+              )
+
+              nav = '<nav class="unified-nav" aria-label="Menu glowne">'
+
+              for url, label in pages:
+
+                  active = (
+                      ' class="active" aria-current="page"'
+                      if url == page
+                      else ""
+                  )
+
+                  nav += (
+                      '<a href="' + url + '"'
+                      + active
+                      + '>'
+                      + label
+                      + '</a>'
+                  )
+
+              nav += "</nav>"
+
+              match = re.search(
+                  r"<header\b[^>]*>.*?</header>",
+                  html,
+                  re.I | re.S
+              )
+
+              if not match:
+                  raise RuntimeError(f"Brak naglowka w {page}")
+
+              header = match.group(0)
+
+              if re.search(r"<nav\b", header, re.I):
+
+                  header = re.sub(
+                      r"<nav\b[^>]*>.*?</nav>",
+                      lambda _: nav,
+                      header,
+                      count=1,
+                      flags=re.I | re.S
+                  )
+
+              else:
+
+                  header, n = re.subn(
+                      r"</div>\s*</header>",
+                      lambda _: nav + "</div></header>",
+                      header,
+                      count=1,
+                      flags=re.I
+                  )
+
+                  if n != 1:
+                      raise RuntimeError(
+                          f"Nie udalo sie dodac menu w {page}"
+                      )
+
+              html = (
+                  html[:match.start()]
+                  + header
+                  + html[match.end():]
+              )
+
+              path.write_text(
+                  html,
+                  encoding="utf-8"
+              )
+
+              print(f"Gotowa strona: {page}")
+
+          print("Sport Analytics Black Edition: publikacja najnowszej wersji.")
           PY
 
       - name: Przekaz pakiet strony
