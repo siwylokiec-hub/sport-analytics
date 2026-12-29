@@ -1,5 +1,7 @@
 """Build the current Sport Analytics GitHub Pages site."""
 import re
+from htft_data import build_htft
+from htft_forecast import build_forecasts
 import shutil
 from pathlib import Path
 from html.parser import HTMLParser
@@ -20,6 +22,7 @@ PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "
 
 PAGES = [
     ("lamaki.html", "lamaki.html", "🔄 Łamaki HT/FT"),
+    ("lamaki_dnia.html", "lamaki_dnia.html", "📊 Łamaki dnia"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
@@ -50,6 +53,7 @@ ASSETS = [
     "archive_extra.json",
     "sport_context.js",
     "lamaki.js",
+    "lamaki_dnia.js",
 ]
 
 CSS = """
@@ -128,7 +132,7 @@ REDIRECT = """
 
 
 def navigation(current):
-    current_sport = "football" if current == "lamaki.html" else SPORT_PAGES.get(current)
+    current_sport = "football" if current in ("lamaki.html","lamaki_dnia.html") else SPORT_PAGES.get(current)
     def item(url, label, sport=None):
         active = (' class="active" aria-current="page"' if url == current else
                   ' class="active" aria-current="true"' if sport and sport == current_sport else "")
@@ -145,7 +149,7 @@ def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main, "Profile i porównywarka"), (archive, "Archiwum")]
     if sport == "football":
-        links.append(("lamaki.html", "🔄 Łamaki HT/FT"))
+        links.extend([("lamaki.html", "🔄 Łamaki HT/FT"), ("lamaki_dnia.html", "📊 Łamaki dnia")])
     if sport != "tennis":
         links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
                       (f"leagues.html?sport={sport}", "Ligi i drużyny")])
@@ -329,6 +333,9 @@ def build(root=ROOT):
     for asset in ASSETS:
         shutil.copy2(root / asset, output / asset)
 
+    build_htft(root, output)
+    build_forecasts(output)
+
     if (root / "player_logs").is_dir():
         shutil.copytree(root / "player_logs", output / "player_logs")
 
@@ -349,7 +356,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.4: pakiet gotowy.")
+    print("Sport Analytics 2.5.1 — HT/FT i prognozy: pakiet gotowy.")
 
 
 if __name__ == "__main__":

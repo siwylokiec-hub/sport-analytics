@@ -57,7 +57,57 @@ function ranking(rows,kind,mode,min){
  for(const r of rows){if(mode==="team"){add(r.h,r.home,r);add(r.a,r.away,r);}else add(r.league,r.league,r);}
  return [...groups.values()].filter(x=>x.n>=min).map(x=>({...x,rate:x.hits/x.n*100})).sort((a,b)=>b.rate-a.rate||b.hits-a.hits||a.label.localeCompare(b.label,"pl"));
 }
-if(typeof module!=="undefined"&&module.exports){module.exports={pair,validHT,reversal,prepare,selectRows,summarize,ranking,clubId};return;}
+function triangleScan(rows,fixtures=[],checked=""){
+ const groups=new Map(),fixtureMap=new Map();
+ const pairKey=(a,b)=>JSON.stringify([a,b].sort());
+ const groupKey=(league,y)=>JSON.stringify([league,y]);
+ for(const x of fixtures){
+  if(x.status!=="NS"||!/^\d{4}-\d{2}-\d{2}$/.test(x.date||"")||x.date<checked||!x.league)continue;
+  const h=x.home_id||clubId(x.home),a=x.away_id||clubId(x.away);
+  if(!h||!a||h===a)continue;
+  const k=JSON.stringify([groupKey(x.league,season(x.date)),pairKey(h,a)]);
+  if(!fixtureMap.has(k))fixtureMap.set(k,[]);
+  fixtureMap.get(k).push({...x,h,a});
+ }
+ for(const r of rows){
+  const k=groupKey(r.league,r.season);
+  if(!groups.has(k))groups.set(k,{league:r.league,season:r.season,edges:new Map(),names:new Map(),pairs:new Map()});
+  const g=groups.get(k);g.names.set(r.h,r.home);g.names.set(r.a,r.away);
+  const pk=pairKey(r.h,r.a);
+  if(!g.pairs.has(pk))g.pairs.set(pk,[]);
+  g.pairs.get(pk).push(r);
+  if(!event(r,""))continue;
+  const winner=r.kind==="1/2"?r.a:r.h,loser=winner===r.h?r.a:r.h;
+  if(!g.edges.has(winner))g.edges.set(winner,new Map());
+  const edges=g.edges.get(winner);
+  if(!edges.has(loser)||edges.get(loser).date<=r.date)edges.set(loser,r);
+ }
+ const closed=[],open=[];
+ for(const [k,g] of groups){
+  for(const [a,edges] of g.edges)for(const [b,r1] of edges){
+   for(const [c,r2] of g.edges.get(b)||[]){
+    if(a===c)continue;
+    const r3=g.edges.get(c)?.get(a);
+    const item={league:g.league,season:g.season,a,b,c,names:[a,b,c].map(x=>g.names.get(x)||x),edges:[r1,r2]};
+    if(r3){
+     // A→B→C→A and its rotations are one directed cycle.
+     if(a<b&&a<c)closed.push({...item,edges:[r1,r2,r3]});
+    }else{
+     const edgeDate=[r1.date,r2.date].sort().at(-1);
+     const future=(fixtureMap.get(JSON.stringify([k,pairKey(c,a)]))||[]).filter(f=>f.date>=edgeDate).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
+     const played=g.pairs.get(pairKey(c,a))||[];
+     const htCount=played.filter(r=>r.known).length;
+     open.push({...item,future,played:played.length,htCount});
+    }
+   }
+  }
+ }
+ const newest=x=>x.edges.map(r=>r.date).sort().at(-1);
+ closed.sort((a,b)=>newest(b).localeCompare(newest(a)));
+ open.sort((a,b)=>Number(!!b.future)-Number(!!a.future)||(a.future&&b.future?a.future.date.localeCompare(b.future.date):newest(b).localeCompare(newest(a))));
+ return {closed,open};
+}
+if(typeof module!=="undefined"&&module.exports){module.exports={pair,validHT,reversal,prepare,selectRows,summarize,ranking,clubId,triangleScan,season};return;}
 const $=id=>document.getElementById(id);
 const el=(tag,txt,cls)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;if(cls)n.className=cls;return n;};
 const fmt=v=>v==null?"—":Number(v).toLocaleString("pl-PL",{maximumFractionDigits:1});
@@ -75,28 +125,59 @@ function match(r,team){const root=el("div",undefined,"match"),line=el("div",unde
  meta.append(el("span",r.date+" · "+r.league));if(/^https:\/\//.test(r.source)){const a=el("a"," · źródło");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";meta.append(a);}root.append(line,meta);return root;}
 async function start(){
  try{
-  const response=await fetch("./match_details.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();
+  const response=await fetch("./htft_data.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();
   const all=prepare(data.matches?.football||[]);
-  $("status").textContent="Kontrola bazy: "+(data.checked_at||"—")+" · "+fmt(all.length)+" zakończonych spotkań w archiwum (90 minut).";
+  const currentSeason=season(data.checked_at||new Date().toISOString().slice(0,10));
+  $("status").textContent="Kontrola bazy: "+(data.checked_at||"—")+" · "+fmt(all.length)+" zakończonych spotkań w archiwum (90 minut). Odzyskane HT: "+fmt(data.ht_enriched||0)+" · sprzeczne źródła: "+fmt(data.source_conflicts||0)+".";
   choices("league",ordered(all.map(r=>r.league)),"Wszystkie ligi");
-  choices("season",ordered(all.map(r=>r.season)).reverse(),"Wszystkie sezony");
+  choices("season",ordered([...all.map(r=>r.season),currentSeason]).reverse(),"Wszystkie sezony");
+  $("season").value=currentSeason;
   let page=0,display=[],size=40;
   function refreshTeams(){const f=filters(),base=selectRows(all,{...f,team:"",opponent:"",venue:""});choices("team",teams(base),"Wszystkie drużyny");refreshOpponents();}
   function refreshOpponents(){const f=filters();$("opponent").disabled=!f.team;$("venue").disabled=!f.team;if(!f.team){$("opponent").value="";$("venue").value="";}const base=selectRows(all,{...f,opponent:"",venue:""});choices("opponent",f.team?teams(base,f.team):[],"Wszyscy przeciwnicy");}
   function renderMatches(){const out=$("matches");out.replaceChildren();for(const r of display.slice(page*size,(page+1)*size))out.append(match(r,$("team").value));if(!display.length)out.append(el("p","Brak potwierdzonych łamaków w wybranym zakresie.","muted"));$("page").textContent="Strona "+(page+1)+" / "+Math.max(1,Math.ceil(display.length/size));$("prev").disabled=page===0;$("next").disabled=(page+1)*size>=display.length;}
+  function renderTriangles(f){
+   const scoped=selectRows(all,{league:f.league,season:f.season,from:f.from,to:f.to});
+   const scan=triangleScan(scoped,data.fixtures||[],data.checked_at||"");
+   const hasTeam=x=>(!f.team||[x.a,x.b,x.c].includes(f.team))&&(!f.opponent||[x.a,x.b,x.c].includes(f.opponent));
+   const closed=scan.closed.filter(hasTeam),open=scan.open.filter(hasTeam);
+   const scheduled=open.filter(x=>x.future);
+   const m=$("triangle-metrics");m.replaceChildren();metric(m,"Zamknięte cykle",fmt(closed.length));metric(m,"Otwarte układy",fmt(open.length));metric(m,"Z zaplanowanym meczem",fmt(scheduled.length));
+   const mode=$("triangle-mode").value;
+   const items=mode==="closed"?closed:mode==="scheduled"?scheduled:open;
+   $("triangle-count").textContent=fmt(items.length)+" układów · pokazano "+fmt(Math.min(items.length,100))+" z "+fmt(items.length);
+   const target=$("triangle-list");target.replaceChildren();
+   if(!items.length){target.append(el("p","Brak układów w wybranym zakresie danych.","muted"));return;}
+   for(const x of items.slice(0,100)){
+    const card=el("article",undefined,"triangle-card"),[a,b,c]=x.names;
+    const line=el("div",undefined,"triangle-line");line.append(el("strong",a),el("span","→"),el("strong",b),el("span","→"),el("strong",c),el("span",x.edges.length===3?"→ "+a:"· brak krawędzi do "+a));
+    card.append(el("small",x.league+" · "+x.season,"muted"),line);
+    for(const r of x.edges){const detail=el("p",r.date+" · "+r.home+" "+r.score+" "+r.away+" · HT "+r.ht+" · "+r.kind);if(/^https:\/\//.test(r.source)){const link=el("a"," · źródło");link.href=r.source;link.target="_blank";link.rel="noopener noreferrer";detail.append(link);}card.append(detail);}
+    if(x.edges.length<3){
+     if(x.future){const r=x.future;const info=el("p","Zaplanowano: "+r.date+" · "+r.home+" – "+r.away+". Brak rozstrzygnięcia HT/FT.","muted");if(/^https:\/\//.test(r.source)){const a=el("a"," · źródło");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";info.append(a);}card.append(info);}
+     else card.append(el("p","Brak potwierdzonego przyszłego terminu w bazie.","muted"));
+     card.append(el("small","Bezpośrednie zakończone spotkania pary "+c+" – "+a+": "+x.played+", z HT/FT: "+x.htCount+".","muted"));
+    }
+    target.append(card);
+   }
+  }
+  function renderCoverage(rows){
+   const groups=new Map();for(const r of rows){const key=r.league;if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r);}
+   table($("coverage-leagues"),["Liga","FT","HT/FT","Pokrycie","1/2","2/1","Łamaki"],[...groups.entries()].sort((a,b)=>a[0].localeCompare(b[0],"pl")).map(([league,rs])=>{const x=summarize(rs);return [league,fmt(x.total),fmt(x.valid),pct(x.coverage),fmt(x.one),fmt(x.two),fmt(x.hits)];}));
+  }
   function render(){
    const f=filters(),rows=selectRows(all,f),summary=summarize(rows,f.kind,f.team);
    const m=$("metrics");m.replaceChildren();metric(m,"Mecze z HT/FT",fmt(summary.valid), "z "+fmt(summary.total)+" zakończonych");metric(m,"Kompletność HT",pct(summary.coverage));metric(m,"Łamaki "+(f.kind||"razem"),fmt(summary.hits),pct(summary.rate)+" z potwierdzonej próby");metric(m,"1/2",fmt(summary.one));metric(m,"2/1",fmt(summary.two));
    const c=$("club-metrics");c.replaceChildren();c.hidden=!f.team;if(f.team){metric(c,"Wygrane łamaki",fmt(summary.won));metric(c,"Przegrane łamaki",fmt(summary.lost));metric(c,"Średnia przerwa",fmt(summary.gap), "innych zweryfikowanych meczów");}
    display=rows.filter(r=>event(r,f.kind));if(f.sort==="new")display.reverse();page=0;$("count").textContent=fmt(display.length)+" potwierdzonych spotkań · "+(f.kind||"1/2 i 2/1");
-   renderMatches();
+   renderMatches();renderTriangles(f);renderCoverage(rows);
    const min=Number(f.minimum);table($("team-rank"),["Drużyna","Mecze HT","Łamaki","W / P","%"],ranking(rows,f.kind,"team",min).slice(0,50).map(r=>[r.label,fmt(r.n),fmt(r.hits),r.won+" / "+r.lost,pct(r.rate)]));
    table($("league-rank"),["Liga","Mecze HT","Łamaki","%"],ranking(rows,f.kind,"league",min).map(r=>[r.label,fmt(r.n),fmt(r.hits),pct(r.rate)]));
   }
   for(const id of ["league","season","from","to"]){$(id).onchange=()=>{refreshTeams();render();};}
-  $("team").onchange=()=>{refreshOpponents();render();};for(const id of ["opponent","venue","kind","minimum","sort"])$(id).onchange=render;
+  $("team").onchange=()=>{refreshOpponents();render();};for(const id of ["opponent","venue","kind","minimum","sort","triangle-mode"])$(id).onchange=render;
   $("prev").onclick=()=>{if(page>0){page--;renderMatches();}};$("next").onclick=()=>{if((page+1)*size<display.length){page++;renderMatches();}};
-  $("reset").onclick=()=>{for(const id of ["league","season","team","opponent","venue","kind","from","to"])$(id).value="";$("minimum").value="15";$("sort").value="new";refreshTeams();render();};
+  $("reset").onclick=()=>{for(const id of ["league","season","team","opponent","venue","kind","from","to"])$(id).value="";$("season").value=currentSeason;$("minimum").value="15";$("sort").value="new";$("triangle-mode").value="open";refreshTeams();render();};
   refreshTeams();render();
  }catch(e){$("status").textContent="Nie udało się odczytać danych HT/FT. Spróbuj po kolejnej aktualizacji.";console.error(e);}
 }

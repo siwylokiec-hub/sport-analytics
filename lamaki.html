@@ -16,13 +16,14 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 .match{padding:12px 0;border-bottom:1px solid #2c2c2c}.match-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,auto) minmax(0,1fr);align-items:center;text-align:center;gap:8px}.team-home{text-align:right;overflow-wrap:anywhere;font-weight:600}.team-away{text-align:left;overflow-wrap:anywhere;font-weight:600}.score{font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}.ht{font-size:12px;color:#aaa}.info{text-align:center;color:#aaa;font-size:12px;margin-top:5px}.type{display:inline-block;border:1px solid #6655a2;border-radius:6px;padding:2px 6px;margin:0 4px;color:#d4c8ff;font-weight:700}
 .pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.win{color:#55db8b}.loss{color:#ff7373}.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}.rank-grid>.panel{min-width:0;margin:0}
 @media(max-width:700px){header>div,main{padding:14px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.match-line{font-size:12px}th,td{padding:8px 5px}}
+.triangle-card{padding:14px;border:1px solid #333;border-radius:10px;background:#151515;margin:10px 0}.triangle-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#d4c8ff}.triangle-card p{margin:4px 0;font-size:13px}.triangle-select{max-width:320px;margin:12px 0}
 </style>
 </head>
 <body>
 <header><div><strong>Sport Analytics</strong><nav></nav></div></header>
 <main>
 <h1>🔄 Łamaki HT/FT</h1>
-<nav class="sport-links" aria-label="Narzędzia piłki nożnej"><a href="./football.html">⚽ Profile</a><a href="./football_archive.html">Archiwum</a><a href="./lamaki.html" class="current" aria-current="page">Łamaki HT/FT</a></nav>
+<nav class="sport-links" aria-label="Narzędzia piłki nożnej"><a href="./football.html">⚽ Profile</a><a href="./football_archive.html">Archiwum</a><a href="./lamaki.html" class="current" aria-current="page">Łamaki HT/FT</a><a href="./lamaki_dnia.html">📊 Łamaki dnia</a></nav>
 <p class="muted">1/2: gospodarze prowadzą do przerwy, wygrywają goście. 2/1: odwrotnie. Liczymy wyłącznie wyniki po 90 minutach, bez dogrywek i karnych.</p>
 <p id="status" role="status">Wczytywanie danych…</p>
 <section class="panel controls" aria-label="Filtry archiwum">
@@ -36,10 +37,15 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 <label>Data do<input type="date" id="to"></label>
 <label>Min. meczów w rankingu<select id="minimum"><option value="5">5</option><option value="15" selected>15</option><option value="30">30</option><option value="50">50</option></select></label>
 <label>Sortowanie<select id="sort"><option value="new">Najnowsze</option><option value="old">Najstarsze</option></select></label>
-<button id="reset" type="button">Wyczyść filtry</button>
+<button id="reset" type="button">Przywróć bieżący sezon</button>
 </section>
 <section class="metrics" id="metrics" aria-label="Podsumowanie"></section>
 <section id="club-metrics" class="metrics" hidden aria-label="Statystyki wybranej drużyny"></section>
+<section class="panel"><h2>Kompletność sezonu w ligach</h2><p class="muted">Liczba wyników w posiadanej bazie, nie wszystkich faktycznie rozegranych meczów. FT bez HT nie liczymy jako nie-łamaki.</p><div class="scroll" id="coverage-leagues"></div></section>
+<section class="panel"><h2>🔺 Trójkąty HT/FT</h2><p class="muted">Strzałka A → B oznacza, że A wygrała z B po przegrywaniu do przerwy. Trójkąt zamknięty to A → B → C → A. Otwarty układ pokazuje dwie potwierdzone krawędzie i brak trzeciej. Nie jest przewidywaniem wyniku ani prawdopodobieństwem. Cykle nie łączą lig ani sezonów; używają obu rodzajów łamaków i ignorują filtr miejsca.</p>
+<div id="triangle-metrics" class="metrics"></div>
+<label class="triangle-select">Rodzaj układu<select id="triangle-mode"><option value="open">Otwarte układy</option><option value="scheduled">Otwarte z zaplanowanym meczem</option><option value="closed">Zamknięte cykle</option></select></label>
+<p id="triangle-count" class="muted"></p><div id="triangle-list"></div></section>
 <section class="panel"><h2>Historia łamaków</h2><p id="count" class="muted"></p><div id="matches"></div><div class="pagination"><button id="prev" type="button">Poprzednia</button><span id="page"></span><button id="next" type="button">Następna</button></div></section>
 <div class="rank-grid">
 <section class="panel"><h2>Drużyny według częstości</h2><p class="muted">Uwzględnia łamaki z udziałem klubu, wygrane i przegrane. Mianownik: wyniki z HT/FT.</p><div class="scroll" id="team-rank"></div></section>
