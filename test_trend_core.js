@@ -1,0 +1,13 @@
+const assert=require("node:assert/strict");const c=require("./trend_core.js");
+const row=(date,v)=>({date,v:v===null?{}:{x:v}});
+let r=[row("2026-12-04",4),row("2026-12-03",null),row("2026-12-02",2),row("2026-12-01",1)];
+let s=c.stats(r,"x",2,"over",5);
+assert.equal(s.hits,1);assert.equal(s.misses,1);assert.equal(s.push,1);assert.equal(s.missing,1);assert.equal(s.streak,1);assert.equal(s.n,2);assert.equal(s.raw,.5);
+assert.equal(c.lineAuto(r,"x"),2.5);
+assert.equal(c.outcome(0,.5,"under"),1);
+let more=Array.from({length:40},(_,i)=>row(new Date(Date.UTC(2026,9,1+i)).toISOString().slice(0,10),i<20?1:10));
+let b=c.backtest(more,"x",2.5,"over",15,false);assert.equal(b.count,25);assert.equal(b.actual,20);
+assert.equal(c.backtest(more,"x",2.5,"over",10,false).count,0);
+let same=Array.from({length:50},()=>row("2026-10-01",1));assert.equal(c.backtest(same,"x",2.5,"over",15,false).count,0);
+assert.ok(c.backtest(more,"x",2.5,"over",15,true).count>0);
+console.log("Trend Core: 7 test cases passed");

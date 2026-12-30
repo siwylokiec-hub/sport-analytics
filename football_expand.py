@@ -230,11 +230,23 @@ def coverage(root=ROOT,today=None,dl=None):
         rows=groups[league]; current=[r for r in rows if b.season_start(b.iso_day(r["date"]))==year and r["date"]<=today.isoformat()]
         prior=db.get(league,{});url=b.wiki_url(f"{year}–{str(year+1)[-2:]} {fr.PAGES[code]}")
         payload={"total":len(rows),"current":len(current),"ht":sum(bool(r.get("half_time")) for r in rows),"minutes":sum(bool(r.get("goal_minutes") or r.get("goal_events")) for r in rows),"last_result":max((r["date"] for r in current),default=None),"fixtures":sum(r.get("league")==league and r.get("status")=="NS" and r["date"]>=today.isoformat() for r in d.get("football",[])),"standings":prior.get("standings",[]),"table_checked":prior.get("table_checked"),"table_source":url}
+        # A published results matrix can be useful even if no fixture dates are available.
+        # Store exclusively as a separate list; never merge undated results into chronology.
+        payload["undated_results"]=prior.get("undated_results",[])
+        payload["grid_checked"]=prior.get("grid_checked")
         try:
-            table=standings(dl.wiki(url))
+            blob=dl.wiki(url)
+            table=standings(blob)
             if not table:raise ValueError("No compatible standings")
             if payload["standings"] and sum(r["played"] for r in table)<sum(r["played"] for r in payload["standings"]):raise ValueError("Older table")
             payload.update(standings=table,table_checked=today.isoformat(),table_state="ok")
+            try:
+                grid,_,_=fr.parse_grid(blob,{r["team"] for r in table})
+                if len(grid)<len(payload["undated_results"])*0.8:
+                    raise ValueError("Incomplete grid")
+                payload["undated_results"]=[{"home":a,"away":c,"score":sc,"date":None} for (a,c),sc in sorted(grid.items())]
+                payload["grid_checked"]=today.isoformat()
+            except Exception as e:print("::warning::Result matrix",league,str(e)[:100])
         except Exception as e:payload["table_state"]="cached" if payload["standings"] else "unavailable";print("::warning::",league,str(e)[:120])
         db[league]=payload
     h.save(path,{"season":season,"date":today.isoformat(),"leagues":db,"archive_credit":CREDIT,"standings_license":"CC BY-SA 4.0"})

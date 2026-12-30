@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sport Analytics — Laboratorium statystyk</title><link rel="stylesheet" href="theme.css">
+<style>
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;font:15px/1.5 system-ui,sans-serif;background:#080808;color:#f4f4f5}header{padding:14px 20px}main{max-width:1280px;margin:auto;padding:20px}.lead{color:#aaa;max-width:850px}.lab-panel{border:1px solid #303036;background:#141416;border-radius:12px;padding:20px;margin:16px 0}.lab-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}.lab-controls label{display:flex;flex-direction:column;gap:6px;color:#c5c5ce;font-size:13px}.lab-controls select,.lab-controls input{border:1px solid #444;border-radius:8px;background:#1e1e22;color:white;padding:11px;width:100%;font-size:15px}.lab-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:12px}.lab-kpi{border:1px solid #303036;background:#19191d;border-radius:10px;padding:16px;min-height:100px}.lab-kpi strong{display:block;font-size:27px;line-height:1.2;font-variant-numeric:tabular-nums}.lab-kpi span,.muted{color:#a7a7b0}.lab-kpi small{display:block;color:#a7a7b0;margin-top:8px}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap}th,td{text-align:left;padding:11px;border-bottom:1px solid #303036;font-variant-numeric:tabular-nums}th{color:#bab2f8;font-size:13px}.hit{color:#49d17d}.miss{color:#f47777}.push,.missing{color:#96969f}.lab-note{background:#1d192b;border-left:3px solid #a99cff;padding:12px 15px;color:#d4cbfe;border-radius:5px}.lab-btn{color:#d8d0ff;background:#26203b;border:1px solid #635998;padding:10px 12px;border-radius:7px;cursor:pointer}.lab-btn[disabled]{opacity:.5;cursor:default}h1{font-size:clamp(24px,4vw,36px);margin-bottom:6px}h2{font-size:20px;margin-top:0}.summary{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:12px}.summary label{color:#aaa}.pill{background:#24212e;border:1px solid #383244;color:#cfc4ff;padding:4px 9px;border-radius:6px;font-size:12px}.empty{color:#ababba;padding:14px}
+</style></head>
+<body><header><nav></nav></header><main>
+<h1>Laboratorium statystyk</h1><p class="lead">Własne analizy Sport Analytics: wybierz drużynę lub zawodnika, statystykę i próg. Wszystkie obliczenia są wykonywane na zapisanych wynikach, bez połączenia z bukmacherem.</p>
+<section class="lab-panel"><div class="summary"><h2 style="margin:0">Wybierz próbę</h2><span class="pill" id="coverage">Ładowanie</span></div>
+<div class="lab-controls">
+<label>Dyscyplina<select id="sport"><option value="football">⚽ Piłka nożna — kluby</option><option value="nba">🏀 NBA — drużyny</option><option value="nba_players">🏀 NBA — zawodnicy</option><option value="nhl">🏒 NHL — drużyny</option><option value="nhl_players">🏒 NHL — zawodnicy</option><option value="dart">🎯 Dart</option><option value="volleyball">🏐 Siatkówka</option><option value="tennis">🎾 Tenis</option></select></label>
+<label>Liga / zespół<select id="league"></select></label>
+<label>Drużyna / zawodnik<select id="entity"></select></label>
+<label>Statystyka<select id="metric"></select></label>
+<label>Ostatnie mecze<select id="window"><option>5</option><option>10</option><option selected>15</option><option>20</option></select></label>
+<label>Miejsce / nawierzchnia<select id="venue"></select></label>
+<label>Przeciwnik<select id="opponent"></select></label>
+<label id="formatLabel" hidden>Format tenisowy<select id="format"></select></label>
+<label id="phaseLabel" hidden>Faza rozgrywek<select id="phase"><option value="regular">Sezon zasadniczy (potwierdzony)</option><option value="playoffs">Play-off</option><option value="all">Wszystkie (w tym nieznane)</option></select></label>
+<label>Zakres dat<select id="period"><option value="all">Dostępna historia</option><option value="120">Ostatnie 120 dni</option><option value="365">Ostatnie 365 dni</option></select></label>
+<label>Kierunek<select id="direction"><option value="over">Powyżej</option><option value="under">Poniżej</option></select></label>
+<label>Próg (nie kurs)<input id="line" type="number" step="0.5" inputmode="decimal"></label>
+<label>Tryb progu<select id="lineMode"><option value="auto">Automatyczny – próg z mediany</option><option value="manual">Własny</option></select></label>
+</div><p class="muted" id="status" role="status">Wczytywanie danych…</p>
+</section>
+<section class="lab-panel"><h2>Wyniki analizy</h2><div id="kpis" class="lab-grid"></div><p class="lab-note" id="sampleNote"></p></section>
+<section class="lab-panel"><h2>Ostatnie spotkania</h2><div class="scroll"><table><thead><tr><th>Data</th><th>Rywal</th><th>Miejsce</th><th>Wynik</th><th>Statystyka</th><th>Próg</th></tr></thead><tbody id="games"></tbody></table></div></section>
+<section class="lab-panel"><h2>Test na danych historycznych</h2><p class="muted">Dla każdego dnia test wykorzystuje wyłącznie wcześniej zapisane mecze. Minimum 15 rozstrzygnięć w próbce. Wynik Brier: mniejszy jest lepszy. W trybie automatycznym próg obliczany jest od nowa przed każdym testowanym dniem.</p><div id="backtest" class="lab-grid"></div><p id="backtestNote" class="muted"></p></section>
+<section class="lab-panel"><h2>Skaner aktualnych spotkań</h2><p class="muted">Do 10 obserwacji dziennie spośród zweryfikowanych terminarzy piłki nożnej, NBA i NHL. Próg statystyczny, nie oferta bukmachera. Do rankingu potrzeba co najmniej 15 dostępnych statystyk z 20 ostatnich meczów.</p><label>Dzień <select id="scanDate"></select></label><div class="scroll"><table><thead><tr><th>Sport / liga</th><th>Drużyna</th><th>Rywal</th><th>Statystyka</th><th>Próg</th><th>Historia</th></tr></thead><tbody id="scan"></tbody></table></div></section>
+<p class="muted">Źródła: zapisane i zweryfikowane archiwa Sport Analytics. Nieznane dane nie są zerami. Maksymalnie 250 ostatnich rekordów dla wybranej jednostki; pełne archiwa pozostają w poprzednich zakładkach.</p>
+</main><script src="trend_core.js"></script><script src="trends.js"></script></body></html>
