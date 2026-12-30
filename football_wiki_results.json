@@ -100,6 +100,102 @@
       "conflicts": 0,
       "latest_result": "2026-12-27",
       "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga"
+    },
+    {
+      "league": "League One",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_One"
+    },
+    {
+      "league": "League Two",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_Two"
+    },
+    {
+      "league": "2. Bundesliga",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_2._Bundesliga"
+    },
+    {
+      "league": "Segunda División",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Segunda_Divisi%C3%B3n"
+    },
+    {
+      "league": "Serie B",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_B"
+    },
+    {
+      "league": "Ligue 2",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_2"
+    },
+    {
+      "league": "Austrian Bundesliga",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Bundesliga"
+    },
+    {
+      "league": "Austrian 2. Liga",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Second_League"
+    },
+    {
+      "league": "Belgian Pro League",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League"
+    },
+    {
+      "league": "Greek Super League",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Super_League_Greece"
+    },
+    {
+      "league": "Scottish Premiership",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Scottish_Premiership"
+    },
+    {
+      "league": "Süper Lig",
+      "state": "unavailable",
+      "confirmed": 0,
+      "latest_result": null,
+      "warning": "HTTP Error 404: Not Found",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig"
     }
   ],
   "matches": [
