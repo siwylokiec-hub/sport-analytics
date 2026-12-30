@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 18:35 UTC",
+  "updated_at": "2026-12-30 19:05 UTC",
   "football": [
     {
       "date": "2026-11-30",
@@ -159,6 +159,60 @@
     },
     {
       "date": "2026-12-04",
+      "home": "DSC Arminia Bielefeld",
+      "away": "Dynamo Dresden",
+      "score": "0:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:0",
+      "event_id": "83741",
+      "goal_events": [],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-04T17:30:00Z"
+    },
+    {
+      "date": "2026-12-04",
+      "home": "Energie Cottbus",
+      "away": "VfL Osnabrück",
+      "score": "2:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83742",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "D. Kyereh",
+          "minute": 10,
+          "penalty": true,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "J. Butler",
+          "minute": 37,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "C. Kinsombi",
+          "minute": 60,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-04T17:30:00Z"
+    },
+    {
+      "date": "2026-12-04",
       "home": "Sheffield United FC",
       "away": "West Ham United FC",
       "score": "",
@@ -182,6 +236,107 @@
       "time": "20:00",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "1. FC Kaiserslautern",
+      "away": "SpVgg Greuther Fürth",
+      "score": "3:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83733",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "A. Murphy",
+          "minute": 31,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "F. Ademi",
+          "minute": 35,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "Paul Joly",
+          "minute": 63,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:1",
+          "scorer": "M. Ritter",
+          "minute": 76,
+          "penalty": true,
+          "own_goal": false
+        },
+        {
+          "score": "3:2",
+          "scorer": "D. Srbeny",
+          "minute": 90,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Fritz-Walter-Stadion",
+      "city": "Kaiserslautern",
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-05T12:00:00Z"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "1. FC Nürnberg",
+      "away": "VfL Bochum",
+      "score": "1:3",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:2",
+      "event_id": "83735",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "C. Rasmussen",
+          "minute": 30,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "J.Steuckers",
+          "minute": 35,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:3",
+          "scorer": "G. Holtmann",
+          "minute": 63,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:3",
+          "scorer": "F. Otto",
+          "minute": 90,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Max-Morlock-Stadion",
+      "city": "Nürnberg",
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-05T12:00:00Z"
     },
     {
       "date": "2026-12-05",
@@ -429,6 +584,91 @@
       "time": "21:00",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "Hannover 96",
+      "away": "Hertha BSC",
+      "score": "3:3",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:2",
+      "event_id": "83731",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "J. Brekalo",
+          "minute": 15,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "Jón Dagur Thorsteinsson",
+          "minute": 18,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:2",
+          "scorer": "Ime Okon",
+          "minute": 74,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:3",
+          "scorer": "O. Adewumi",
+          "minute": 75,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:3",
+          "scorer": "S. Teitur Thórdarson",
+          "minute": 86,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:3",
+          "scorer": "L.Weinkauf",
+          "minute": 95,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-05T19:30:00Z"
+    },
+    {
+      "date": "2026-12-05",
+      "home": "Karlsruher SC",
+      "away": "Holstein Kiel",
+      "score": "0:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:1",
+      "event_id": "83738",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "G. Balzi",
+          "minute": 4,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Wildparkstadion",
+      "city": "Karlsruhe",
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-05T12:00:00Z"
     },
     {
       "date": "2026-12-05",
@@ -952,6 +1192,44 @@
     },
     {
       "date": "2026-12-06",
+      "home": "FC St. Pauli",
+      "away": "1. FC Heidenheim 1846",
+      "score": "2:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:1",
+      "event_id": "83729",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "B. Zivzivadze",
+          "minute": 39,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "D. Nemeth",
+          "minute": 79,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "A.Pyrka",
+          "minute": 86,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-06T12:30:00Z"
+    },
+    {
+      "date": "2026-12-06",
       "home": "Frosinone Calcio",
       "away": "FC Internazionale Milano",
       "score": "",
@@ -1108,6 +1386,30 @@
     },
     {
       "date": "2026-12-06",
+      "home": "SV Darmstadt 98",
+      "away": "Eintracht Braunschweig",
+      "score": "1:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:0",
+      "event_id": "83732",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "M. Smit",
+          "minute": 9,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-06T12:30:00Z"
+    },
+    {
+      "date": "2026-12-06",
       "home": "Sevilla FC",
       "away": "Málaga CF",
       "score": "",
@@ -1157,6 +1459,44 @@
       "time": "",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-06",
+      "home": "VfL Wolfsburg",
+      "away": "1. FC Magdeburg",
+      "score": "0:3",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:2",
+      "event_id": "83726",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "Chavez",
+          "minute": 34,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "E. Iyoha",
+          "minute": 39,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:3",
+          "scorer": "B. Atik",
+          "minute": 46,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "14. Spieltag",
+      "kickoff_utc": "2026-12-06T12:30:00Z"
     },
     {
       "date": "2026-12-06",
@@ -1329,6 +1669,37 @@
     },
     {
       "date": "2026-12-11",
+      "home": "1. FC Magdeburg",
+      "away": "1. FC Nürnberg",
+      "score": "1:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:0",
+      "event_id": "83748",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "F. Michel",
+          "minute": 88,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "R. Lubach",
+          "minute": 90,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-11T17:30:00Z"
+    },
+    {
+      "date": "2026-12-11",
       "home": "Bolton Wanderers FC",
       "away": "Wrexham AFC",
       "score": "",
@@ -1339,6 +1710,47 @@
       "time": "20:00",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-11",
+      "home": "DSC Arminia Bielefeld",
+      "away": "1. FC Kaiserslautern",
+      "score": "2:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83747",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "Paul Joly",
+          "minute": 21,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "D. Min",
+          "minute": 61,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:2",
+          "scorer": "Bitter",
+          "minute": 90,
+          "penalty": true,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": false,
+      "venue": "SchücoArena",
+      "city": "Bielefeld",
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-11T17:30:00Z",
+      "attendance": 25000
     },
     {
       "date": "2026-12-12",
@@ -1511,6 +1923,105 @@
     },
     {
       "date": "2026-12-12",
+      "home": "Dynamo Dresden",
+      "away": "Energie Cottbus",
+      "score": "3:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "2:0",
+      "event_id": "83745",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "S. Straudi",
+          "minute": 3,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:0",
+          "scorer": "Patrice Covic",
+          "minute": 10,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:0",
+          "scorer": "J. Lemmer",
+          "minute": 83,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Rudolf-Harbig-Stadion",
+      "city": "Dresden",
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-12T19:30:00Z"
+    },
+    {
+      "date": "2026-12-12",
+      "home": "Eintracht Braunschweig",
+      "away": "Karlsruher SC",
+      "score": "4:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "4:1",
+      "event_id": "83749",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "Y. Sturm",
+          "minute": 17,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:0",
+          "scorer": "R. Heußer",
+          "minute": 34,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:0",
+          "scorer": "Y. Sturm",
+          "minute": 38,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:1",
+          "scorer": "Shio Fukuda",
+          "minute": 40,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "4:1",
+          "scorer": "F. Flick",
+          "minute": 41,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "4:2",
+          "scorer": "L. Egloff",
+          "minute": 72,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-12T12:00:00Z"
+    },
+    {
+      "date": "2026-12-12",
       "home": "FC Lorient",
       "away": "Lille OSC",
       "score": "",
@@ -1560,6 +2071,82 @@
       "time": "",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-12",
+      "home": "Hertha BSC",
+      "away": "SV Darmstadt 98",
+      "score": "1:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83743",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "Jón Dagur Thorsteinsson",
+          "minute": 6,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "M. Papela",
+          "minute": 44,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-12T12:00:00Z"
+    },
+    {
+      "date": "2026-12-12",
+      "home": "Holstein Kiel",
+      "away": "Hannover 96",
+      "score": "4:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "4:0",
+      "event_id": "83746",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "J. Therkelsen",
+          "minute": 15,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:0",
+          "scorer": "Phil Harres",
+          "minute": 32,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:0",
+          "scorer": "Phil Harres",
+          "minute": 35,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "4:0",
+          "scorer": "Phil Harres",
+          "minute": 45,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-12T12:00:00Z"
     },
     {
       "date": "2026-12-12",
@@ -2252,6 +2839,37 @@
     },
     {
       "date": "2026-12-13",
+      "home": "SpVgg Greuther Fürth",
+      "away": "VfL Wolfsburg",
+      "score": "0:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:1",
+      "event_id": "83750",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "F. Reese",
+          "minute": 1,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "A. Bernhardsson",
+          "minute": 65,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-13T12:30:00Z"
+    },
+    {
+      "date": "2026-12-13",
       "home": "Sport Lisboa e Benfica",
       "away": "Sporting Clube de Braga",
       "score": "",
@@ -2291,6 +2909,81 @@
     },
     {
       "date": "2026-12-13",
+      "home": "VfL Bochum",
+      "away": "1. FC Heidenheim 1846",
+      "score": "4:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "2:1",
+      "event_id": "83744",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "B. Zivzivadze",
+          "minute": 13,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "Sean Klaiber",
+          "minute": 19,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "P. Hofmann",
+          "minute": 43,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:2",
+          "scorer": "A. Vogt",
+          "minute": 70,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:2",
+          "scorer": "C. Rasmussen",
+          "minute": 72,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "4:2",
+          "scorer": "J. Mbom",
+          "minute": 82,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-13T12:30:00Z"
+    },
+    {
+      "date": "2026-12-13",
+      "home": "VfL Osnabrück",
+      "away": "FC St. Pauli",
+      "score": "0:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:0",
+      "event_id": "83751",
+      "goal_events": [],
+      "goals_complete": true,
+      "round": "15. Spieltag",
+      "kickoff_utc": "2026-12-13T12:30:00Z"
+    },
+    {
+      "date": "2026-12-13",
       "home": "Villarreal CF",
       "away": "Rayo Vallecano de Madrid",
       "score": "",
@@ -2327,6 +3020,75 @@
       "time": "14:30",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-18",
+      "home": "1. FC Nürnberg",
+      "away": "VfL Osnabrück",
+      "score": "2:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:0",
+      "event_id": "83760",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "Adam Markhiyev",
+          "minute": 31,
+          "penalty": true,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "Leon Opitz",
+          "minute": 62,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:2",
+          "scorer": "Leon Opitz",
+          "minute": 69,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:2",
+          "scorer": "Javier Fernández",
+          "minute": 86,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-18T17:30:00Z"
+    },
+    {
+      "date": "2026-12-18",
+      "home": "Energie Cottbus",
+      "away": "Holstein Kiel",
+      "score": "1:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:0",
+      "event_id": "83766",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "J. Butler",
+          "minute": 86,
+          "penalty": true,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-18T17:30:00Z"
     },
     {
       "date": "2026-12-18",
@@ -2551,6 +3313,51 @@
     },
     {
       "date": "2026-12-19",
+      "home": "FC St. Pauli",
+      "away": "Hertha BSC",
+      "score": "1:4",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:2",
+      "event_id": "83753",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "Erik Ahlstrand",
+          "minute": 7,
+          "penalty": false,
+          "own_goal": true
+        },
+        {
+          "score": "1:2",
+          "scorer": "R.-J. Jones",
+          "minute": 69,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:3",
+          "scorer": "S. Grønning",
+          "minute": 81,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:4",
+          "scorer": "Oluwaseun Victor Adewumi",
+          "minute": 88,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": false,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-19T12:00:00Z"
+    },
+    {
+      "date": "2026-12-19",
       "home": "FC Utrecht",
       "away": "SC Heerenveen",
       "score": "",
@@ -2574,6 +3381,72 @@
       "time": "18:45",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-19",
+      "home": "Karlsruher SC",
+      "away": "Dynamo Dresden",
+      "score": "3:4",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:2",
+      "event_id": "83765",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "V. Vermeij",
+          "minute": 9,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "0:2",
+          "scorer": "Ben Bobzien",
+          "minute": 18,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:2",
+          "scorer": "M. Franke",
+          "minute": 26,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:3",
+          "scorer": "R. Wagner",
+          "minute": 48,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:3",
+          "scorer": "N. Eichinger",
+          "minute": 64,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:3",
+          "scorer": "N. Eichinger",
+          "minute": 75,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:4",
+          "scorer": "Aaron Riedel",
+          "minute": 87,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-19T12:00:00Z"
     },
     {
       "date": "2026-12-19",
@@ -2759,6 +3632,89 @@
     },
     {
       "date": "2026-12-19",
+      "home": "VfL Bochum",
+      "away": "1. FC Magdeburg",
+      "score": "2:3",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "0:0",
+      "event_id": "83762",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "M. Zukowski",
+          "minute": 46,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "P. Hofmann",
+          "minute": 58,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:2",
+          "scorer": "Felipe Chávez",
+          "minute": 65,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:2",
+          "scorer": "C. Rasmussen",
+          "minute": 68,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:3",
+          "scorer": "Felipe Chávez",
+          "minute": 86,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-19T19:30:00Z"
+    },
+    {
+      "date": "2026-12-19",
+      "home": "VfL Wolfsburg",
+      "away": "DSC Arminia Bielefeld",
+      "score": "1:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83752",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "Joel Grodowski",
+          "minute": 19,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "F. Reese",
+          "minute": 24,
+          "penalty": true,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-19T12:00:00Z"
+    },
+    {
+      "date": "2026-12-19",
       "home": "Watford FC",
       "away": "Bolton Wanderers FC",
       "score": "",
@@ -2782,6 +3738,54 @@
       "time": "15:00",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-20",
+      "home": "1. FC Heidenheim 1846",
+      "away": "Eintracht Braunschweig",
+      "score": "3:2",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "1:1",
+      "event_id": "83755",
+      "goal_events": [
+        {
+          "score": "0:1",
+          "scorer": "K. Ehlers",
+          "minute": 21,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "P. Hennrich",
+          "minute": 43,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:1",
+          "scorer": "J. Schöppner",
+          "minute": 59,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:1",
+          "scorer": "Marcel Costly",
+          "minute": 63,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": false,
+      "venue": "Voith-Arena",
+      "city": "Heidenheim",
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-20T12:30:00Z",
+      "attendance": 14500
     },
     {
       "date": "2026-12-20",
@@ -3032,6 +4036,47 @@
     },
     {
       "date": "2026-12-20",
+      "home": "Hannover 96",
+      "away": "1. FC Kaiserslautern",
+      "score": "3:1",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "2:1",
+      "event_id": "83756",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "M. Neubauer",
+          "minute": 11,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "1:1",
+          "scorer": "Mário Sauer",
+          "minute": 31,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "3:1",
+          "scorer": "Husseyn Chakroun",
+          "minute": 81,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": false,
+      "venue": "Heinz-von-Heiden-Arena",
+      "city": "Hannover",
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-20T12:30:00Z",
+      "attendance": 40300
+    },
+    {
+      "date": "2026-12-20",
       "home": "NEC",
       "away": "ADO Den Haag",
       "score": "",
@@ -3120,6 +4165,40 @@
       "time": "14:30",
       "half_time": "",
       "date_basis": "league-local"
+    },
+    {
+      "date": "2026-12-20",
+      "home": "SV Darmstadt 98",
+      "away": "SpVgg Greuther Fürth",
+      "score": "2:0",
+      "status": "FT",
+      "league": "2. Bundesliga",
+      "source": "https://api.openligadb.de/getmatchdata/bl2/2026",
+      "license": "ODbL 1.0",
+      "half_time": "2:0",
+      "event_id": "83757",
+      "goal_events": [
+        {
+          "score": "1:0",
+          "scorer": "Marco Richter",
+          "minute": 8,
+          "penalty": false,
+          "own_goal": false
+        },
+        {
+          "score": "2:0",
+          "scorer": "Milan Smit",
+          "minute": 14,
+          "penalty": false,
+          "own_goal": false
+        }
+      ],
+      "goals_complete": true,
+      "venue": "Merck-Stadion am Böllenfalltor",
+      "city": "Darmstadt",
+      "round": "16. Spieltag",
+      "kickoff_utc": "2026-12-20T12:30:00Z",
+      "attendance": 16633
     },
     {
       "date": "2026-12-20",
@@ -12180,11 +13259,11 @@
   "source_status": {
     "football": {
       "state": "partial",
-      "checked_at": "2026-12-30T18:34:02+00:00",
-      "last_success": "2026-12-30T18:34:02+00:00",
-      "rows": 357,
-      "fresh_rows": 357,
-      "latest_result": null,
+      "checked_at": "2026-12-30T19:04:00+00:00",
+      "last_success": "2026-12-30T19:04:00+00:00",
+      "rows": 384,
+      "fresh_rows": 384,
+      "latest_result": "2026-12-20",
       "warnings": [
         "en.3: HTTP Error 404: Not Found",
         "en.4: HTTP Error 404: Not Found",
@@ -12198,14 +13277,13 @@
         "gr.1: HTTP Error 404: Not Found",
         "sco.1: HTTP Error 404: Not Found",
         "tr.1: HTTP Error 404: Not Found",
-        "294 past fixtures have no confirmed result",
-        "No confirmed results in the 30-day history; fixtures only"
+        "294 past fixtures have no confirmed result"
       ]
     },
     "nba": {
       "state": "partial",
-      "checked_at": "2026-12-30T18:34:02+00:00",
-      "last_success": "2026-12-30T18:34:02+00:00",
+      "checked_at": "2026-12-30T19:04:00+00:00",
+      "last_success": "2026-12-30T19:04:00+00:00",
       "rows": 249,
       "fresh_rows": 501,
       "latest_result": "2026-12-29",
@@ -12218,8 +13296,8 @@
     },
     "nhl": {
       "state": "partial",
-      "checked_at": "2026-12-30T18:34:02+00:00",
-      "last_success": "2026-12-30T18:34:02+00:00",
+      "checked_at": "2026-12-30T19:04:00+00:00",
+      "last_success": "2026-12-30T19:04:00+00:00",
       "rows": 260,
       "fresh_rows": 456,
       "latest_result": "2026-12-29",
@@ -12235,8 +13313,8 @@
     },
     "dart": {
       "state": "ok",
-      "checked_at": "2026-12-30T18:34:02+00:00",
-      "last_success": "2026-12-30T18:34:02+00:00",
+      "checked_at": "2026-12-30T19:04:00+00:00",
+      "last_success": "2026-12-30T19:04:00+00:00",
       "rows": 120,
       "fresh_rows": 120,
       "latest_result": "2026-12-30",
