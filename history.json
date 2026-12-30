@@ -732752,8 +732752,8 @@
   "nba_player_source": "https://huggingface.co/datasets/cbratkovics/nba-game-logs",
   "nba_player_use": "Personal non-commercial aggregate statistics; source CC0 packaging, underlying NBA rights not relicensed.",
   "ccby_report": {
-    "added": 3855,
-    "enriched": 4569,
+    "added": 0,
+    "enriched": 20,
     "skipped": 11757,
     "source_matches": 20156,
     "source": "https://raw.githubusercontent.com/ddevetak/football-results-dataset/main/football_results.csv",

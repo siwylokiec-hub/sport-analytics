@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 19:05 UTC",
+  "updated_at": "2026-12-30 19:30 UTC",
   "football": [
     {
       "date": "2026-11-30",
@@ -13259,8 +13259,8 @@
   "source_status": {
     "football": {
       "state": "partial",
-      "checked_at": "2026-12-30T19:04:00+00:00",
-      "last_success": "2026-12-30T19:04:00+00:00",
+      "checked_at": "2026-12-30T19:29:15+00:00",
+      "last_success": "2026-12-30T19:29:15+00:00",
       "rows": 384,
       "fresh_rows": 384,
       "latest_result": "2026-12-20",
@@ -13282,8 +13282,8 @@
     },
     "nba": {
       "state": "partial",
-      "checked_at": "2026-12-30T19:04:00+00:00",
-      "last_success": "2026-12-30T19:04:00+00:00",
+      "checked_at": "2026-12-30T19:29:15+00:00",
+      "last_success": "2026-12-30T19:29:15+00:00",
       "rows": 249,
       "fresh_rows": 501,
       "latest_result": "2026-12-29",
@@ -13296,8 +13296,8 @@
     },
     "nhl": {
       "state": "partial",
-      "checked_at": "2026-12-30T19:04:00+00:00",
-      "last_success": "2026-12-30T19:04:00+00:00",
+      "checked_at": "2026-12-30T19:29:15+00:00",
+      "last_success": "2026-12-30T19:29:15+00:00",
       "rows": 260,
       "fresh_rows": 456,
       "latest_result": "2026-12-29",
@@ -13313,8 +13313,8 @@
     },
     "dart": {
       "state": "ok",
-      "checked_at": "2026-12-30T19:04:00+00:00",
-      "last_success": "2026-12-30T19:04:00+00:00",
+      "checked_at": "2026-12-30T19:29:15+00:00",
+      "last_success": "2026-12-30T19:29:15+00:00",
       "rows": 120,
       "fresh_rows": 120,
       "latest_result": "2026-12-30",

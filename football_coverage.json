@@ -273,6 +273,1047 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "undated_results": [
+        {
+          "home": "Arsenal",
+          "away": "Bournemouth",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Chelsea",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Coventry City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Everton",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Hull City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Leeds United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Arsenal",
+          "away": "Manchester United",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Arsenal",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Brentford",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Crystal Palace",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Everton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Fulham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Leeds United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Manchester City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Nottingham Forest",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Sunderland",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Brentford",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Brighton & Hove Albion",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Coventry City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Everton",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Hull City",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Leeds United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Liverpool",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Nottingham Forest",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bournemouth",
+          "away": "Sunderland",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Arsenal",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Chelsea",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Everton",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Liverpool",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Manchester City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Newcastle United",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Nottingham Forest",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Sunderland",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Brentford",
+          "away": "Tottenham Hotspur",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Arsenal",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Aston Villa",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Brentford",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Crystal Palace",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Everton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Ipswich Town",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Leeds United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Brighton & Hove Albion",
+          "away": "Newcastle United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Aston Villa",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Bournemouth",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Brighton & Hove Albion",
+          "score": "4:3",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Crystal Palace",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Hull City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Leeds United",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Liverpool",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Manchester United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Chelsea",
+          "away": "Tottenham Hotspur",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Aston Villa",
+          "score": "0:6",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Brighton & Hove Albion",
+          "score": "0:5",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Chelsea",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Crystal Palace",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Fulham",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Hull City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Ipswich Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Newcastle United",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
+          "away": "Sunderland",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Arsenal",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Hull City",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Ipswich Town",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Liverpool",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Manchester City",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Manchester United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Newcastle United",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Nottingham Forest",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Chelsea",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Coventry City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Crystal Palace",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Fulham",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Ipswich Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Liverpool",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Manchester City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Manchester United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Everton",
+          "away": "Sunderland",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Bournemouth",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Brentford",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Brighton & Hove Albion",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Chelsea",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Crystal Palace",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Hull City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Manchester United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Newcastle United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Aston Villa",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Brentford",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Brighton & Hove Albion",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Everton",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Ipswich Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Leeds United",
+          "score": "0:5",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Liverpool",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Manchester United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Nottingham Forest",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Hull City",
+          "away": "Tottenham Hotspur",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Aston Villa",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Bournemouth",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Brentford",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Fulham",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Liverpool",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Newcastle United",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Nottingham Forest",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Sunderland",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Brentford",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Coventry City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Crystal Palace",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Fulham",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Ipswich Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Manchester United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Newcastle United",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Leeds United",
+          "away": "Tottenham Hotspur",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Arsenal",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Brighton & Hove Albion",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Fulham",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Leeds United",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Manchester City",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Manchester United",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Nottingham Forest",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Sunderland",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Liverpool",
+          "away": "Tottenham Hotspur",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Bournemouth",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Brighton & Hove Albion",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Chelsea",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Coventry City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Fulham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Hull City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Ipswich Town",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Leeds United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Manchester City",
+          "away": "Sunderland",
+          "score": "5:3",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Aston Villa",
+          "score": "4:4",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Bournemouth",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Brentford",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Coventry City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Ipswich Town",
+          "score": "5:2",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Manchester City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Nottingham Forest",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
+          "away": "Tottenham Hotspur",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Arsenal",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Aston Villa",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Bournemouth",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Everton",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Hull City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Liverpool",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Manchester City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Manchester United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Sunderland",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Arsenal",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Brighton & Hove Albion",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Chelsea",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Coventry City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Everton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Leeds United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Manchester City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Nottingham Forest",
+          "away": "Tottenham Hotspur",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Arsenal",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Brighton & Hove Albion",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Chelsea",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Crystal Palace",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Fulham",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Leeds United",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Nottingham Forest",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Sunderland",
+          "away": "Tottenham Hotspur",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Arsenal",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Aston Villa",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Bournemouth",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Brighton & Hove Albion",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Coventry City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Crystal Palace",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Everton",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Fulham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Ipswich Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Tottenham Hotspur",
+          "away": "Newcastle United",
+          "score": "0:2",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "Championship": {
@@ -598,6 +1639,1737 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
+      "undated_results": [
+        {
+          "home": "Birmingham City",
+          "away": "Bolton Wanderers",
+          "score": "2:4",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Bristol City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Cardiff City",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Middlesbrough",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Millwall",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Preston North End",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Queens Park Rangers",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Southampton",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Swansea City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Watford",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "West Ham United",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Birmingham City",
+          "away": "Wolverhampton Wanderers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Birmingham City",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Cardiff City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Charlton Athletic",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Derby County",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Middlesbrough",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Millwall",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Norwich City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Queens Park Rangers",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Sheffield United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Stoke City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "West Ham United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Blackburn Rovers",
+          "away": "Wrexham",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Blackburn Rovers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Bristol City",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Burnley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Cardiff City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Lincoln City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Middlesbrough",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Portsmouth",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Preston North End",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Stoke City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "West Bromwich Albion",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "West Ham United",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Bolton Wanderers",
+          "away": "Wrexham",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Blackburn Rovers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Cardiff City",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Lincoln City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Millwall",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Norwich City",
+          "score": "0:5",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Portsmouth",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Sheffield United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Stoke City",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Swansea City",
+          "score": "2:4",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Watford",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Wolverhampton Wanderers",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Bristol City",
+          "away": "Wrexham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Birmingham City",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Blackburn Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Bristol City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Charlton Athletic",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Derby County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Lincoln City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Middlesbrough",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Portsmouth",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Preston North End",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Stoke City",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "West Ham United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Wolverhampton Wanderers",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Birmingham City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Burnley",
+          "score": "5:4",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Charlton Athletic",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Lincoln City",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Millwall",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Preston North End",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Sheffield United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Southampton",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Stoke City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Watford",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "West Ham United",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Cardiff City",
+          "away": "Wrexham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Birmingham City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Bolton Wanderers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Bristol City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Derby County",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Lincoln City",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Norwich City",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Portsmouth",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Preston North End",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Queens Park Rangers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Sheffield United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Southampton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Charlton Athletic",
+          "away": "Swansea City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Birmingham City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Bolton Wanderers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Bristol City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Cardiff City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Lincoln City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Norwich City",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Sheffield United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Stoke City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Swansea City",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Watford",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "West Bromwich Albion",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Derby County",
+          "away": "Wrexham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Birmingham City",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Blackburn Rovers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Burnley",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Norwich City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Portsmouth",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Southampton",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Stoke City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Swansea City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "West Bromwich Albion",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "West Ham United",
+          "score": "0:6",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Wolverhampton Wanderers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Lincoln City",
+          "away": "Wrexham",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Bolton Wanderers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Bristol City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Cardiff City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Charlton Athletic",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Derby County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Lincoln City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Millwall",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Norwich City",
+          "score": "4:3",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Portsmouth",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Swansea City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "West Bromwich Albion",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Middlesbrough",
+          "away": "Wolverhampton Wanderers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Bolton Wanderers",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Burnley",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Charlton Athletic",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Derby County",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Lincoln City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Norwich City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Portsmouth",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Queens Park Rangers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Sheffield United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Swansea City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "West Ham United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Millwall",
+          "away": "Wrexham",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Birmingham City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Bolton Wanderers",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Burnley",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Cardiff City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Charlton Athletic",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Portsmouth",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Queens Park Rangers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Southampton",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Watford",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "West Bromwich Albion",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Wolverhampton Wanderers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Norwich City",
+          "away": "Wrexham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Birmingham City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Blackburn Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Cardiff City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Derby County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Millwall",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Queens Park Rangers",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Sheffield United",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Stoke City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Swansea City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "Watford",
+          "score": "4:4",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "West Bromwich Albion",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Portsmouth",
+          "away": "West Ham United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Blackburn Rovers",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Bristol City",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Derby County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Lincoln City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Middlesbrough",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Millwall",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Norwich City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Portsmouth",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Sheffield United",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Southampton",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "West Bromwich Albion",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Preston North End",
+          "away": "Wolverhampton Wanderers",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Bolton Wanderers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Bristol City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Burnley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Cardiff City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Derby County",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Lincoln City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Middlesbrough",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Preston North End",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Sheffield United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Swansea City",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Watford",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Queens Park Rangers",
+          "away": "Wolverhampton Wanderers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Birmingham City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Bolton Wanderers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Burnley",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Derby County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Lincoln City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Middlesbrough",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Norwich City",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Southampton",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Watford",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "West Ham United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Wolverhampton Wanderers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield United",
+          "away": "Wrexham",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Blackburn Rovers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Bolton Wanderers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Bristol City",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Burnley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Derby County",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Middlesbrough",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Millwall",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Portsmouth",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Queens Park Rangers",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Stoke City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "Swansea City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Southampton",
+          "away": "West Ham United",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Birmingham City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Bristol City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Charlton Athletic",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Middlesbrough",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Millwall",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Norwich City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Preston North End",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Queens Park Rangers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Sheffield United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Swansea City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "West Bromwich Albion",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stoke City",
+          "away": "Wrexham",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Blackburn Rovers",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Bolton Wanderers",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Burnley",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Cardiff City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Norwich City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Preston North End",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Queens Park Rangers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Sheffield United",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Watford",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "West Bromwich Albion",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "West Ham United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Swansea City",
+          "away": "Wrexham",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Blackburn Rovers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Bolton Wanderers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Burnley",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Charlton Athletic",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Lincoln City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Middlesbrough",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Millwall",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Preston North End",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Southampton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Stoke City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "West Ham United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Watford",
+          "away": "Wolverhampton Wanderers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Birmingham City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Blackburn Rovers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Bristol City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Burnley",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Cardiff City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Charlton Athletic",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Millwall",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Preston North End",
+          "score": "0:6",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Queens Park Rangers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Sheffield United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Southampton",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Bromwich Albion",
+          "away": "Watford",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Bristol City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Charlton Athletic",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Derby County",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Middlesbrough",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Norwich City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Preston North End",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Queens Park Rangers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Southampton",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Stoke City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "West Bromwich Albion",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Wolverhampton Wanderers",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "West Ham United",
+          "away": "Wrexham",
+          "score": "6:0",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Blackburn Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Bolton Wanderers",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Cardiff City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Charlton Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Derby County",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Millwall",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Portsmouth",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Southampton",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Stoke City",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Swansea City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "Watford",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Wolverhampton Wanderers",
+          "away": "West Bromwich Albion",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Birmingham City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Blackburn Rovers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Burnley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Charlton Athletic",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Middlesbrough",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Portsmouth",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Preston North End",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Queens Park Rangers",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Southampton",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Watford",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "West Bromwich Albion",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Wrexham",
+          "away": "Wolverhampton Wanderers",
+          "score": "1:1",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "Bundesliga": {
@@ -610,6 +3382,8 @@
       "standings": [],
       "table_checked": null,
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Bundesliga",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "unavailable"
     },
     "La Liga": {
@@ -622,6 +3396,8 @@
       "standings": [],
       "table_checked": null,
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_La_Liga",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "unavailable"
     },
     "Serie A": {
@@ -895,6 +3671,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_A",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Ligue 1": {
@@ -907,6 +3685,8 @@
       "standings": [],
       "table_checked": null,
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_1",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "unavailable"
     },
     "Eredivisie": {
@@ -1154,6 +3934,813 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Eredivisie",
+      "undated_results": [
+        {
+          "home": "ADO Den Haag",
+          "away": "Cambuur",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "Fortuna Sittard",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "Groningen",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "Heerenveen",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "PSV Eindhoven",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "Sparta Rotterdam",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "ADO Den Haag",
+          "away": "Utrecht",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "ADO Den Haag",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "Go Ahead Eagles",
+          "score": "5:2",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "Groningen",
+          "score": "4:3",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "NEC",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "PSV Eindhoven",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "Telstar",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "AZ",
+          "away": "Twente",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "ADO Den Haag",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "AZ",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "Cambuur",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "Heerenveen",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "NEC",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "PSV Eindhoven",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Ajax",
+          "away": "Utrecht",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "AZ",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "Feyenoord",
+          "score": "2:5",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "Go Ahead Eagles",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "Groningen",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "NEC",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "PSV Eindhoven",
+          "score": "2:5",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "Sparta Rotterdam",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Cambuur",
+          "away": "Twente",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "AZ",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Go Ahead Eagles",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Groningen",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "PSV Eindhoven",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Sparta Rotterdam",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Telstar",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Twente",
+          "score": "0:9",
+          "date": null
+        },
+        {
+          "home": "Excelsior",
+          "away": "Utrecht",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "ADO Den Haag",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "AZ",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "Ajax",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "Fortuna Sittard",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "Go Ahead Eagles",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "Twente",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Feyenoord",
+          "away": "Utrecht",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "AZ",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Ajax",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Cambuur",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Heerenveen",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "PEC Zwolle",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Sparta Rotterdam",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Telstar",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Fortuna Sittard",
+          "away": "Twente",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "ADO Den Haag",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Ajax",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Fortuna Sittard",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Groningen",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Sparta Rotterdam",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Telstar",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Go Ahead Eagles",
+          "away": "Twente",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Ajax",
+          "score": "2:5",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Feyenoord",
+          "score": "6:5",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Fortuna Sittard",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Heerenveen",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "PEC Zwolle",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Sparta Rotterdam",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Twente",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Groningen",
+          "away": "Utrecht",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "AZ",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "Cambuur",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "Feyenoord",
+          "score": "5:3",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "Go Ahead Eagles",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "NEC",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "PEC Zwolle",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "Telstar",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Heerenveen",
+          "away": "Twente",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "ADO Den Haag",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Feyenoord",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Fortuna Sittard",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Go Ahead Eagles",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Groningen",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "PSV Eindhoven",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Telstar",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "NEC",
+          "away": "Twente",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "ADO Den Haag",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "AZ",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "Ajax",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "Cambuur",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "Feyenoord",
+          "score": "0:7",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "Go Ahead Eagles",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "PEC Zwolle",
+          "away": "NEC",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Feyenoord",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Fortuna Sittard",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Go Ahead Eagles",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Groningen",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Heerenveen",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "PEC Zwolle",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Sparta Rotterdam",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "PSV Eindhoven",
+          "away": "Telstar",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "AZ",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "Ajax",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "Feyenoord",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "Heerenveen",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "NEC",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "PEC Zwolle",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Sparta Rotterdam",
+          "away": "Utrecht",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "ADO Den Haag",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Ajax",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Cambuur",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Feyenoord",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Groningen",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "PEC Zwolle",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Sparta Rotterdam",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Telstar",
+          "away": "Utrecht",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "ADO Den Haag",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "Ajax",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "PEC Zwolle",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "PSV Eindhoven",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "Telstar",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Twente",
+          "away": "Utrecht",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "AZ",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "Cambuur",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "Fortuna Sittard",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "Go Ahead Eagles",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "Heerenveen",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "NEC",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "PEC Zwolle",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Utrecht",
+          "away": "PSV Eindhoven",
+          "score": "1:6",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "ADO Den Haag",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "Cambuur",
+          "score": "1:6",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "Feyenoord",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "Fortuna Sittard",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "Heerenveen",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "NEC",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Willem II",
+          "away": "PEC Zwolle",
+          "score": "1:1",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "Primeira Liga": {
@@ -1401,6 +4988,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "League One": {
@@ -1726,6 +5315,1545 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_One",
+      "undated_results": [
+        {
+          "home": "AFC Wimbledon",
+          "away": "Barnsley",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Blackpool",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Doncaster Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Luton Town",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Mansfield Town",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Milton Keynes Dons",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Oxford United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Reading",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Wigan Athletic",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "AFC Wimbledon",
+          "away": "Wycombe Wanderers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Blackpool",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Bromley",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Burton Albion",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Cambridge United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Huddersfield Town",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Leicester City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Milton Keynes Dons",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Oxford United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Sheffield Wednesday",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Stevenage",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Barnsley",
+          "away": "Wycombe Wanderers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Bradford City",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Bromley",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Burton Albion",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Leicester City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Luton Town",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Mansfield Town",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Milton Keynes Dons",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Peterborough United",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Plymouth Argyle",
+          "score": "2:4",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Wigan Athletic",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Blackpool",
+          "away": "Wycombe Wanderers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "AFC Wimbledon",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Barnsley",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Cambridge United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Doncaster Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Huddersfield Town",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Leyton Orient",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Mansfield Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Milton Keynes Dons",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Peterborough United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Stevenage",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bradford City",
+          "away": "Stockport County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "AFC Wimbledon",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Bradford City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Burton Albion",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Cambridge United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Huddersfield Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Leicester City",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Leyton Orient",
+          "score": "0:5",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Oxford United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Peterborough United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Bromley",
+          "away": "Wycombe Wanderers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "AFC Wimbledon",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Bradford City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Cambridge United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Huddersfield Town",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Leyton Orient",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Luton Town",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Mansfield Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Reading",
+          "score": "2:5",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Sheffield Wednesday",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Stevenage",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burton Albion",
+          "away": "Wigan Athletic",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "AFC Wimbledon",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Blackpool",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Doncaster Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Huddersfield Town",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Leicester City",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Plymouth Argyle",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Reading",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Stevenage",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Stockport County",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Wigan Athletic",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Cambridge United",
+          "away": "Wycombe Wanderers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Barnsley",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Bromley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Burton Albion",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Huddersfield Town",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Notts County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Oxford United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Plymouth Argyle",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Sheffield Wednesday",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Stockport County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Doncaster Rovers",
+          "away": "Wigan Athletic",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "AFC Wimbledon",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Blackpool",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Leicester City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Leyton Orient",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Luton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Notts County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Oxford United",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Peterborough United",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Sheffield Wednesday",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Stevenage",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Huddersfield Town",
+          "away": "Wigan Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "AFC Wimbledon",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Burton Albion",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Doncaster Rovers",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Mansfield Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Oxford United",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Peterborough United",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Plymouth Argyle",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Sheffield Wednesday",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Stevenage",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Leicester City",
+          "away": "Wigan Athletic",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "AFC Wimbledon",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Barnsley",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Blackpool",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Cambridge United",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Leicester City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Notts County",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Peterborough United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Plymouth Argyle",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Sheffield Wednesday",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Stevenage",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Leyton Orient",
+          "away": "Wycombe Wanderers",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Barnsley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Bradford City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Bromley",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Doncaster Rovers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Leicester City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Leyton Orient",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Notts County",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Oxford United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Stockport County",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Luton Town",
+          "away": "Wigan Athletic",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Barnsley",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Bromley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Doncaster Rovers",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Huddersfield Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Leyton Orient",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Luton Town",
+          "score": "5:2",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Milton Keynes Dons",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Notts County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Oxford United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Stockport County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Mansfield Town",
+          "away": "Wycombe Wanderers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Bromley",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Burton Albion",
+          "score": "6:2",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Cambridge United",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Doncaster Rovers",
+          "score": "6:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Huddersfield Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Leicester City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Leyton Orient",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Luton Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Notts County",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Peterborough United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Milton Keynes Dons",
+          "away": "Reading",
+          "score": "1:5",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "AFC Wimbledon",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Bradford City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Burton Albion",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Cambridge United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Leicester City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Oxford United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Plymouth Argyle",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Sheffield Wednesday",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Stevenage",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Notts County",
+          "away": "Stockport County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Blackpool",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Bradford City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Burton Albion",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Cambridge United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Milton Keynes Dons",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Plymouth Argyle",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Reading",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Sheffield Wednesday",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Stockport County",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Wigan Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Oxford United",
+          "away": "Wycombe Wanderers",
+          "score": "4:3",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Barnsley",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Burton Albion",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Cambridge United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Doncaster Rovers",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Luton Town",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Mansfield Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Notts County",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Oxford United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Sheffield Wednesday",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Stevenage",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Peterborough United",
+          "away": "Wycombe Wanderers",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "AFC Wimbledon",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Barnsley",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Bradford City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Bromley",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Burton Albion",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Huddersfield Town",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Mansfield Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Milton Keynes Dons",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Peterborough United",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Reading",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Plymouth Argyle",
+          "away": "Stockport County",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Barnsley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Blackpool",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Bradford City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Bromley",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Doncaster Rovers",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Leicester City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Leyton Orient",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Luton Town",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Mansfield Town",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Notts County",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Reading",
+          "away": "Peterborough United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "AFC Wimbledon",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Blackpool",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Bradford City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Bromley",
+          "score": "7:2",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Cambridge United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Luton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Mansfield Town",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Plymouth Argyle",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Reading",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Stockport County",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Sheffield Wednesday",
+          "away": "Wigan Athletic",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Blackpool",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Doncaster Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Luton Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Milton Keynes Dons",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Oxford United",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Plymouth Argyle",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Reading",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Sheffield Wednesday",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Stockport County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Stevenage",
+          "away": "Wigan Athletic",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "AFC Wimbledon",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Barnsley",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Blackpool",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Bromley",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Huddersfield Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Leicester City",
+          "score": "3:4",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Leyton Orient",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Milton Keynes Dons",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Peterborough United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Reading",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Stockport County",
+          "away": "Wycombe Wanderers",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Barnsley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Bromley",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Leyton Orient",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Mansfield Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Milton Keynes Dons",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Notts County",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Peterborough United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Plymouth Argyle",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Reading",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Stockport County",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Wigan Athletic",
+          "away": "Wycombe Wanderers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Bradford City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Burton Albion",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Doncaster Rovers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Luton Town",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Milton Keynes Dons",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Notts County",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Plymouth Argyle",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Reading",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Sheffield Wednesday",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Wycombe Wanderers",
+          "away": "Stevenage",
+          "score": "4:0",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "League Two": {
@@ -2051,6 +7179,1581 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_Two",
+      "undated_results": [
+        {
+          "home": "Accrington Stanley",
+          "away": "Cheltenham Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Chesterfield",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Colchester United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Crawley Town",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Crewe Alexandra",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Gillingham",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Grimsby Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Newport County",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Northampton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Rotherham United",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Accrington Stanley",
+          "away": "Salford City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Accrington Stanley",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Cheltenham Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Colchester United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Fleetwood Town",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Northampton Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Oldham Athletic",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Port Vale",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Rotherham United",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Salford City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "Swindon Town",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Barnet",
+          "away": "York City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Accrington Stanley",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Barnet",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Chesterfield",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Colchester United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Exeter City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Newport County",
+          "score": "5:3",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Rotherham United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Salford City",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Swindon Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Tranmere Rovers",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Bristol Rovers",
+          "away": "Walsall",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Bristol Rovers",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Chesterfield",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Crewe Alexandra",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Fleetwood Town",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Grimsby Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Newport County",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Port Vale",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Rochdale",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Rotherham United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "Salford City",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Cheltenham Town",
+          "away": "York City",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Barnet",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Colchester United",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Crewe Alexandra",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Exeter City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Fleetwood Town",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Gillingham",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Grimsby Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Northampton Town",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Shrewsbury Town",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "Tranmere Rovers",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Chesterfield",
+          "away": "York City",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Cheltenham Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Crawley Town",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Crewe Alexandra",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Exeter City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Fleetwood Town",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Gillingham",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Oldham Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Port Vale",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Rochdale",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "Walsall",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Colchester United",
+          "away": "York City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Barnet",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Bristol Rovers",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Cheltenham Town",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Chesterfield",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Crewe Alexandra",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Fleetwood Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Gillingham",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Newport County",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Port Vale",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Shrewsbury Town",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Crawley Town",
+          "away": "Tranmere Rovers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Barnet",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Bristol Rovers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Grimsby Town",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Newport County",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Northampton Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Rochdale",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Salford City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Shrewsbury Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Tranmere Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "Walsall",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Crewe Alexandra",
+          "away": "York City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Accrington Stanley",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Barnet",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Cheltenham Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Crawley Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Crewe Alexandra",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Fleetwood Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Newport County",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Rochdale",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Rotherham United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Tranmere Rovers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Exeter City",
+          "away": "Walsall",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Accrington Stanley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Bristol Rovers",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Crewe Alexandra",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Gillingham",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Oldham Athletic",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Rochdale",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Rotherham United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Shrewsbury Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Swindon Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Tranmere Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Fleetwood Town",
+          "away": "Walsall",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Barnet",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Bristol Rovers",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Cheltenham Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Crewe Alexandra",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Grimsby Town",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Newport County",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Northampton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Port Vale",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Swindon Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Tranmere Rovers",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Gillingham",
+          "away": "Walsall",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Barnet",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Bristol Rovers",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Colchester United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Crawley Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Exeter City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Fleetwood Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Northampton Town",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Oldham Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Rotherham United",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "Shrewsbury Town",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Grimsby Town",
+          "away": "York City",
+          "score": "5:2",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Chesterfield",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Colchester United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Fleetwood Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Grimsby Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Oldham Athletic",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Rochdale",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Shrewsbury Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Swindon Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Tranmere Rovers",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "Walsall",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Newport County",
+          "away": "York City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Cheltenham Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Colchester United",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Crawley Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Exeter City",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Fleetwood Town",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Newport County",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Oldham Athletic",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Rochdale",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Rotherham United",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Swindon Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Northampton Town",
+          "away": "Tranmere Rovers",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Accrington Stanley",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Bristol Rovers",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Cheltenham Town",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Chesterfield",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Crawley Town",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Exeter City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Gillingham",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Port Vale",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Salford City",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "Swindon Town",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Oldham Athletic",
+          "away": "York City",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Accrington Stanley",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Bristol Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Chesterfield",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Crewe Alexandra",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Exeter City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Grimsby Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Newport County",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Northampton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Rochdale",
+          "score": "4:2",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Rotherham United",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Port Vale",
+          "away": "Tranmere Rovers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Accrington Stanley",
+          "score": "0:5",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Barnet",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Bristol Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Crawley Town",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Gillingham",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Grimsby Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Oldham Athletic",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Salford City",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Shrewsbury Town",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "Swindon Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Rochdale",
+          "away": "York City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Chesterfield",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Crewe Alexandra",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Gillingham",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Newport County",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Oldham Athletic",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Rochdale",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Salford City",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Shrewsbury Town",
+          "score": "3:3",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "Walsall",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Rotherham United",
+          "away": "York City",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Chesterfield",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Colchester United",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Crawley Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Exeter City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Fleetwood Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Gillingham",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Grimsby Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Newport County",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Northampton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Port Vale",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Salford City",
+          "away": "Swindon Town",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Barnet",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Bristol Rovers",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Cheltenham Town",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Colchester United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Exeter City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Gillingham",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Northampton Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Oldham Athletic",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Port Vale",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Salford City",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Shrewsbury Town",
+          "away": "Swindon Town",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Accrington Stanley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Cheltenham Town",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Chesterfield",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Colchester United",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Crewe Alexandra",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Exeter City",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Grimsby Town",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Port Vale",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Rotherham United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Tranmere Rovers",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Swindon Town",
+          "away": "Walsall",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Accrington Stanley",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Barnet",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Cheltenham Town",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Colchester United",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Oldham Athletic",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Rochdale",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Rotherham United",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Salford City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Shrewsbury Town",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "Walsall",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Tranmere Rovers",
+          "away": "York City",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Accrington Stanley",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Chesterfield",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Crawley Town",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Grimsby Town",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Northampton Town",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Oldham Athletic",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Port Vale",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Rochdale",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Salford City",
+          "score": "2:4",
+          "date": null
+        },
+        {
+          "home": "Walsall",
+          "away": "Shrewsbury Town",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Accrington Stanley",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Bristol Rovers",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Crawley Town",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Exeter City",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Fleetwood Town",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Gillingham",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Northampton Town",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Port Vale",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Shrewsbury Town",
+          "score": "4:1",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Swindon Town",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "York City",
+          "away": "Walsall",
+          "score": "0:0",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "2. Bundesliga": {
@@ -2063,6 +8766,8 @@
       "standings": [],
       "table_checked": null,
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_2._Bundesliga",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "unavailable"
     },
     "Segunda División": {
@@ -2362,6 +9067,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Segunda_Divisi%C3%B3n",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Serie B": {
@@ -2635,6 +9342,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_B",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Ligue 2": {
@@ -2882,6 +9591,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_2",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Austrian Bundesliga": {
@@ -3051,6 +9762,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Bundesliga",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Austrian 2. Liga": {
@@ -3272,6 +9985,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Second_League",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Belgian Pro League": {
@@ -3519,6 +10234,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Greek Super League": {
@@ -3714,6 +10431,579 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Super_League_Greece",
+      "undated_results": [
+        {
+          "home": "A.E. Kifisia",
+          "away": "AEK Athens",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Aris",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Atromitos",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Kalamata",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Levadiakos",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "OFI",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Olympiacos",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "A.E. Kifisia",
+          "away": "Panetolikos",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "Aris",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "Levadiakos",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "OFI",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "PAOK",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "Panetolikos",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "AEK Athens",
+          "away": "Volos",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "AEK Athens",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "Atromitos",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "OFI",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "Olympiacos",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "Panetolikos",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Aris",
+          "away": "Volos",
+          "score": "3:2",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "A.E. Kifisia",
+          "score": "1:4",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "AEK Athens",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "Aris",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "Atromitos",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "Kalamata",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "Levadiakos",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "Olympiacos",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Asteras Tripolis",
+          "away": "PAOK",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "A.E. Kifisia",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "AEK Athens",
+          "score": "0:3",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "Kalamata",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "Olympiacos",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "PAOK",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "Panathinaikos",
+          "score": "0:4",
+          "date": null
+        },
+        {
+          "home": "Atromitos",
+          "away": "Volos",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "A.E. Kifisia",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "Aris",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "Atromitos",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "Levadiakos",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "Panathinaikos",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Iraklis",
+          "away": "Panetolikos",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "AEK Athens",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "Aris",
+          "score": "2:3",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "Levadiakos",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "OFI",
+          "score": "4:3",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "Panathinaikos",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "Panetolikos",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Kalamata",
+          "away": "Volos",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Aris",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Asteras Tripolis",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Atromitos",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Olympiacos",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Panathinaikos",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Panetolikos",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Levadiakos",
+          "away": "Volos",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "A.E. Kifisia",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "Asteras Tripolis",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "Atromitos",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "Kalamata",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "Levadiakos",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "PAOK",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "OFI",
+          "away": "Volos",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "AEK Athens",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "Atromitos",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "Kalamata",
+          "score": "5:0",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "OFI",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "PAOK",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "Panathinaikos",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Olympiacos",
+          "away": "Panetolikos",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "A.E. Kifisia",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Aris",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Asteras Tripolis",
+          "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Kalamata",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Levadiakos",
+          "score": "4:0",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Panathinaikos",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "PAOK",
+          "away": "Volos",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "A.E. Kifisia",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "AEK Athens",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Aris",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Asteras Tripolis",
+          "score": "5:1",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "OFI",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "PAOK",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Panathinaikos",
+          "away": "Panetolikos",
+          "score": "3:0",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "Asteras Tripolis",
+          "score": "3:1",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "Kalamata",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "OFI",
+          "score": "0:1",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "Olympiacos",
+          "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "PAOK",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Panetolikos",
+          "away": "Volos",
+          "score": "1:0",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "A.E. Kifisia",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "AEK Athens",
+          "score": "1:2",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "Asteras Tripolis",
+          "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "Levadiakos",
+          "score": "2:2",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "Olympiacos",
+          "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Volos",
+          "away": "Panathinaikos",
+          "score": "0:1",
+          "date": null
+        }
+      ],
+      "grid_checked": "2026-12-30",
       "table_state": "ok"
     },
     "Scottish Premiership": {
@@ -3883,6 +11173,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Scottish_Premiership",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     },
     "Süper Lig": {
@@ -4130,6 +11422,8 @@
       ],
       "table_checked": "2026-12-30",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig",
+      "undated_results": [],
+      "grid_checked": null,
       "table_state": "ok"
     }
   },
