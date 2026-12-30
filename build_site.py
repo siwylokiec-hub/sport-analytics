@@ -21,6 +21,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("sports_coverage.html", "sports_coverage.html", "🏀🏒 Baza NBA / NHL"),
     ("triangles.html", "triangles.html", "🔺 Trójkąty"),
     ("trends.html", "trends.html", "📈 Laboratorium statystyk"),
     ("football_coverage.html", "football_coverage.html", "⚽ Baza lig i kompletność"),
@@ -37,6 +38,7 @@ PAGES = [
 
 ASSETS = [
     "triangles.js",
+    "country_filter.js",
     "trends.js",
     "trend_core.js",
     "volleyball_stats.json",
@@ -168,6 +170,8 @@ def navigation(current):
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main, "Profile i porównywarka"), (archive, "Archiwum"), (f"trends.html?sport={sport}", "Laboratorium statystyk")]
+    if sport == "football":links.append(("triangles.html?tab=matches","Baza wszystkich lig"))
+    if sport in ("nba","nhl"):links.append((f"sports_coverage.html?sport={sport}","Kompletność archiwum"))
     if sport != "tennis":
         links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
                       (f"leagues.html?sport={sport}", "Ligi i drużyny")])
@@ -299,6 +303,8 @@ def inject(html, page):
     if page in ("match_center.html", "leagues.html", "daily_picks.html"):
         html = html.replace("<script>", '<script src="./sport_context.js"></script>\n<script>', 1)
 
+    if page not in ("triangles.html","sports_coverage.html"):
+        html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     return html
 
 
@@ -381,7 +387,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.0: pakiet gotowy.")
+    print("Sport Analytics 3.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":

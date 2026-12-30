@@ -51,8 +51,6 @@ SOURCE = {
 def download(file_id, limit, checksum=None):
 
     urls = [
-        f"https://api.figshare.com/v2/file/download/{file_id}?download=1",
-        f"https://api.figshare.com/v2/file/download/{file_id}?download=1&v=1",
         f"https://ndownloader.figshare.com/files/{file_id}?download=1",
         f"https://ndownloader.figshare.com/files/{file_id}",
     ]

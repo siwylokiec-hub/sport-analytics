@@ -22,6 +22,8 @@ OL_LEAGUES = {
 SPORTS = ("football", "nba", "nhl", "dart")
 HISTORY_DAYS = 7 * 366
 HISTORY_SEASONS = 7
+NHL_HISTORY_DAYS = 14 * 366
+NBA_HISTORY_DAYS = 17 * 366
 
 
 def load(p):
@@ -84,7 +86,8 @@ def archive_merge(old, new, today):
         ):
             continue
 
-        if not start <= base.iso_day(r["date"]) <= today:
+        sport_start=today-timedelta(days=NBA_HISTORY_DAYS if r.get("league")=="NBA" else NHL_HISTORY_DAYS if r.get("league")=="NHL" else HISTORY_DAYS)
+        if not sport_start <= base.iso_day(r["date"]) <= today:
             continue
 
         k = archive_key(r)
@@ -600,6 +603,7 @@ def run(root=ROOT, today=None, dl=None):
                     f"NBA {yr}: {str(e)[:120]}"
                 )
 
+        base.in_window = lambda d,t: t-timedelta(days=NHL_HISTORY_DAYS)<=base.iso_day(d)<=t
         try:
 
             fresh["nhl"].extend(

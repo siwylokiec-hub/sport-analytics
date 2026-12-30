@@ -87,6 +87,9 @@ def unique(rows):
         if len({r["score"] for r in group})!=1:continue
         row=dict(group[0]);ht={r["half_time"] for r in group if r["half_time"]}
         row["half_time"]=next(iter(ht)) if len(ht)==1 else ""
+        for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+            vals=[r[f] for r in group if r.get(f)]
+            if vals and all(v==vals[0] for v in vals):row[f]=vals[0]
         out.append(row)
     return out
 def collect(root,output,today):
@@ -103,18 +106,27 @@ def collect(root,output,today):
         if not row:continue
         matches=index.get((row["league"],row["date"],row["home_id"],row["away_id"]),[])
         if len(matches)==1 and matches[0].get("score")==row["score"]:
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source"):
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
                 if matches[0].get(f):row[f]=matches[0][f]
         rows.append(row)
-    # Choose one primary source per entire league/season. This avoids
-    # name/date alias collisions; enrich only exact identities and FT scores.
+    from football_deep import caches
     cache=read(root/"triangle_source_cache.json")
     groups=defaultdict(lambda:defaultdict(list))
-    for src,rr in (("core",rows),("devetak",cache.get("devetak",{}).get("rows",[])),("crawford",cache.get("crawford",{}).get("rows",[]))):
+    all_sources=[("core",rows),("devetak",cache.get("devetak",{}).get("rows",[])),("crawford",cache.get("crawford",{}).get("rows",[]))]
+    source_status={k:{"checked":v.get("checked"),"rows":len(v.get("rows",[]))} for k,v in cache.items()}
+    new_fixtures=[]
+    for name,p in caches(root):
+        all_sources.append((name,p.get("rows",[])))
+        if p.get("goals"):all_sources.append((name+"-goals",p["goals"]))
+        source_status[name]={"checked":p.get("checked"),"rows":len(p.get("rows",[])),"goal_records":len(p.get("goals",[])),"fixtures":len(p.get("fixtures",[]))}
+        new_fixtures.extend(p.get("fixtures",[]))
+    for src,rr in all_sources:
         for r in rr:groups[(r["league"],r["season"])][src].append(r)
     result=[]
     for group,sources in groups.items():
-        prim=max(sources,key=lambda k:(len(sources[k]),k=="core",k=="devetak"))
+        # A goal-only file excludes 0–0s and cannot define the denominator.
+        full=[k for k in sources if not k.endswith("-goals")]
+        prim=max(full or list(sources),key=lambda k:(len({identity(r) for r in sources[k]}),k=="core",k=="devetak"))
         second=defaultdict(list)
         for k,rr in sources.items():
             if k!=prim:
@@ -124,13 +136,21 @@ def collect(root,output,today):
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
             r["half_time"]=next(iter(hts)) if len(hts)==1 else ""
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source"):
-                vals=[x[f] for x in exact if x.get(f)]
-                if vals and not r.get(f) and all(v==vals[0] for v in vals):r[f]=vals[0]
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+                vals=[x[f] for x in [r]+exact if x.get(f)]
+                if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
+                elif vals:r.pop(f,None)
+            if r.get("goal_events") and r.get("goals_complete"):
+                r["detail_source"]=next((x.get("source") for x in exact if x.get("goal_events")==r["goal_events"]),r.get("detail_source") or r["source"])
             result.append(r)
-    fixtures=[]
-    for r in core.get("fixtures",[]):
+    # Combine only dated upcoming fixtures, with a single identity per pair/date.
+    seen=set();fixtures=[]
+    finished={(r["league"],r["date"],r["home_id"],r["away_id"]) for r in result}
+    for r in [*core.get("fixtures",[]),*new_fixtures]:
         d=day(r.get("date"))
-        if d and 0<=(d-today).days<14:
-            fixtures.append(dict(r,season=season(d),home_id=clubkey(r["home"]),away_id=clubkey(r["away"])))
-    return sorted(result,key=lambda r:(r["date"],identity(r))),fixtures,{k:{"checked":v.get("checked"),"rows":len(v.get("rows",[]))} for k,v in cache.items()}
+        if not d or not 0<=(d-today).days<14:continue
+        f=dict(r,season=r.get("season") or season(d),home_id=clubkey(r["home"]),away_id=clubkey(r["away"]))
+        k=(f["league"],f["date"],f["home_id"],f["away_id"])
+        if k not in seen and k not in finished:
+            seen.add(k);fixtures.append(f)
+    return sorted(result,key=lambda r:(r["date"],identity(r))),sorted(fixtures,key=lambda r:(r["date"],r["league"],r["home"])),source_status

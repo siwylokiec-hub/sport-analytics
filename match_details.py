@@ -60,6 +60,10 @@ def detail(r):
                 row["stats_home"]={"first_half_goals":a,"second_half_goals":score[0]-a}
                 row["stats_away"]={"first_half_goals":c,"second_half_goals":score[1]-c}
         except (ValueError,TypeError,AttributeError):pass
+    if sport in ("nba","nhl"):
+        for side in ("home","away"):
+            if isinstance(r.get("stats_"+side),dict):row["stats_"+side].update(r["stats_"+side])
+        if r.get("detail_source"):row["detail_source"]=r["detail_source"]
     if r.get("avg_home") is not None or r.get("avg_away") is not None:
         for side in ("home","away"):
             v=number(r.get("avg_"+side))
@@ -97,7 +101,7 @@ def nhl_boxes(blob,known,today):
     groups=defaultdict(list)
     for r in table.to_pylist():
         d=b.iso_day(r["game_date"])
-        if today-h.timedelta(days=h.HISTORY_DAYS)<=d<=today:
+        if today-h.timedelta(days=h.NHL_HISTORY_DAYS)<=d<=today:
             groups[str(r["game_id"])].append(r)
     out={}
     lookup={(r["date"],r["home"],r["away"]):r for r in known}
@@ -194,7 +198,7 @@ def run(root=ROOT,today=None,dl=None):
         for r in data[sport]:
             p=previous.get(key(r))
             if p and p.get("detail_source"):
-                for side in ("home","away"):r["stats_"+side]=p["stats_"+side]
+                for side in ("home","away"):r["stats_"+side]={**p["stats_"+side],**r["stats_"+side]}
                 r["detail_source"]=p["detail_source"]
     lookup={s:{key(r):r for r in data[s]} for s in ("nba","nhl")}
     season=b.season_start(today)

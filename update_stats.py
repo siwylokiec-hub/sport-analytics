@@ -39,6 +39,9 @@ FOOT_LEAGUES = {
 }
 
 NBA_TEAMS = {
+    "New Jersey Nets": "NJN|New Jersey",
+    "Charlotte Bobcats": "CHA Bobcats|Charlotte Bobcats",
+    "New Orleans Hornets": "NOH|New Orleans Hornets",
     "Atlanta Hawks": "ATL|Atlanta",
     "Boston Celtics": "BOS|Boston",
     "Brooklyn Nets": "BKN|BRK|Brooklyn",
@@ -72,6 +75,8 @@ NBA_TEAMS = {
 }
 
 NHL_TEAMS = {
+    "Arizona Coyotes": "ARI|Arizona",
+    "Phoenix Coyotes": "PHX|Phoenix",
     "Anaheim Ducks": "ANA|Anaheim",
     "Boston Bruins": "BOS|Boston",
     "Buffalo Sabres": "BUF|Buffalo",
@@ -154,6 +159,8 @@ class Downloader:
         self.wiki_failures = 0
 
     def raw(self, url, max_bytes=25_000_000):
+        if __import__("os").environ.get("SPORT_STATIC_ONLY")=="1" and __import__("urllib.parse",fromlist=["urlsplit"]).urlsplit(url).hostname=="api.openligadb.de":
+            raise ValueError("Static-only mode: retained historical OpenLigaDB cache, no API requests")
         req = urllib.request.Request(
             url,
             headers={

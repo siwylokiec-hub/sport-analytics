@@ -7,6 +7,8 @@ from zoneinfo import ZoneInfo
 from pathlib import Path
 from htft_data import pair, valid_ht
 from triangle_sources import collect, refresh, save, read, CREDITS, identity
+from league_catalog import country_for
+from football_deep import CREDITS as DEEP_CREDITS
 ROOT=Path(__file__).resolve().parent
 FEATURES=["form_home","form_away","h2h","month","near_date","annual","referee","round","triangle"]
 TARGETS=("HTFT","WFB")
@@ -43,13 +45,14 @@ def labels(r):
     wfb="" if win is None else None if first is None else "" if win==first else ("2/1" if win==0 else "1/2")
     return {"HTFT":htlabel,"WFB":wfb}
 def edge(r):
+    if r.get("season_known") is False:return None
     labs=r["labels"]
     kinds=[t for t in TARGETS if labs[t]]
     if not kinds:return None
     winner,loser=(r["home_id"],r["away_id"]) if labs[kinds[0]]=="2/1" else (r["away_id"],r["home_id"])
     return winner,loser,kinds
 def compact(r):
-    return {k:r.get(k) for k in ("date","home","away","score","half_time","labels","source")}
+    return {k:r.get(k) for k in ("date","home","away","score","half_time","labels","source","detail_source","round","referee","stats_home","stats_away","season_known","partial_goal_only")}
 def paths(graph,winner,loser):
     # Existing loser -> third -> winner; fixture winner -> loser closes it.
     for middle in graph.get(loser,{}):
@@ -75,13 +78,13 @@ def cycles_and_graph(rows):
                 # chronological closure; ordering of first two edges is
                 # explicitly recorded (both existed before closure).
                 if a["date"]==b["date"]:continue
-                cycles.append({"league":r["league"],"season":r["season"],"types":classify([a,b,r]),"chain":[l,middle,w,l],"games":[compact(a),compact(b),compact(r)],"closed":r["date"],"first_two_chronological":a["date"]<b["date"]})
+                cycles.append({"league":r["league"],"season":r["season"],"types":classify([a,b,r]),"chain":[l,middle,w,l],"chain_names":[a["home"] if a["home_id"]==l else a["away"],a["home"] if a["home_id"]==middle else a["away"],r["home"] if r["home_id"]==w else r["away"],a["home"] if a["home_id"]==l else a["away"]],"games":[compact(a),compact(b),compact(r)],"closed":r["date"],"first_two_chronological":a["date"]<b["date"]})
         for r in dayrows:
             e=edge(r)
             if e:graph[(r["league"],r["season"])][e[0]][e[1]].append(r)
     return cycles,graph
 def rates(rows):
-    result={"total":len(rows)}
+    result={"total":len(rows),"goals":sum(sum(pair(r["score"]) or (0,0)) for r in rows),"both_score":sum(bool(a and b) for r in rows if (p:=pair(r["score"])) for a,b in [p]),"complete_matches":sum(not r.get("partial_goal_only") for r in rows)}
     for t in TARGETS:
         values=[r["labels"][t] for r in rows if r["labels"][t] is not None]
         result[t]={"n":len(values),"hits":sum(bool(v) for v in values),"1/2":values.count("1/2"),"2/1":values.count("2/1")}
@@ -98,7 +101,8 @@ def model_features(rows,fixtures):
     lc=defaultdict(Counter)
     def features(r,t):
         league=r["league"];h,a=r["home_id"],r["away_id"];d=date.fromisoformat(r["date"])
-        counts=lc[(league,t)];n=counts["n"]
+        counts=lc[(league,r["season"],t)] if t=="WFB" else lc[(league,t)];n=counts["n"]
+        if r.get("season_known") is False or r.get("partial_goal_only"):return None
         if n<50 or (t=="WFB" and n/max(1,counts["total"])<.98):return None
         base=(counts["hit"]+.5)/(n+1)
         home,hn=sample_rate(teams[(league,h)],t,base);away,an=sample_rate(teams[(league,a)],t,base)
@@ -118,9 +122,10 @@ def model_features(rows,fixtures):
         x=[v-base for v in vals[:-1]]+[vals[-1]]
         return {"x":x,"base":base,"n":n,"form":[hn,an],"triangle":pth}
     def ingest(r):
+        if r.get("season_known") is False or r.get("partial_goal_only"):return
         league=r["league"];h,a=r["home_id"],r["away_id"];d=date.fromisoformat(r["date"])
         for t in TARGETS:
-            c=lc[(league,t)];c["total"]+=1
+            c=lc[(league,r["season"],t)] if t=="WFB" else lc[(league,t)];c["total"]+=1
             if r["labels"][t] is not None:
                 c["n"]+=1;c["hit"]+=bool(r["labels"][t])
         teams[(league,h)].append(r);teams[(league,a)].append(r)
@@ -133,7 +138,7 @@ def model_features(rows,fixtures):
         rr=list(rr)
         for r in rr:
             for t in TARGETS:
-                if r["labels"][t] is None:continue
+                if r.get("partial_goal_only") or r["labels"][t] is None:continue
                 f=features(r,t)
                 if f:data[t].append((d,f,int(bool(r["labels"][t]))))
         for r in rr:ingest(r)
@@ -177,8 +182,21 @@ def evaluate(data):
     for i,name in enumerate(FEATURES):
         reduced=[j for j in cols if j!=i]
         criteria[name]={"coefficient":weights[i],"brier_without":brier(fit(train,reduced),reduced),"single_brier":brier(fit(train,[i]),[i])}
-    return {"active":score<baseline,"n":len(data),"train":len(train),"test":len(test),"test_from":cutoff,"test_hits":sum(y for _,_,y in test),
-            "brier":score,"baseline_brier":baseline,"criteria":criteria,"weights":weights,"reason":"Model eksperymentalny; próba chronologiczna." if score<baseline else "Brak poprawy względem średniej ligowej."}
+    # Paired, day-block bootstrap; require both meaningful relative gain
+    # and positive lower bound. Tiny differences are not evidence of improvement.
+    import numpy as np
+    by_day=defaultdict(list)
+    for d,f,y in test:by_day[d].append((f["base"]-y)**2-(prob(f,weights,cols)-y)**2)
+    arr=np.array([[sum(v),len(v)] for v in by_day.values()],dtype=float)
+    rng=np.random.default_rng(31)
+    samples=[]
+    for _ in range(500):
+        block=arr[rng.integers(len(arr),size=len(arr))].sum(axis=0)
+        samples.append(float(block[0]/block[1]))
+    lower=float(np.quantile(samples,.025));gain=(baseline-score)/baseline if baseline else 0
+    active=gain>=.001 and lower>0
+    return {"active":active,"relative_gain":gain,"gain_ci_low":lower,"n":len(data),"train":len(train),"test":len(test),"test_from":cutoff,"test_hits":sum(y for _,_,y in test),
+            "brier":score,"baseline_brier":baseline,"criteria":criteria,"weights":weights,"reason":"Model eksperymentalny; poprawa w chronologicznej próbie." if active else "Brak dostatecznie wiarygodnej poprawy względem średniej ligowej."}
 def journal(root,preds,rows,today):
     p=root/"triangle_journal.json";db=read(p);entries=db.get("entries",{})
     look={identity(r):r for r in rows}
@@ -211,10 +229,11 @@ def build(root,output,today=None):
         p["models"]=models
     archive=journal(root,preds,rows,today)
     report_path=root/"triangle_backtests.json"; report_history=read(report_path)
-    report_history.setdefault(str(today),reports);save(report_path,report_history)
+    report_history.setdefault(str(today)+" · 3.1",reports);save(report_path,report_history)
     folder=output/"triangle_data";folder.mkdir()
     leagues=defaultdict(list);cl=defaultdict(list)
     for r in rows:leagues[r["league"]].append(r)
+    for r in fixtures:leagues.setdefault(r["league"],[])
     for c in cycles:cl[c["league"]].append(c)
     index=[]
     for league,rr in sorted(leagues.items()):
@@ -225,10 +244,17 @@ def build(root,output,today=None):
             years[r["season"]].append(r);months[r["date"][5:7]].append(r)
             if r.get("referee"):refs[r["referee"]].append(r)
             if r.get("round"):rounds[str(r["round"])].append(r)
-        prof=[{"id":team,"name":next(r["home"] if r["home_id"]==team else r["away"] for r in reversed(g)),"all":rates(g),"last15":rates(g[-15:]),"last20":rates(g[-20:])} for team,g in teams.items()]
+        def team_rates(team,g):
+            totals=rates(g);scores=[(r["score"],r["home_id"]==team) for r in g if not r.get("partial_goal_only")]
+            ss=[p if home else p[::-1] for v,home in scores if (p:=pair(v))]
+            totals.update(wins=sum(a>b for a,b in ss),draws=sum(a==b for a,b in ss),losses=sum(a<b for a,b in ss),goals_for=sum(a for a,b in ss),goals_against=sum(b for a,b in ss))
+            return totals
+        prof=[{"id":team,"name":next(r["home"] if r["home_id"]==team else r["away"] for r in reversed(g)),"all":team_rates(team,g),"last15":team_rates(team,g[-15:]),"last20":team_rates(team,g[-20:])} for team,g in teams.items()]
         save(folder/(key+".json"),{"league":league,"teams":sorted(prof,key=lambda x:x["name"]),"cycles":cl[league],"years":{k:rates(v) for k,v in years.items()},"months":{k:rates(v) for k,v in months.items()},"referees":{k:rates(v) for k,v in refs.items()},"rounds":{k:rates(v) for k,v in rounds.items()},"matches":[{**compact(r),"home_id":r["home_id"],"away_id":r["away_id"],"season":r["season"]} for r in rr]})
-        index.append({"league":league,"id":key,"first":rr[0]["date"],"last":rr[-1]["date"],"counts":rates(rr),"cycles":len(cl[league])})
-    save(folder/"index.json",{"checked":str(today),"counts":rates(rows),"leagues":index,"cycles":len(cycles),"source_status":sources,"credits":CREDITS,"reports":reports,"report_history":report_history,"fixtures":preds,"journal":archive})
+        index.append({"league":league,"country":country_for(league),"id":key,"first":rr[0]["date"] if rr else None,"last":rr[-1]["date"] if rr else None,"counts":rates(rr),"cycles":len(cl[league]),"fixtures":sum(f["league"]==league for f in fixtures)})
+    save(folder/"index.json",{"checked":str(today),"counts":rates(rows),"leagues":index,"cycles":len(cycles),"source_status":sources,"credits":CREDITS+DEEP_CREDITS,"reports":reports,"report_history":report_history,"fixtures":preds,"journal":archive})
+    from sports_coverage import build as coverage_build
+    coverage_build(root,output,today)
     print("Triangle lab:",len(rows),"matches",len(index),"leagues",len(cycles),"cycles",len(fixtures),"future fixtures")
 if __name__=="__main__":
     refresh(ROOT,datetime.now(ZoneInfo("Europe/Warsaw")).date())
