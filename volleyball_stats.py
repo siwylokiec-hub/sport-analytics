@@ -55,6 +55,54 @@ def parse_matches(blob,today,year):
         except (ValueError,KeyError):continue
     return [r for r in out.values() if r is not None]
 
+def profiles(standing, matches):
+    out=[]
+    for row in standing:
+        n=row["played"];sets=row["sets_for"]+row["sets_against"]
+        def per(v):return round(v/n,2) if n and v is not None else None
+        name=row["team"]
+        match_rows=[r for r in matches if r.get("status")=="FT" and name in (r["home"],r["away"])]
+        r={**row,"league_points_per_match":per(row["points"]),"sets_for_avg":per(row["sets_for"]),
+           "sets_against_avg":per(row["sets_against"]),"sets_total_avg":per(sets),
+           "set_win_pct":round(100*row["sets_for"]/sets,1) if sets else None,
+           "points_for_avg":per(row.get("points_for")),"points_against_avg":per(row.get("points_against")),
+           "point_diff_avg":per(row["points_for"]-row["points_against"]) if "points_for" in row and "points_against" in row else None,
+           "set_diff":row["sets_for"]-row["sets_against"],"known_matches":len(match_rows)}
+        for label,venue in (("home","home"),("away","away")):
+            g=[m for m in match_rows if m[venue]==name]
+            if g:
+                scores=[tuple(map(int,m["score"].split(":"))) for m in g]
+                gf=[a if venue=="home" else c for a,c in scores];ga=[c if venue=="home" else a for a,c in scores]
+                r[label]={"n":len(g),"wins":sum(x>y for x,y in zip(gf,ga)),"sets_for_avg":round(sum(gf)/len(g),2),"sets_against_avg":round(sum(ga)/len(g),2),"five_set_pct":round(100*sum(x+y==5 for x,y in zip(gf,ga))/len(g),1)}
+        out.append(r)
+    return out
+
+def parse_grid(blob,standing):
+    # Only use matrices whose complete row and column labels identify every team.
+    names={b.norm(r["team"]):r["team"] for r in standing};n=len(names)
+    if n<10:return []
+    def team(cell):
+        candidates=[b.clean_cell(cell),*cell.xpath(".//a/@title")]
+        resolved={names[b.norm(x)] for x in candidates if b.norm(x) in names}
+        return next(iter(resolved)) if len(resolved)==1 else None
+    for table in html.fromstring(blob).xpath("//table"):
+        cells=[r.xpath("./th|./td") for r in table.xpath("./tr|./tbody/tr|./thead/tr")]
+        for i,header in enumerate(cells):
+            if len(header)!=n+1:continue
+            columns=[team(c) for c in header[1:]]
+            if None in columns or len(set(columns))!=n:continue
+            found=[];seen=set()
+            for row in cells[i+1:]:
+                if len(row)!=n+1:continue
+                home=team(row[0])
+                if not home or home in seen:continue
+                seen.add(home)
+                for away,cell in zip(columns,row[1:]):
+                    sc=valid_set_score(b.clean_cell(cell))
+                    if sc and home!=away:found.append({"date":None,"home":home,"away":away,"score":sc,"status":"FT","date_basis":"unknown"})
+            if len(seen)==n and found:return found
+    return []
+
 def run(root=ROOT,today=None,dl=None):
     today=today or datetime.now(ZoneInfo('Europe/Warsaw')).date()
     dl=dl or b.Downloader()
@@ -63,13 +111,14 @@ def run(root=ROOT,today=None,dl=None):
     for yr in range(year-5,year+1):
         key=b.season_label(yr)
         previous=seasons.get(key,{})
-        if yr<year and previous.get('standings') and previous.get('checked_at','')>= (today-h.timedelta(days=30)).isoformat():continue
+        if yr<year and previous.get('profiles') and previous.get('checked_at','')>= (today-h.timedelta(days=30)).isoformat():continue
         name='Tauron Liga' if yr>=2026 else 'PlusLiga'
         url=b.wiki_url(f'{yr}–{str(yr+1)[-2:]} {name}')
         try:
             blob=dl.wiki(url)
             standings=parse_standings(blob)
             matches=parse_matches(blob,today,yr)
+            grid=parse_grid(blob,standings)
             if previous.get('standings') and len(standings)<len(previous['standings']):
                 raise ValueError('Niepełna tabela')
             if previous.get('standings') and sum(r['played'] for r in standings)<sum(r['played'] for r in previous['standings']):
@@ -85,11 +134,16 @@ def run(root=ROOT,today=None,dl=None):
                         continue
                 merged[k]=row
             seasons[key]={'standings':standings,'matches':sorted(merged.values(),key=lambda r:r['date']),
-                'source':url,'checked_at':today.isoformat(),'league':name}
+                'source':url,'checked_at':today.isoformat(),'league':name,'undated_matches':grid or previous.get('undated_matches',[])}
             reports.append({'season':key,'status':'ok'})
         except Exception as exc:
             reports.append({'season':key,'status':'unavailable','error':str(exc)[:180]})
             print(f'::warning::Volleyball {key}: {exc}')
+    for item in seasons.values():
+        dated=item.get("matches",[])
+        pairs={(m["home"],m["away"]) for m in dated if m.get("status") in ("FT","CONFLICT")}
+        undated=[m for m in item.get("undated_matches",[]) if (m["home"],m["away"]) not in pairs]
+        item["profiles"]=profiles(item.get("standings",[]),dated+undated)
     h.save(path,{'current_season':b.season_label(year),'checked_at':today.isoformat(),'seasons':seasons,
         'reports':reports,'license':'CC BY-SA 4.0','license_url':'https://creativecommons.org/licenses/by-sa/4.0/',
         'note':'Wikipedia contributors; extracted and normalized regular-season statistics; match dates only when explicitly available.'})

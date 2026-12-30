@@ -139,6 +139,13 @@ def combine(sport, groups):
 
                 continue
 
+            if a and c and a == c:
+                for field in ("half_time","goal_minutes","supplement_source","supplement_license","attribution"):
+                    if r.get(field) and not p.get(field):
+                        p[field]=r[field]
+                    elif p.get(field) and not r.get(field):
+                        r[field]=p[field]
+
             if c and (
                 not a
                 or source in ("OpenLigaDB", "La Liga")

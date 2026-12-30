@@ -13,6 +13,7 @@ OL_BASE = "https://api.openligadb.de/getmatchdata"
 
 OL_LEAGUES = {
     "bl1": "Bundesliga",
+    "bl2": "2. Bundesliga",
     "pl": "Premier League",
     "ere": "Eredivisie",
     "ucl": "Champions League"

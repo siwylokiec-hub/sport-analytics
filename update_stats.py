@@ -362,6 +362,23 @@ def get_football(dl, today):
             except Exception as e:
                 errors.append(f"{code}: {str(e)[:150]}")
 
+    # OpenLigaDB supplies 2. Bundesliga when OpenFootball has no current file.
+    try:
+        import history_stats as hist
+        y=season_start(today)
+        url=f"{hist.OL_BASE}/bl2/{y}"
+        blob=dl.raw(url)
+        rows=[r for r in hist.ol_rows(blob,url,"2. Bundesliga",today) if in_window(r["date"],today)]
+        for m in json.loads(blob):
+            if m.get("leagueShortcut") not in (None,"bl2") or m.get("matchIsFinished") is not False:continue
+            d=iso_day(m["matchDateTime"])
+            if not today<=d<=today+timedelta(days=6):continue
+            rows.append(record("football",d,m["team1"]["teamName"],m["team2"]["teamName"],"","NS",url,"ODbL 1.0",league="2. Bundesliga",kickoff_utc=m.get("matchDateTimeUTC"),date_basis="league-local"))
+        # Avoid mixing inconsistent naming from two schedule providers.
+        if rows and not any(r["league"]=="2. Bundesliga" for r in out):
+            out.extend(rows);ok+=1
+    except Exception as e:
+        errors.append("OpenLigaDB bl2: "+str(e)[:120])
     return out, ok, errors
 
 

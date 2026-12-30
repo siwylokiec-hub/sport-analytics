@@ -22,11 +22,16 @@ function openMatch(r){
   if(r.half_time)box.append(el("p","Do przerwy: "+r.half_time));
   const info=[r.venue?"Stadion: "+r.venue:null,r.city?"Miasto: "+r.city:null,r.attendance?"Frekwencja: "+fmt(r.attendance):null,r.round?"Kolejka: "+r.round:null].filter(Boolean);
   if(info.length)box.append(el("p",info.join(" · ")));
+  if(r.goal_minutes?.length&&!r.goal_events?.length)box.append(el("p","Minuty bramek (obie drużyny): "+r.goal_minutes.join(", ")));
+  if(r.supplement_source){const p=el("p");p.append(link(r.supplement_source,"Źródło dodatkowych danych · "+(r.supplement_license||"")));box.append(p);}
   if(r.goal_events?.length){box.append(el("p","Bramki"+(r.goals_complete?"":" · niepełna lista")));for(const g of r.goal_events)box.append(el("p",(g.minute?g.minute+"′ · ":"")+g.score+" · "+(g.scorer||"Strzelec nieznany")+(g.penalty?" · karny":"")+(g.own_goal?" · samobój":"")));}
+  if(r.referee)box.append(el("p","Sędzia: "+r.referee));
+  if(r.scorer_list?.length&&!r.goal_events?.length){for(let i=0;i<2;i++)if(r.scorer_list[i].length)box.append(el("p",(i===0?r.home:r.away)+": "+r.scorer_list[i].map(g=>g.minute+"′ "+g.name).join(" · ")))}
+  if(r.lineups?.length){box.append(el("p","Wyjściowe składy"));for(let i=0;i<2;i++)box.append(el("p",(i===0?r.home:r.away)+": "+r.lineups[i].join(", ")))}
   const keys=Object.keys(labels).filter(k=>r.stats_home[k]!=null||r.stats_away[k]!=null);
   if(keys.length)box.append(table(["Statystyka","Gospodarze","Goście"],keys.map(k=>[labels[k],fmt(r.stats_home[k]),fmt(r.stats_away[k])])))
   else box.append(el("p","Brak szczegółowych danych. Dostępny tylko potwierdzony wynik."));
-  const sources=el("p");sources.append(link(r.source,"Źródło wyniku"));if(r.detail_source&&r.detail_source!==r.source){sources.append(document.createTextNode(" · "),link(r.detail_source,"Źródło statystyk"));}box.append(sources);
+  const sources=el("p");sources.append(link(r.source,"Źródło wyniku"));if(r.detail_source&&r.detail_source!==r.source){sources.append(document.createTextNode(" · "),link(r.detail_source,"Źródło statystyk"+(r.detail_license?" · "+r.detail_license:"")));}box.append(sources);
  });
  return box;
 }

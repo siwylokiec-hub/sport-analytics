@@ -50,7 +50,7 @@ def detail(r):
     if sport:
         row["home_id"]=di.club_id(sport,r["league"],r["home"])
         row["away_id"]=di.club_id(sport,r["league"],r["away"])
-    for field in ("goal_events","goals_complete","venue","city","round","kickoff_utc","attendance","date_basis","event_id"):
+    for field in ("goal_events","goal_minutes","supplement_source","supplement_license","goals_complete","venue","city","round","kickoff_utc","attendance","date_basis","event_id"):
         if r.get(field) is not None:row[field]=r[field]
     if r.get("half_time"):
         try:
@@ -136,6 +136,52 @@ def historical_football(root):
                 if v is not None:st[label]=v
     return out
 
+def football_full(rows,old,dl,warnings):
+    """Enrich exact date, league, team and score matches from openfootball full files."""
+    import json,re
+    lookup=defaultdict(list)
+    for r in rows:lookup[(r["league"],r["date"],di.norm(r["home"]),di.norm(r["away"]),r["score"])].append(r)
+    for code in ("en.1","de.1","at.1"):
+        league=b.FOOT_LEAGUES[code]
+        url=f"https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/{code}-full.json"
+        previous=[r for r in old.get("matches",{}).get("football",[]) if r.get("detail_source")==url]
+        fields=("venue","attendance","referee","lineups","scorer_list","detail_source","detail_license")
+        def copy(pr,r):
+            for f in fields:
+                if f in pr and f not in r:r[f]=pr[f]
+            for side in ("home","away"):
+                for k,v in pr.get("stats_"+side,{}).items():r["stats_"+side].setdefault(k,v)
+        for pr in previous:
+            dest=lookup.get((league,pr["date"],di.norm(pr["home"]),di.norm(pr["away"]),pr["score"]),[])
+            if len(dest)==1:copy(pr,dest[0])
+        if len(previous)>=50:continue
+        try:
+            payload=json.loads(dl.raw(url));matched=0
+            for m in payload.get("matches",[]):
+                ft=m.get("score",{}).get("ft")
+                if not isinstance(ft,list) or len(ft)!=2 or not all(type(v) is int and v>=0 for v in ft):continue
+                k=(league,m.get("date"),di.norm(m.get("team1","")),di.norm(m.get("team2","")),":".join(map(str,ft)))
+                dest=lookup.get(k,[])
+                if len(dest)!=1:continue
+                r=dest[0];matched+=1
+                r["detail_source"]=url;r["detail_license"]="Public domain / CC0"
+                if isinstance(m.get("ground"),str):r.setdefault("venue",m["ground"])
+                if type(m.get("attendance")) is int and m["attendance"]>=0:r.setdefault("attendance",m["attendance"])
+                refs=m.get("referees")
+                if isinstance(refs,list) and refs and refs[0].get("name"):r["referee"]=refs[0]["name"]
+                bookings=m.get("bookings")
+                if isinstance(bookings,list) and len(bookings)==2 and all(isinstance(side,list) and all(isinstance(x,dict) and x.get("type") in ("Y","R","Y/R") for x in side) for side in bookings):
+                    for name,side in zip(("home","away"),bookings):
+                        r["stats_"+name].update(yellow_cards=sum(x["type"]=="Y" for x in side),red_cards=sum(x["type"]=="R" for x in side),second_yellows=sum(x["type"]=="Y/R" for x in side))
+                lineup=m.get("lineup")
+                if isinstance(lineup,list) and len(lineup)==2 and all(isinstance(a,dict) and len(a.get("starter",[]))==11 and all(isinstance(p,dict) and p.get("name") for p in a["starter"]) for a in lineup):
+                    r["lineups"]=[[p["name"] for p in a["starter"]] for a in lineup]
+                goal_groups=[m.get("goals1",[]),m.get("goals2",[])]
+                if all(isinstance(g,list) and len(g)==n and all(isinstance(x,dict) and x.get("name") and re.fullmatch(r"[0-9]+(?:\+[0-9]+)?",str(x.get("minute",""))) for x in g) for g,n in zip(goal_groups,ft)):
+                    r["scorer_list"]=[[{"name":x["name"],"minute":str(x["minute"])} for x in g] for g in goal_groups]
+            print("Football full",code,matched)
+        except Exception as e:warnings.append("Football full "+code+": "+str(e)[:140])
+
 def run(root=ROOT,today=None,dl=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
     dl=dl or b.Downloader()
@@ -175,6 +221,7 @@ def run(root=ROOT,today=None,dl=None):
             lookup["nhl"][k].update(stats_home=a,stats_away=c,detail_source=NHL_BOX)
         if not boxes:warnings.append("NHL: no matching validated team boxes")
     except Exception as e:warnings.append("NHL: "+str(e)[:160])
+    football_full(data["football"],old,dl,warnings)
     data["football"].extend(historical_football(root))
     for rows in data.values():rows.sort(key=lambda r:r["date"],reverse=True)
     payload={"checked_at":today.isoformat(),"matches":data,"warnings":warnings,

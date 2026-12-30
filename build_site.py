@@ -21,6 +21,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("football_coverage.html", "football_coverage.html", "⚽ Baza lig i kompletność"),
     ("volleyball.html", "volleyball.html", "🏐 Siatkówka"),
     ("lamaki.html", "lamaki.html", "🔄 Łamaki HT/FT"),
     ("lamaki_dnia.html", "lamaki_dnia.html", "📊 Łamaki dnia"),
@@ -34,6 +35,7 @@ PAGES = [
 
 ASSETS = [
     "volleyball_stats.json",
+    "football_coverage.json",
     "theme.css",
     "profile_tools.js",
     "data.json",
@@ -350,6 +352,9 @@ def build(root=ROOT):
 
     for src, dest, _ in PAGES:
         html = (root / src).read_text(encoding="utf-8")
+        if src == "daily_picks.html":
+            from odds_panel import render
+            html=html.replace("<!-- VERIFIED_ODDS -->",render(root))
         (output / dest).write_text(inject(html, dest), encoding="utf-8")
         print("Gotowa strona:", dest)
 
@@ -365,7 +370,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.7: pakiet gotowy.")
+    print("Sport Analytics 2.8: pakiet gotowy.")
 
 
 if __name__ == "__main__":
