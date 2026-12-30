@@ -10,9 +10,9 @@ from urllib.request import Request, urlopen
 
 OUT = Path("tennis_stats.json")
 ROOT = "https://huggingface.co/datasets/Aneeshers/tennis-sackmann-archive"
-YEARS = tuple(range(2021, 2027))
+YEARS = tuple(range(2019, 2027))
 TOURS = ("atp", "wta")
-VERSION = 2
+VERSION = 3
 
 LICENSE = {
     "author": "Jeff Sackmann",
@@ -374,4 +374,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 

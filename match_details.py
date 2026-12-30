@@ -153,7 +153,7 @@ def run(root=ROOT,today=None,dl=None):
     lookup={s:{key(r):r for r in data[s]} for s in ("nba","nhl")}
     season=b.season_start(today)
     checked=old.get("nba_checked",{})
-    for yr in range(season-5,season+1):
+    for yr in range(season-h.HISTORY_SEASONS,season+1):
         url=b.NBA_DATA+f"game_logs_{b.season_label(yr)}.parquet"
         if yr<season and checked.get(url,"")>=(today-h.timedelta(days=14)).isoformat() and any(r.get("detail_source")==url for r in data["nba"]):continue
         try:

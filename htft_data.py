@@ -1,4 +1,5 @@
 """Publish a small HT/FT index from already reconciled results and existing sources."""
+from update_stats import FOOT_LEAGUES
 import json
 import re
 import unicodedata
@@ -6,8 +7,7 @@ from collections import defaultdict
 from datetime import date
 from pathlib import Path
 
-DOMESTIC = {"Premier League", "Championship", "Bundesliga", "La Liga",
-            "Serie A", "Ligue 1", "Eredivisie", "Primeira Liga"}
+DOMESTIC = set(FOOT_LEAGUES.values())
 ALIASES = {"tsg hoffenheim":"tsg 1899 hoffenheim","az alkmaar":"az",
            "excelsior rotterdam":"sbv excelsior","twente enschede":"twente 65",
            "nec nijmegen":"nec","psv eindhoven":"psv","cambuur":"cambuur leeuwarden",

@@ -24,6 +24,12 @@ PAGES = {
     "fr.1": "Ligue 1",
     "nl.1": "Eredivisie",
     "pt.1": "Primeira Liga",
+    "en.3": "EFL League One", "en.4": "EFL League Two",
+    "de.2": "2. Bundesliga", "es.2": "Segunda División",
+    "it.2": "Serie B", "fr.2": "Ligue 2",
+    "at.1": "Austrian Football Bundesliga", "at.2": "Austrian Football Second League",
+    "be.1": "Belgian Pro League", "gr.1": "Super League Greece",
+    "sco.1": "Scottish Premiership", "tr.1": "Süper Lig",
 }
 
 # Explicit aliases only. Never guess a club by similarity.
@@ -285,3 +291,4 @@ def run(root=ROOT, today=None, dl=None):
 
 if __name__ == "__main__":
     run()
+

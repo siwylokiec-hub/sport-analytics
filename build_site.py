@@ -21,6 +21,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("volleyball.html", "volleyball.html", "🏐 Siatkówka"),
     ("lamaki.html", "lamaki.html", "🔄 Łamaki HT/FT"),
     ("lamaki_dnia.html", "lamaki_dnia.html", "📊 Łamaki dnia"),
     ("lamaki_dziennik.html", "lamaki_dziennik.html", "Dziennik HT/FT"),
@@ -32,6 +33,7 @@ PAGES = [
 ]
 
 ASSETS = [
+    "volleyball_stats.json",
     "theme.css",
     "profile_tools.js",
     "data.json",
@@ -147,9 +149,10 @@ def navigation(current):
         if sport: attr += f' data-sport-nav="{sport}"'
         return f'<a href="./{url}"{attr}>{label}</a>'
     primary = "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
+    primary += item("volleyball.html","🏐 Siatkówka",section=True)
     primary += item("daily_picks.html","🎯 Typy dnia",section=True)
     primary += item("lamaki_dnia.html","🔄 Łamaki",section=True,parent_active=current in HTFT_PAGES)
-    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"daily_picks.html"})
+    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"daily_picks.html","volleyball.html"})
     return ('<nav class="unified-nav" aria-label="Menu główne">'
             '<div class="sports-nav">' + primary + '</div>'
             '<div class="tools-nav">' + tools + '</div></nav>')
@@ -362,8 +365,9 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.6.1: pakiet gotowy.")
+    print("Sport Analytics 2.7: pakiet gotowy.")
 
 
 if __name__ == "__main__":
     build()
+

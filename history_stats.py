@@ -19,8 +19,8 @@ OL_LEAGUES = {
 }
 
 SPORTS = ("football", "nba", "nhl", "dart")
-HISTORY_DAYS = 5 * 366
-HISTORY_SEASONS = 5
+HISTORY_DAYS = 7 * 366
+HISTORY_SEASONS = 7
 
 
 def load(p):
@@ -767,4 +767,5 @@ def run(root=ROOT, today=None, dl=None):
 
 if __name__ == "__main__":
     run()
+
 

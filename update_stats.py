@@ -29,7 +29,13 @@ FOOT_LEAGUES = {
     "it.1": "Serie A",
     "fr.1": "Ligue 1",
     "nl.1": "Eredivisie",
-    "pt.1": "Primeira Liga"
+    "pt.1": "Primeira Liga",
+    "en.3": "League One", "en.4": "League Two",
+    "de.2": "2. Bundesliga", "es.2": "Segunda División",
+    "it.2": "Serie B", "fr.2": "Ligue 2",
+    "at.1": "Austrian Bundesliga", "at.2": "Austrian 2. Liga",
+    "be.1": "Belgian Pro League", "gr.1": "Greek Super League",
+    "sco.1": "Scottish Premiership", "tr.1": "Süper Lig"
 }
 
 NBA_TEAMS = {
@@ -302,7 +308,8 @@ def football_rows(blob, url, league, today):
             continue
 
         d = iso_day(m["date"])
-        score = score_pair((m.get("score") or {}).get("ft"))
+        raw = m.get("score")
+        score = score_pair(raw.get("ft") if isinstance(raw, dict) else raw)
 
         status = "FT" if score else (
             "NS" if d >= today else "UNKNOWN"
@@ -320,6 +327,7 @@ def football_rows(blob, url, league, today):
                 "Public domain / CC0",
                 league=league,
                 time=m.get("time", ""),
+                half_time=score_pair(raw.get("ht")) if isinstance(raw, dict) else "",
                 date_basis="league-local"
             )
         )
@@ -1301,3 +1309,4 @@ if __name__ == "__main__":
         args.today,
         Downloader()
     )
+

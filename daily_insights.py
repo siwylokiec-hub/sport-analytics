@@ -652,6 +652,77 @@ def rank_day(hist, fixtures, today):
     )[:10]
 
 
+# Team-specific historical reference lines, not bookmaker lines.
+TEAM_MARKETS = {
+    "football": [(1, "Gole drużyny: minimum 1"), (2, "Gole drużyny: minimum 2"),
+                 (3, "Gole drużyny: minimum 3")],
+    "nba": [(100, "Punkty drużyny: minimum 100"), (110, "Punkty drużyny: minimum 110"),
+            (120, "Punkty drużyny: minimum 120")],
+    "nhl": [(2, "Gole drużyny: minimum 2"), (3, "Gole drużyny: minimum 3"),
+            (4, "Gole drużyny: minimum 4")],
+}
+
+def team_rank(hist, fixtures, target, as_of):
+    """No future results, stale history, or repeated fixture/team in the ranking."""
+    cutoff = (as_of - timedelta(days=90)).isoformat()
+    recent = (as_of - timedelta(days=45)).isoformat()
+    cap = min(target, as_of).isoformat()
+    out = []
+    for sport, markets in TEAM_MARKETS.items():
+        past = {}
+        finished = set()
+        blocked = set()
+        for r in hist.get(sport, []):
+            k = match_key(sport, r)
+            if r.get("status") == "CONFLICT":
+                blocked.add(k)
+            if score(r):
+                finished.add(k)
+                if cutoff <= r["date"] < cap:
+                    past[k] = r
+        for k in blocked:
+            past.pop(k, None)
+        groups = defaultdict(list)
+        for r in past.values():
+            a, b = score(r)
+            for name, val in ((r["home"], a), (r["away"], b)):
+                groups[(r["league"], club_id(sport,r["league"],name))].append((r["date"],val))
+        seen = set()
+        for f in fixtures.get(sport, []):
+            if f.get("status") != "NS" or f.get("date") != target.isoformat():
+                continue
+            k = match_key(sport,f)
+            if k in seen or k in finished or k in blocked:
+                continue
+            seen.add(k)
+            for side in ("home","away"):
+                name = f[side]
+                sample = sorted(groups.get((f["league"],club_id(sport,f["league"],name)),[]), reverse=True)[:20]
+                if len(sample)<15 or sample[0][0]<recent:
+                    continue
+                options=[]
+                for threshold,label in markets:
+                    n=len(sample);hits=sum(v>=threshold for _,v in sample)
+                    lower=wilson(hits,n)
+                    if hits/n<0.65 or lower<0.50:
+                        continue
+                    options.append({"sport":sport,"league":f["league"],"date":target.isoformat(),
+                        "home":f["home"],"away":f["away"],"team":name,"side":side,
+                        "market":name+" — "+label,"market_code":"team_min_"+str(threshold),
+                        "sample":n,"hits":hits,"rate":round(100*hits/n,1),"rank_score":round(100*lower,1),
+                        "average":round(sum(v for _,v in sample)/n,2),"source":f.get("source",""),
+                        "status":"pending","scope":"team"})
+                if options:
+                    out.append(max(options,key=lambda r:(r["rank_score"],r["rate"],r["market_code"])))
+    return sorted(out,key=lambda r:(-r["rank_score"],-r["rate"],r["team"]))
+
+def upcoming_rankings(hist,fixtures,today):
+    # Seven dates (today plus six), aligned with the actual fixture collection window.
+    return {(today+timedelta(days=i)).isoformat(): {
+        "match":rank_day(hist,fixtures,today+timedelta(days=i)),
+        "team":team_rank(hist,fixtures,today+timedelta(days=i),today)
+    } for i in range(7)}
+
 def evaluate(snapshots, hist, today):
 
     for date, items in snapshots.items():
@@ -799,6 +870,7 @@ def run(root=ROOT, today=None):
         "today_picks": snapshots.get(today_key, []),
 
         "pick_history": snapshots,
+        "upcoming_rankings": upcoming_rankings(hist,fixtures,today),
 
         "method": (
             "Frequency in up to 20 recent matches per team "
@@ -856,4 +928,5 @@ def run(root=ROOT, today=None):
 
 if __name__ == "__main__":
     run()
+
 

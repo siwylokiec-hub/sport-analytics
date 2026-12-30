@@ -75,7 +75,7 @@ def run(root=ROOT,today=None,dl=None):
         old.update(rows)
         if old:save(p,{"source":source,"columns":columns,"games":old,"checked_at":today.isoformat()})
         return len(old)
-    for yr in range(year-5,year+1):
+    for yr in range(year-h.HISTORY_SEASONS,year+1):
         p=target/f"nba-{yr}.json";old=h.load(p)
         if yr<year and old.get("games") and old.get("checked_at","")>=(today-h.timedelta(days=14)).isoformat():continue
         url=b.NBA_DATA+f"game_logs_{b.season_label(yr)}.parquet"
@@ -104,3 +104,4 @@ def run(root=ROOT,today=None,dl=None):
     print("Player box archive:",summary)
     for w in warnings:print("::warning::"+w)
 if __name__=="__main__":run()
+

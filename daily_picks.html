@@ -244,6 +244,8 @@ th{
 <div class="toolbar">
 
     <h2 id="rankTitle">Ranking dnia</h2>
+<label>Dzień <select id="rankDate"></select></label>
+<label>Zakres <select id="scope"><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option></select></label>
 
     <label>
 
@@ -348,7 +350,7 @@ th{
 </p>
 
 <p>
-    Ranking stanowi dzienną migawkę, nie dane na żywo.
+    Ranking dzisiejszy stanowi dzienną migawkę, nie dane na żywo. Kolejne dni i statystyki drużyn są podglądem przeliczanym codziennie (tylko znany terminarz). Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Historia rozliczeń obejmuje dotychczasowe migawki całych meczów.
     Jeśli mniej niż 10 zdarzeń spełnia warunki,
     lista pozostaje krótsza.
     Nie uwzględnia kursów.
@@ -538,28 +540,18 @@ function metric(name,value,cls){
 
 function renderPicks(){
 
-    const list = Array.isArray(db.today_picks)
+    const selected = $("rankDate").value || db.date;
+    const kind = $("scope").value;
+    const group = db.upcoming_rankings?.[selected];
+    const list = kind === "match" && selected === db.date ? (db.today_picks || []) : (group?.[kind] || []);
 
-        ? db.today_picks
 
-        : [];
-
-
-    const rows = list.slice(0,10)
-
-        .map((r,i) => ({r,i}))
-
-        .filter(({r}) =>
-
-            !$("sport").value
-
-            || r.sport === $("sport").value
-        );
+    const rows = list.filter(r => !$("sport").value || r.sport === $("sport").value).slice(0,10).map((r,i)=>({r,i}));
 
 
     $("rankTitle").textContent =
 
-        "Ranking – "+dateText(db.date);
+        "Ranking – "+dateText(selected);
 
 
     $("note").textContent =
@@ -648,7 +640,7 @@ function renderPicks(){
 
                 "p",
 
-                label(r)+(r.result ? " · "+r.result : ""),
+                r.scope === "team" ? "Średnia drużyny: "+fmt(r.average) : (label(r)+(r.result ? " · "+r.result : "")),
 
                 color(r)
             )
@@ -671,13 +663,7 @@ function renderPicks(){
 
                 "p",
 
-                fmt(r.home)+": "
-
-                +fmt(r.home_n)+" meczów · "
-
-                +fmt(r.away)+": "
-
-                +fmt(r.away_n)+" meczów"
+                r.scope === "team" ? fmt(r.team)+": "+fmt(r.sample)+" meczów" : fmt(r.home)+": "+fmt(r.home_n)+" meczów · "+fmt(r.away)+": "+fmt(r.away_n)+" meczów"
             ),
 
             E(
@@ -909,6 +895,8 @@ function renderHistory(){
 }
 
 
+$("rankDate").onchange = $("scope").onchange = renderPicks;
+
 $("sport").onchange = () => {
 
     limit = 50;
@@ -951,6 +939,10 @@ fetch("./insights.json",{
 }).then(x => {
 
     db = x;
+    for (const day of Object.keys(db.upcoming_rankings || {[db.date]:{}}).sort()) {
+        const o=E("option",dateText(day)); o.value=day; $("rankDate").append(o);
+    }
+    $("rankDate").value=db.date;
 
 
     $("status").textContent =
@@ -999,3 +991,4 @@ fetch("./insights.json",{
 
 </body>
 </html>
+
