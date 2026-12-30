@@ -275,7 +275,7 @@ def in_window(d, today):
     return (
         today - timedelta(days=30)
         <= iso_day(d)
-        <= today + timedelta(days=6)
+        <= today + timedelta(days=13)
     )
 
 
@@ -343,7 +343,7 @@ def get_football(dl, today):
 
     years = {
         season_start(today - timedelta(days=30)),
-        season_start(today + timedelta(days=6))
+        season_start(today + timedelta(days=13))
     }
 
     for y in sorted(years):
@@ -372,7 +372,7 @@ def get_football(dl, today):
         for m in json.loads(blob):
             if m.get("leagueShortcut") not in (None,"bl2") or m.get("matchIsFinished") is not False:continue
             d=iso_day(m["matchDateTime"])
-            if not today<=d<=today+timedelta(days=6):continue
+            if not today<=d<=today+timedelta(days=13):continue
             rows.append(record("football",d,m["team1"]["teamName"],m["team2"]["teamName"],"","NS",url,"ODbL 1.0",league="2. Bundesliga",kickoff_utc=m.get("matchDateTimeUTC"),date_basis="league-local"))
         # Avoid mixing inconsistent naming from two schedule providers.
         if rows and not any(r["league"]=="2. Bundesliga" for r in out):
@@ -954,7 +954,7 @@ def get_dart(dl, today):
         d.year + (d.month >= 11)
         for d in (
             today - timedelta(days=30),
-            today + timedelta(days=6)
+            today + timedelta(days=13)
         )
     }
 

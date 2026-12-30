@@ -21,6 +21,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("triangles.html", "triangles.html", "🔺 Trójkąty"),
     ("trends.html", "trends.html", "📈 Laboratorium statystyk"),
     ("football_coverage.html", "football_coverage.html", "⚽ Baza lig i kompletność"),
     ("volleyball.html", "volleyball.html", "🏐 Siatkówka"),
@@ -35,6 +36,7 @@ PAGES = [
 ]
 
 ASSETS = [
+    "triangles.js",
     "trends.js",
     "trend_core.js",
     "volleyball_stats.json",
@@ -352,6 +354,8 @@ def build(root=ROOT):
 
     build_htft(root, output)
     build_forecasts(output,root)
+    from triangle_model import build as build_triangles
+    build_triangles(root,output)
 
     if (root / "player_logs").is_dir():
         shutil.copytree(root / "player_logs", output / "player_logs")
@@ -360,6 +364,8 @@ def build(root=ROOT):
         html = (root / src).read_text(encoding="utf-8")
         if src == "daily_picks.html":
             html=html.replace("<!-- VERIFIED_ODDS -->", '<section class="panel" style="padding:18px;margin:18px 0"><h2>Własne linie statystyczne</h2><p>Bez API i bez kluczy: analiza próby, skaner dzień po dniu i test historyczny. Linie nie są kursami bukmacherów.</p><a href="trends.html">Otwórz laboratorium statystyk</a></section>')
+        if src in HTFT_PAGES:
+            html=html.replace("</header>", "</header><div style='margin:12px;padding:12px'><a href='./triangles.html' style='color:#c4b8ff'>🔺 Nowe laboratorium trójkątów · 14 dni, WFB i backtesting</a></div>",1)
         (output / dest).write_text(inject(html, dest), encoding="utf-8")
         print("Gotowa strona:", dest)
 
@@ -375,7 +381,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.9: pakiet gotowy.")
+    print("Sport Analytics 3.0: pakiet gotowy.")
 
 
 if __name__ == "__main__":
