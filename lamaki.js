@@ -123,6 +123,15 @@ function match(r,team){const root=el("div",undefined,"match"),line=el("div",unde
  if(team===r.h)home.classList.add(winner===team?"win":"loss");if(team===r.a)away.classList.add(winner===team?"win":"loss");
  center.append(el("div","HT "+r.ht,"ht"),el("div","FT "+r.score,"score"),el("span",r.kind,"type"));line.append(home,center,away);
  meta.append(el("span",r.date+" · "+r.league));if(/^https:\/\//.test(r.source)){const a=el("a"," · źródło");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";meta.append(a);}root.append(line,meta);return root;}
+function triangleGraphic(names,closed){
+ const canvas=el("canvas",undefined,"triangle-graphic");canvas.width=700;canvas.height=285;canvas.setAttribute("role","img");canvas.setAttribute("aria-label",names[0]+" → "+names[1]+" → "+names[2]+(closed?" → "+names[0]:"; brak trzeciej krawędzi"));
+ const c=canvas.getContext("2d");if(!c)return canvas;
+ const nodes=[[350,67],[125,211],[575,211]];
+ function arrow(a,b,color,dashed){const [x,y]=nodes[a],[u,v]=nodes[b],dx=u-x,dy=v-y,len=Math.hypot(dx,dy),nx=dx/len,ny=dy/len;const sx=x+47*nx,sy=y+47*ny,ex=u-47*nx,ey=v-47*ny;c.strokeStyle=color;c.fillStyle=color;c.lineWidth=4;c.setLineDash(dashed?[10,8]:[]);c.beginPath();c.moveTo(sx,sy);c.lineTo(ex,ey);c.stroke();c.setLineDash([]);c.beginPath();c.moveTo(ex,ey);c.lineTo(ex-17*nx-8*ny,ey-17*ny+8*nx);c.lineTo(ex-17*nx+8*ny,ey-17*ny-8*nx);c.closePath();c.fill();}
+ arrow(0,1,"#50d79a",false);arrow(1,2,"#50d79a",false);arrow(2,0,closed?"#50d79a":"#f5bd61",!closed);
+ for(let i=0;i<3;i++){const [x,y]=nodes[i];c.fillStyle="#182b44";c.strokeStyle="#60a5fa";c.lineWidth=2;c.beginPath();c.arc(x,y,42,0,Math.PI*2);c.fill();c.stroke();c.fillStyle="#eaf3ff";c.font="bold 23px system-ui";c.textAlign="center";c.fillText("ABC"[i],x,y+8);c.font="bold 15px system-ui";const name=names[i];c.fillText(name.length>27?name.slice(0,24)+"…":name,x,y+62,210);}
+ return canvas;
+}
 async function start(){
  try{
   const response=await fetch("./htft_data.json",{cache:"no-store"});if(!response.ok)throw Error("HTTP "+response.status);const data=await response.json();
@@ -151,7 +160,7 @@ async function start(){
    for(const x of items.slice(0,100)){
     const card=el("article",undefined,"triangle-card"),[a,b,c]=x.names;
     const line=el("div",undefined,"triangle-line");line.append(el("strong",a),el("span","→"),el("strong",b),el("span","→"),el("strong",c),el("span",x.edges.length===3?"→ "+a:"· brak krawędzi do "+a));
-    card.append(el("small",x.league+" · "+x.season,"muted"),line);
+    card.append(el("small",x.league+" · "+x.season,"muted"),triangleGraphic(x.names,x.edges.length===3),line);
     for(const r of x.edges){const detail=el("p",r.date+" · "+r.home+" "+r.score+" "+r.away+" · HT "+r.ht+" · "+r.kind);if(/^https:\/\//.test(r.source)){const link=el("a"," · źródło");link.href=r.source;link.target="_blank";link.rel="noopener noreferrer";detail.append(link);}card.append(detail);}
     if(x.edges.length<3){
      if(x.future){const r=x.future;const info=el("p","Zaplanowano: "+r.date+" · "+r.home+" – "+r.away+". Brak rozstrzygnięcia HT/FT.","muted");if(/^https:\/\//.test(r.source)){const a=el("a"," · źródło");a.href=r.source;a.target="_blank";a.rel="noopener noreferrer";info.append(a);}card.append(info);}

@@ -23,6 +23,7 @@ PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "
 PAGES = [
     ("lamaki.html", "lamaki.html", "🔄 Łamaki HT/FT"),
     ("lamaki_dnia.html", "lamaki_dnia.html", "📊 Łamaki dnia"),
+    ("lamaki_dziennik.html", "lamaki_dziennik.html", "Dziennik HT/FT"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
@@ -54,6 +55,8 @@ ASSETS = [
     "sport_context.js",
     "lamaki.js",
     "lamaki_dnia.js",
+    "lamaki_dziennik.js",
+    "dashboard26.css",
 ]
 
 CSS = """
@@ -131,30 +134,33 @@ REDIRECT = """
 """
 
 
+HTFT_PAGES = {"lamaki.html","lamaki_dnia.html","lamaki_dziennik.html"}
 def navigation(current):
-    current_sport = "football" if current in ("lamaki.html","lamaki_dnia.html") else SPORT_PAGES.get(current)
-    def item(url, label, sport=None):
-        active = (' class="active" aria-current="page"' if url == current else
-                  ' class="active" aria-current="true"' if sport and sport == current_sport else "")
-        attr = f' data-sport-nav="{sport}"' if sport else ""
-        return f'<a href="./{url}"{active}{attr}>{label}</a>'
-    sports = "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
-    tools = "".join(item(url, label) for _, url, label in PAGES)
+    current_sport = SPORT_PAGES.get(current)
+    def item(url, label, sport=None, section=False, parent_active=False):
+        classes = []
+        if url == current or (sport and sport == current_sport) or parent_active: classes.append("active")
+        if section: classes.append("primary-tab")
+        attr = (' class="' + " ".join(classes) + '"') if classes else ""
+        if url == current: attr += ' aria-current="page"'
+        elif (sport and sport == current_sport) or parent_active: attr += ' aria-current="true"'
+        if sport: attr += f' data-sport-nav="{sport}"'
+        return f'<a href="./{url}"{attr}>{label}</a>'
+    primary = "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
+    primary += item("daily_picks.html","🎯 Typy dnia",section=True)
+    primary += item("lamaki_dnia.html","🔄 Łamaki",section=True,parent_active=current in HTFT_PAGES)
+    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"daily_picks.html"})
     return ('<nav class="unified-nav" aria-label="Menu główne">'
-            '<div class="sports-nav">' + sports + '</div>'
+            '<div class="sports-nav">' + primary + '</div>'
             '<div class="tools-nav">' + tools + '</div></nav>')
 
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main, "Profile i porównywarka"), (archive, "Archiwum")]
-    if sport == "football":
-        links.extend([("lamaki.html", "🔄 Łamaki HT/FT"), ("lamaki_dnia.html", "📊 Łamaki dnia")])
     if sport != "tennis":
         links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
                       (f"leagues.html?sport={sport}", "Ligi i drużyny")])
-        if sport != "dart":
-            links.append((f"daily_picks.html?sport={sport}", "Typy dnia"))
     return '<nav class="sport-links" aria-label="Narzędzia dyscypliny">' + "".join(
         f'<a href="./{url}"' + (' class="current" aria-current="page"' if url == current else '') +
         f'>{label}</a>' for url, label in links) + '</nav>'
@@ -218,7 +224,7 @@ def inject(html, page):
                 1
             )
 
-    html = html.replace("</head>", CSS + "\n</head>", 1)
+    html = html.replace("</head>", CSS + '\n<link rel="stylesheet" href="./dashboard26.css">\n</head>', 1)
 
     m = re.search(
         r"<header\b[^>]*>.*?</header>",
@@ -334,7 +340,7 @@ def build(root=ROOT):
         shutil.copy2(root / asset, output / asset)
 
     build_htft(root, output)
-    build_forecasts(output)
+    build_forecasts(output,root)
 
     if (root / "player_logs").is_dir():
         shutil.copytree(root / "player_logs", output / "player_logs")
@@ -356,7 +362,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 2.5.1 — HT/FT i prognozy: pakiet gotowy.")
+    print("Sport Analytics 2.6.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":
