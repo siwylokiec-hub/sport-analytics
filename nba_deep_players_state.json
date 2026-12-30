@@ -1,0 +1,22 @@
+{
+  "regular_season_box_scores_2010_2024_part_1.csv": {
+    "matches": 1672,
+    "checked": "2026-12-30",
+    "known_historical": 17977
+  },
+  "regular_season_box_scores_2010_2024_part_2.csv": {
+    "matches": 1455,
+    "checked": "2026-12-30",
+    "known_historical": 17977
+  },
+  "regular_season_box_scores_2010_2024_part_3.csv": {
+    "matches": 1508,
+    "checked": "2026-12-30",
+    "known_historical": 17977
+  },
+  "play_off_box_scores_2010_2024.csv": {
+    "matches": 1085,
+    "checked": "2026-12-30",
+    "known_historical": 17977
+  }
+}

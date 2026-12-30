@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-30 20:02 UTC",
+  "updated_at": "2026-12-30 20:39 UTC",
   "football": [
     {
       "date": "2026-11-30",
@@ -13319,21 +13319,6 @@
       },
       {
         "date": "2026-12-30",
-        "home": "Ross Smith",
-        "away": "Stephen Bunting",
-        "score": "",
-        "status": "NS",
-        "league": "PDC World Championship",
-        "source": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship",
-        "license": "CC BY-SA 4.0",
-        "event_id": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship#118",
-        "match": "Ross Smith – Stephen Bunting",
-        "avg_home": "",
-        "avg_away": "",
-        "date_basis": "tournament-local"
-      },
-      {
-        "date": "2026-12-30",
         "home": "Ryan Joyce",
         "away": "Dave Chisnall",
         "score": "",
@@ -15143,15 +15128,15 @@
         "date": "2026-12-30",
         "home": "Ross Smith",
         "away": "Stephen Bunting",
-        "score": "",
-        "status": "NS",
+        "score": "4:2",
+        "status": "FT",
         "league": "PDC World Championship",
         "source": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship",
         "license": "CC BY-SA 4.0",
         "event_id": "https://en.wikipedia.org/wiki/2027_PDC_World_Darts_Championship#118",
         "match": "Ross Smith – Stephen Bunting",
-        "avg_home": "",
-        "avg_away": "",
+        "avg_home": "95.08",
+        "avg_away": "95.38",
         "date_basis": "tournament-local"
       },
       {
@@ -15174,10 +15159,10 @@
   "source_status": {
     "football": {
       "state": "partial",
-      "checked_at": "2026-12-30T20:01:18+00:00",
-      "last_success": "2026-12-30T20:01:18+00:00",
+      "checked_at": "2026-12-30T20:38:01+00:00",
+      "last_success": "2026-12-30T20:38:01+00:00",
       "rows": 446,
-      "fresh_rows": 446,
+      "fresh_rows": 419,
       "latest_result": "2026-12-20",
       "warnings": [
         "en.3: HTTP Error 404: Not Found",
@@ -15192,17 +15177,21 @@
         "gr.1: HTTP Error 404: Not Found",
         "sco.1: HTTP Error 404: Not Found",
         "tr.1: HTTP Error 404: Not Found",
+        "OpenLigaDB bl2: Static-only mode: retained historical OpenLigaDB cache, no API requests",
         "294 past fixtures have no confirmed result"
       ]
     },
     "nba": {
       "state": "partial",
-      "checked_at": "2026-12-30T20:01:18+00:00",
-      "last_success": "2026-12-30T20:01:18+00:00",
+      "checked_at": "2026-12-30T20:38:01+00:00",
+      "last_success": "2026-12-30T20:38:01+00:00",
       "rows": 302,
       "fresh_rows": 607,
       "latest_result": "2026-12-29",
       "warnings": [
+        "New Jersey Nets: HTTP Error 404: Not Found",
+        "Charlotte Bobcats: HTTP Error 404: Not Found",
+        "New Orleans Hornets: HTTP Error 404: Not Found",
         "Conflicting reports: 2026-12-18 Miami Heat vs Los Angeles Clippers",
         "Conflicting reports: 2026-12-18 Minnesota Timberwolves vs Los Angeles Lakers",
         "Conflicting reports: 2026-12-27 Houston Rockets vs Oklahoma City Thunder",
@@ -15211,12 +15200,14 @@
     },
     "nhl": {
       "state": "partial",
-      "checked_at": "2026-12-30T20:01:18+00:00",
-      "last_success": "2026-12-30T20:01:18+00:00",
+      "checked_at": "2026-12-30T20:38:01+00:00",
+      "last_success": "2026-12-30T20:38:01+00:00",
       "rows": 308,
       "fresh_rows": 533,
       "latest_result": "2026-12-29",
       "warnings": [
+        "Arizona Coyotes: HTTP Error 404: Not Found",
+        "Phoenix Coyotes: HTTP Error 404: Not Found",
         "Carolina Hurricanes: Game log structure was not recognized",
         "New York Rangers: Game log structure was not recognized",
         "Philadelphia Flyers: Game log structure was not recognized",
@@ -15228,8 +15219,8 @@
     },
     "dart": {
       "state": "ok",
-      "checked_at": "2026-12-30T20:01:18+00:00",
-      "last_success": "2026-12-30T20:01:18+00:00",
+      "checked_at": "2026-12-30T20:38:01+00:00",
+      "last_success": "2026-12-30T20:38:01+00:00",
       "rows": 120,
       "fresh_rows": 120,
       "latest_result": "2026-12-30",

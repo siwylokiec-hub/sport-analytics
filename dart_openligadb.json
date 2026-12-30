@@ -10738,7 +10738,18 @@
       "score_unit": "legs"
     }
   ],
-  "warnings": [],
+  "warnings": [
+    "World Matchplay: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "UK Open: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "Grand Slam of Darts: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "Players Championship Finals: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "European Championship: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "World Matchplay: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "UK Open: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "Grand Slam of Darts: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "Players Championship Finals: Static-only mode: retained historical OpenLigaDB cache, no API requests",
+    "European Championship: Static-only mode: retained historical OpenLigaDB cache, no API requests"
+  ],
   "license": "ODbL 1.0",
   "attribution": "Data: OpenLigaDB https://openligadb.de",
   "license_url": "https://opendatacommons.org/licenses/odbl/1-0/"
