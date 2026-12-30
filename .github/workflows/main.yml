@@ -1,4 +1,114 @@
-git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+name: Sport Analytics - dane i publikacja
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  schedule:
+    - cron: "0 9 * * *"
+      timezone: "Europe/Warsaw"
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: sport-analytics-data-and-pages
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+
+      - name: Pobierz repozytorium
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Python 3.11
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+
+      - name: Zainstaluj biblioteki
+        run: python -m pip install -r requirements.txt
+
+      - name: Testy parserow i zabezpieczen
+        run: |
+          python -m unittest -v test_update_stats test_history_stats test_extra_stats test_daily_insights test_advanced_stats test_refresh_v19 test_match_details test_archive_all test_htft_v26 test_v27
+          python -m py_compile match_center.py tennis_stats.py football_events.py build_site.py
+
+      - name: Pobierz publiczne dane
+        run: python update_stats.py
+
+      - name: Uzupelnij potwierdzone wyniki lig
+        run: python football_refresh.py
+
+      - name: Rozbuduj archiwum i statystyki
+        run: python history_stats.py
+
+      - name: Pobierz dodatkowe statystyki
+        run: python extra_stats.py
+
+      - name: Oblicz statystyki lig i ranking dnia
+        run: python daily_insights.py
+
+      - name: Profile sportowe i test historyczny
+        run: python advanced_stats.py
+
+      - name: Centrum meczowe i tabele
+        run: python match_center.py
+
+      - name: Archiwum ATP i WTA
+        run: python tennis_stats.py
+
+      - name: Archiwum zdarzen pilkarskich
+        run: python football_events.py
+
+      - name: Sprawdz komplet nowych archiwow
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          for name, field in (
+              ("tennis_stats.json", "players"),
+              ("football_events.json", "clubs"),
+          ):
+              data = json.loads(Path(name).read_text(encoding="utf-8"))
+
+              if not data.get("complete") or not data.get(field):
+                  print(f"::warning::{name}: archiwum niepelne. Ponowienie przy kolejnej aktualizacji.")
+              else:
+                  print(f"{name}: komplet, {len(data[field])} profili")
+          PY
+
+      - name: H2H i kontrola aktualnosci
+        run: python analytics_quality.py
+
+      - name: Szczegolowe statystyki meczowe
+        run: python match_details.py
+
+      - name: Szczegolowe statystyki zawodnikow
+        run: python player_match_logs.py
+
+      - name: Wspolne archiwum wszystkich dyscyplin
+        run: python archive_all.py
+
+      - name: Siatkowka - polska liga mezczyzn
+        run: python volleyball_stats.py
+
+      - name: Przygotuj najnowsza wersje aplikacji
+        run: python build_site.py
+
+      - name: Zapisz bazy danych
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
           git add data.json history.json football_openligadb.json extras.json dart_openligadb.json insights.json football_wiki_results.json match_details.json player_logs htft_journal.json volleyball_stats.json
 
@@ -37,3 +147,4 @@ git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
       - name: Opublikuj aktualizacje
         id: deployment
         uses: actions/deploy-pages@v4
+
