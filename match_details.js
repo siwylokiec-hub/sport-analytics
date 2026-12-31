@@ -97,5 +97,5 @@ function profiles(data){
  new MutationObserver(draw).observe(host,{childList:true});
  draw();
 }
-fetch("./match_details.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if($("profile"))profiles(data);else if($("detail"))center(data);}).catch(()=>{const panel=el("p","Nie udało się odczytać szczegółowych statystyk. Spróbuj po aktualizacji.","details20");($("profile")||$("detail"))?.after(panel);});
+fetch(document.body.dataset.profileSport?"./sport_data/"+document.body.dataset.profileSport+"/match_details.json":"./match_details.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json();}).then(data=>{if($("profile"))profiles(data);else if($("detail"))center(data);}).catch(()=>{const panel=el("p","Nie udało się odczytać szczegółowych statystyk. Spróbuj po aktualizacji.","details20");($("profile")||$("detail"))?.after(panel);});
 })();

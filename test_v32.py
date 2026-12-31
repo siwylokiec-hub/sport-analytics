@@ -63,9 +63,9 @@ class Calendar33Tests(unittest.TestCase):
             idx=calendar_build(root,out,date(2026,12,31))
             self.assertEqual(idx["first"],"2010-09-10");self.assertEqual(idx["last"],"2027-01-02")
             self.assertEqual(idx["counts"],{"football":2,"nba":1});self.assertEqual(idx["undated"]["tennis"],1)
-            r=load(out/"calendar_data/2010-09.json")[0]
+            r=load(out/"calendar_data"/idx["months"]["2010-09"]["parts"][10])[0]
             self.assertEqual(r[6],"2010");self.assertEqual(r[-1]["stats_home"]["shots"],10);self.assertTrue(r[-1]["triangle"])
-            f=load(out/"calendar_data/2027-01.json")[0]
+            f=load(out/"calendar_data"/idx["months"]["2027-01"]["parts"][2])[0]
             self.assertEqual(f[5],"NS");self.assertEqual(f[-1]["analysis"]["models"]["HTFT"]["probability"],0.07)
             self.assertTrue((out/"calendar_data/history"/(league_id("nba","NBA")+".json")).is_file())
     def test_calendar_score_conflict_and_stale_fixture(self):
@@ -79,4 +79,51 @@ class Calendar33Tests(unittest.TestCase):
         from build_site import navigation,PAGES
         self.assertEqual(PAGES[0][1],"index.html")
         self.assertLess(navigation("index.html").index("Mecze"),navigation("index.html").index("Piłka nożna"))
+class V34Tests(unittest.TestCase):
+    def test_sport_split_and_coverage(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from sport_views import split,write,read,coverage_block
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);out=root/"out"
+            write(root/"match_details.json",{"matches":{"nba":[{"home":"A"}],"nhl":[{"home":"B"}]}})
+            write(root/"advanced_stats.json",{"football":[1],"teams":{"nba":[2],"nhl":[3]},"players":{"nba":[4],"nhl_skaters":[5],"nhl_goalies":[6]},"date":"2026-12-31","backtest":{}})
+            split(root,out)
+            self.assertEqual(read(out/"sport_data/nba/match_details.json")["matches"],{"nba":[{"home":"A"}]})
+            self.assertEqual(read(out/"sport_data/nhl/advanced_stats.json")["players"],{"nhl_skaters":[5],"nhl_goalies":[6]})
+            self.assertEqual(read(out/"sport_data/nba/advanced_stats.json")["football"],[])
+            db={"sports":{"nba":{"total":10,"boxes":8,"player_games":3,"seasons":{"2024":{"matches":10}}},"nhl":{"total":100}}}
+            block=coverage_block(db,"nba")
+            self.assertIn("Baza danych NBA",block);self.assertNotIn("Baza danych NHL",block);self.assertIn("2024/25",block)
+    def test_nav_no_redundant_tabs(self):
+        from build_site import navigation,sport_tools
+        n=navigation("index.html")
+        self.assertNotIn("Baza NBA / NHL",n);self.assertNotIn("Centrum meczowe",n)
+        self.assertIn("Łamaki dnia",n)
+        self.assertIn("nba.html#baza",sport_tools("nba","nba.html"))
+        self.assertIn("nhl.html#baza",sport_tools("nhl","nhl.html"))
+    def test_day_shards(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from match_calendar import calendar_build,save,load
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);out=root/"out"
+            base={"league":"NBA","home":"A","away":"B","score":"1:2","status":"FT"}
+            save(root/"match_details.json",{"matches":{"nba":[dict(base,date=d) for d in ("2018-01-02","2018-01-07","2018-01-08","2026-12-29","2026-12-30")]}})
+            index=calendar_build(root,out,date(2026,12,31))
+            self.assertEqual(index["version"],2)
+            old=index["months"]["2018-01"]["parts"];new=index["months"]["2026-12"]["parts"]
+            self.assertEqual(old[2],old[7]);self.assertNotEqual(old[2],old[8]);self.assertNotEqual(new[29],new[30])
+            self.assertEqual(len(load(out/"calendar_data"/new[29])),1)
+class Flag342Tests(unittest.TestCase):
+    def test_local_png_flags(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from build_site import publish_flags
+        with TemporaryDirectory() as tmp:
+            out=Path(tmp)
+            publish_flags(Path(__file__).resolve().parent,out)
+            for code in ("es","pl","gbeng","gbsct","gbwls","de","us","ca","br"):
+                self.assertTrue((out/"flags"/(code+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
+            self.assertGreaterEqual(len(list((out/"flags").glob("*.png"))),85)
 if __name__=="__main__":unittest.main()

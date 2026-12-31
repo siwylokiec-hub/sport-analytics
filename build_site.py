@@ -1,5 +1,7 @@
 """Build the current Sport Analytics GitHub Pages site."""
 import re
+import base64
+from sport_views import split as split_sport_views, coverage_block, read as read_view
 from htft_data import build_htft
 from htft_forecast import build_forecasts
 import shutil
@@ -40,6 +42,7 @@ PAGES = [
 ASSETS = [
     "match_calendar.js",
     "match_calendar.css",
+    "country-flags-LICENSE.txt",
     "triangles.js",
     "country_filter.js",
     "trends.js",
@@ -163,20 +166,21 @@ def navigation(current):
     primary = item("index.html","📅 Mecze",section=True) + "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
     primary += item("volleyball.html","🏐 Siatkówka",section=True)
     primary += item("daily_picks.html","🎯 Typy dnia",section=True)
-    primary += item("lamaki_dnia.html","🔄 Łamaki",section=True,parent_active=current in HTFT_PAGES)
-    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"index.html","daily_picks.html","volleyball.html"})
+    primary += item("lamaki.html","🔄 Łamaki",section=True,parent_active=current=="lamaki_dziennik.html")
+    primary += item("lamaki_dnia.html","📊 Łamaki dnia",section=True)
+    tools = ""
     return ('<nav class="unified-nav" aria-label="Menu główne">'
-            '<div class="sports-nav">' + primary + '</div>'
-            '<div class="tools-nav">' + tools + '</div></nav>')
+            '<div class="sports-nav">' + primary + '</div>' +
+            (('<div class="tools-nav">' + tools + '</div>') if tools else '') + '</nav>')
 
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main, "Profile i porównywarka"), (archive, "Archiwum"), (f"trends.html?sport={sport}", "Laboratorium statystyk")]
-    if sport == "football":links.append(("triangles.html?tab=matches","Baza wszystkich lig"))
-    if sport in ("nba","nhl"):links.append((f"sports_coverage.html?sport={sport}","Kompletność archiwum"))
+    if sport == "football":links.extend([("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
+    if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
-        links.extend([(f"match_center.html?sport={sport}", "Centrum meczowe"),
+        links.extend([(f"index.html?sport={sport}", "Mecze"),
                       (f"leagues.html?sport={sport}", "Ligi i drużyny")])
     return '<nav class="sport-links" aria-label="Narzędzia dyscypliny">' + "".join(
         f'<a href="./{url}"' + (' class="current" aria-current="page"' if url == current else '') +
@@ -191,12 +195,13 @@ def sport_archive(template, sport):
     return html.replace('<div id="sport-tools"></div>', sport_tools(sport, archive), 1)
 
 
-def sport_profile(template, sport):
+def sport_profile(template, sport, coverage=None):
     main, _, label, allowed = SPORTS[sport]
     html = template.replace("<body>", f'<body data-profile-sport="{sport}">', 1)
     if sport == "tennis":
         return re.sub(r'(</h1>)', lambda m: m[0] + sport_tools(sport, main), html, count=1)
-    html = html.replace("<h1>Statystyki sportowe</h1>", f"<h1>{label}</h1>" + sport_tools(sport, main), 1)
+    html = html.replace("<h1>Statystyki sportowe</h1>", f"<h1>{label}</h1>" + sport_tools(sport, main) + coverage_block(coverage or {},sport), 1)
+    html=html.replace('fetch("./advanced_stats.json",', f'fetch("./sport_data/{sport}/advanced_stats.json",',1).replace('cache:"no-store"','cache:"no-cache"',1)
     html = re.sub(r'<title>.*?</title>', f'<title>Sport Analytics — {label}</title>', html, count=1, flags=re.S)
     # Keep only the profile types belonging to this sport; all original rendering
     # and player/team selection code stays intact.
@@ -306,10 +311,12 @@ def inject(html, page):
     if page in ("match_center.html", "leagues.html", "daily_picks.html"):
         html = html.replace("<script>", '<script src="./sport_context.js"></script>\n<script>', 1)
 
-    if page in ("football.html","football_archive.html","football_coverage.html","trends.html","leagues.html","match_center.html","lamaki.html","lamaki_dnia.html"):
-        html=html.replace("</header>",'</header><div class="sport-links" style="margin:12px"><a href="./triangles.html?tab=matches">⚽ Pełne archiwum piłkarskie od 2010</a><a href="./triangles.html?tab=coverage">Kompletność źródeł i statystyk</a><a href="./triangles.html?tab=scan">Terminarz 14 dni</a></div>',1)
+    if page in HTFT_PAGES:
+        html=html.replace("</header>",'</header><div class="sport-links" style="margin:12px"><a href="./triangles.html">Trójkąty</a><a href="./lamaki_dziennik.html">Dziennik łamaków</a></div>',1)
     if page not in ("index.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
+    for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=342\"")
     return html
 
 
@@ -344,9 +351,22 @@ def validate(output):
     print("Sprawdzono lokalne odnośniki i menu wszystkich stron.")
 
 
+def publish_flags(root,output):
+    """Unpack original licensed flag glyph PNGs; no external image requests."""
+    flags=read_view(root/"country-flags.json")
+    target=output/"flags"
+    target.mkdir(exist_ok=True)
+    for code, encoded in flags.items():
+        if not re.fullmatch(r"[a-z]{2}|gb(?:eng|sct|wls)",code):raise ValueError("Invalid flag code")
+        data=base64.b64decode(encoded,validate=True)
+        if not data.startswith(b"\x89PNG\r\n\x1a\n") or len(data)>100_000:raise ValueError("Invalid flag image")
+        (target/(code+".png")).write_bytes(data)
+    if not {"es","pl","gbeng","de","us","ca"}.issubset(flags):raise ValueError("Missing essential flag assets")
+    print("Local circular flag assets:",len(flags))
+
 def build(root=ROOT):
     output = root / "_site"
-    required = [src for src, _, _ in PAGES] + ["profiles.html", "tennis.html"] + ASSETS
+    required = [src for src, _, _ in PAGES] + ["profiles.html", "tennis.html","country-flags.json"] + ASSETS
     missing = [name for name in required if not (root / name).is_file()]
 
     if missing:
@@ -359,6 +379,7 @@ def build(root=ROOT):
 
     for asset in ASSETS:
         shutil.copy2(root / asset, output / asset)
+    publish_flags(root,output)
 
     from trend_lab import build as build_trends
     build_trends(root,output)
@@ -369,12 +390,16 @@ def build(root=ROOT):
     build_triangles(root,output)
     from match_calendar import calendar_build
     calendar_build(root,output)
+    split_sport_views(root,output)
+    coverage=read_view(output/"sports_coverage.json")
 
     if (root / "player_logs").is_dir():
         shutil.copytree(root / "player_logs", output / "player_logs")
 
     for src, dest, _ in PAGES:
         html = (root / src).read_text(encoding="utf-8")
+        if src == "sports_coverage.html":
+            html='<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Bazy NBA i NHL</title><script>location.replace(new URLSearchParams(location.search).get("sport")==="nhl"?"./nhl.html#baza":"./nba.html#baza")</script></head><body><header><nav></nav></header><main><p><a href="./nba.html#baza">Baza NBA</a> · <a href="./nhl.html#baza">Baza NHL</a></p></main></body></html>'
         if src == "daily_picks.html":
             html=html.replace("<!-- VERIFIED_ODDS -->", '<section class="panel" style="padding:18px;margin:18px 0"><h2>Własne linie statystyczne</h2><p>Bez API i bez kluczy: analiza próby, skaner dzień po dniu i test historyczny. Linie nie są kursami bukmacherów.</p><a href="trends.html">Otwórz laboratorium statystyk</a></section>')
         if src in HTFT_PAGES:
@@ -385,7 +410,7 @@ def build(root=ROOT):
     archive_template = (root / "football_events.html").read_text(encoding="utf-8")
     for sport, (main, archive, _, _) in SPORTS.items():
         template = (root / ("tennis.html" if sport == "tennis" else "profiles.html")).read_text(encoding="utf-8")
-        (output / main).write_text(inject(sport_profile(template, sport), main), encoding="utf-8")
+        (output / main).write_text(inject(sport_profile(template, sport, coverage), main), encoding="utf-8")
         (output / archive).write_text(inject(sport_archive(archive_template, sport), archive), encoding="utf-8")
         print("Gotowe profile i archiwum:", sport)
     (output / "profiles.html").write_text(home_redirect(), encoding="utf-8")
@@ -393,7 +418,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.3: pakiet gotowy.")
+    print("Sport Analytics 3.4.2: pakiet gotowy.")
 
 
 if __name__ == "__main__":

@@ -2,7 +2,7 @@
 Football archive details are referenced, not duplicated. No network calls.
 """
 from collections import defaultdict, Counter
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
 import hashlib, json, re
@@ -109,7 +109,6 @@ def calendar_build(root,output,today=None):
                 add("football",{**r,"league":l["league"],"status":"FT"},season)
         leagues.setdefault(lid,{"sport":"football","name":l["league"],"country":l.get("country") or country_for(l["league"])})
         leagues[lid]["triangle_id"]=l["id"]
-        leagues[lid]["seasons"]=sorted(meta.get("match_files",{}),reverse=True)
     # Exact same day, league, teams and score is required for enriching a record.
     for s,rows in load(root/"match_details.json").get("matches",{}).items():
         if s in SPORTS:
@@ -142,22 +141,25 @@ def calendar_build(root,output,today=None):
         for r in v.get("matches",[]):
             add("volleyball",{**r,"league":v.get("league","PlusLiga"),"source":v.get("source",""),"date_basis":"league-local"})
     months={};hist=defaultdict(list);first=None;last=None
+    recent=(date.fromisoformat(today)-timedelta(days=45)).isoformat()
     for m,rr in sorted(month.items()):
         rows=sorted(rr.values(),key=lambda x:(x[0],x[1],x[9],x[2],x[3]))
-        days=Counter()
+        days=Counter();parts={};batches=defaultdict(list)
         for a in rows:
             d=f"{m}-{a[0]:02}";s=leagues[a[1]]["sport"];counts[s]+=1;days[a[0]]+=1
             first=min(first,d) if first else d;last=max(last,d) if last else d
+            part=f"{m}-{a[0]:02}.json" if d>=recent else f"{m}-w{(a[0]-1)//7+1}.json"
+            batches[part].append(a);parts[a[0]]=part
             # Non-football histories are compact per league, loaded only on request.
             # Football uses its existing league/season index to avoid duplication.
             if a[5] in FINISHED and not a[-1].get("partial_goal_only") and not a[-1].get("triangle"):
                 hist[a[1]].append([d,a[2],a[3],a[4],a[7],a[8],a[-1].get("stats_home",{}),a[-1].get("stats_away",{}),a[-1].get("half_time","")])
-        save(dest/(m+".json"),rows)
-        months[m]={"days":dict(days),"matches":len(rows)}
+        for part,items in batches.items():save(dest/part,items)
+        months[m]={"days":dict(days),"matches":len(rows),"parts":parts}
     for lid,rr in hist.items():
         save(dest/"history"/(lid+".json"),rr)
         leagues[lid]["history"]=True
-    idx={"version":1,"fields":FIELDS,"checked":today,"first":first,"last":last,"counts":dict(counts),"undated":dict(undated),"months":months,"leagues":leagues}
+    idx={"version":2,"fields":FIELDS,"checked":today,"first":first,"last":last,"counts":dict(counts),"undated":dict(undated),"months":months,"leagues":leagues}
     save(dest/"index.json",idx)
     print("Match calendar:",sum(counts.values()),"dated records",len(months),"months",dict(counts),"undated excluded",dict(undated))
     return idx

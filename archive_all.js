@@ -85,7 +85,8 @@ function averageTable(rows,team){
  const mean=a=>a[1]?Math.round(a[0]/a[1]*100)/100:null;
  return Object.entries(vals).map(([k,[a,b]])=>team?[labels[k]||k,mean(a),a[1],mean(b),b[1]]:[labels[k]||k,mean(a),a[1]]);
 }
-Promise.all([fetch("./match_details.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();}),fetch("./archive_extra.json",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error();return r.json();})]).then(([core,extra])=>{
+const prefix=document.body.dataset.sport?"./sport_data/"+document.body.dataset.sport+"/":"./";
+Promise.all([fetch(prefix+"match_details.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json();}),fetch(prefix+"archive_extra.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error();return r.json();})]).then(([core,extra])=>{
  const all=[];for(const x of [core,extra])for(const [sport,rows] of Object.entries(x.matches||{}))for(const r of rows)all.push({...r,sport,season:season({...r,sport})});
  const fixed=document.body.dataset.sport;
  if(fixed&&names[fixed]){$("sport").value=fixed;$("sport-filter").hidden=true;}

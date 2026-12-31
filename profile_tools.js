@@ -950,7 +950,7 @@ function showH2H(where,a,b,ra,rb){
     const status = node("p","Pobieranie historii…","tools-note");
     section.append(status);
     where.append(section);
-    if(!h2hRequest) h2hRequest=fetch("./h2h.json",{cache:"no-store"}).then(r=>{
+    if(!h2hRequest) h2hRequest=fetch(document.body.dataset.profileSport?"./sport_data/"+document.body.dataset.profileSport+"/h2h.json":"./h2h.json",{cache:"no-cache"}).then(r=>{
         if(!r.ok) throw Error("Brak archiwum");
         return r.json();
     }).catch(e=>{h2hRequest=null;throw e;});

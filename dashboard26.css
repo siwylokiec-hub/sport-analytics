@@ -48,3 +48,19 @@ th{background:#17263a!important;color:#b8c9de!important;font-weight:650}td,th{bo
 body[data-profile-sport] .sport-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}body[data-profile-sport] .sport-links a{min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center}@media(max-width:600px){body[data-profile-sport] .sport-links{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 .unified-nav .sports-nav a.primary-tab{border-color:#40648b!important;color:#bad9ff!important;background:#102842!important}.unified-nav .sports-nav a.primary-tab.active{background:#1b416b!important;color:#e3f0ff!important;border-color:#76b3ff!important}.htft-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:720px}.htft-tabs a{text-align:center;display:flex;align-items:center;justify-content:center;min-height:44px}@media(max-width:480px){.htft-tabs a{font-size:12px;padding:8px 6px!important}}
+
+/* 3.4: spokojna czerń z dyskretnymi niebieskimi i fioletowymi akcentami */
+body:not(.calendar-home){background:radial-gradient(ellipse at 50% 0,#171d2a 0,#08090c 480px)!important}
+header{background:#0b0d12!important}
+.unified-nav .sports-nav{padding-bottom:0;border-bottom:0}
+.unified-nav a.active{background:#253149!important;border-color:#8199ca!important;color:#e0e9fa!important}
+.sport-coverage{background:#141820;border:1px solid #323b4d;border-left:3px solid #8295d0;border-radius:12px;padding:15px;margin:12px 0 22px}
+.coverage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.coverage-head h2{margin:0;color:#e7eafa}
+.coverage-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}
+.coverage-kpi{padding:10px 12px;border:1px solid #31394a;background:#1a2030;border-radius:8px;min-width:0}
+.coverage-kpi strong{display:block;color:#b1c6f4;font-size:clamp(18px,2.4vw,25px);line-height:1.2}
+.coverage-kpi small{display:block;margin-top:4px;font-size:12px}
+.sport-coverage summary{cursor:pointer;color:#c2d3f0;font-weight:650;padding:7px 0}
+.sport-coverage details[open] .table-wrap{margin-top:10px}
+@media(max-width:680px){.coverage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}

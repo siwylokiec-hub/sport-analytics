@@ -69,3 +69,19 @@ body.calendar-home main{max-width:1180px!important}
 .cal-form{display:flex;flex-wrap:wrap;gap:5px;margin:9px 0}
 .cal-form span{background:#1c1f25;border-radius:6px;min-width:29px;font-weight:750;padding:4px 7px;text-align:center}
 @media(max-width:720px){.cal-box{padding:12px}.calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.date-line button{width:44px;height:44px}.date-center{gap:4px;flex-direction:column}.date-center input{padding:6px}.calendar-home .match-open{grid-template-columns:62px minmax(0,1fr) 32px 12px;gap:7px;padding:10px 7px}.match-meta,.match-meta strong{font-size:10px}.match-teams span{font-size:13px}.calendar-home .match-star{min-width:36px;padding:0 4px}.calendar-home dialog{padding:12px}.cal-options{gap:9px}}
+
+/* 3.4 — spokojny kolor, wyraźne grupy rozgrywek. */
+.calendar-home .cal-group{margin:0 0 27px;border:1px solid #30313c;background:#111317;box-shadow:0 3px 12px #0002}
+.calendar-home .cal-group .league-heading{background:#212936;border-bottom:1px solid #414b5b;border-left:4px solid #94add2;display:flex;align-items:center;gap:14px;padding:14px 16px;min-height:78px}
+.league-flag{display:inline-flex;align-items:center;gap:6px;flex:none}
+.flag-disc{width:48px;height:48px;display:grid;place-items:center;position:relative;overflow:hidden;border-radius:50%;background:#29313f;border:1px solid #ffffff3b;box-shadow:0 2px 6px #0005;flex:none}
+.flag-disc img{position:absolute!important;width:148%!important;max-width:none!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;left:50%;top:50%;transform:translate(-50%,-50%);border-radius:0!important;object-fit:contain}
+.flag-fallback{font-size:26px;line-height:1}
+.league-name{display:grid;min-width:0;gap:2px;flex:1}
+.calendar-home .league-country{font-size:19px;color:#f5f7fc!important;text-transform:uppercase;letter-spacing:.8px;font-weight:850;line-height:1.2}
+.league-name strong{font-size:14px;color:#c0cfe4;font-weight:600;overflow-wrap:anywhere;line-height:1.35}
+.league-count{font-size:12px;color:#b1bed1;background:#272e3a;border:1px solid #414a59;padding:3px 8px;border-radius:6px;min-width:28px;text-align:center}
+.calendar-home .sport-strip button[aria-pressed=true]{background:#263343!important;border-color:#7896be!important;color:#dbeaff!important}
+.calendar-home .date-strip button[aria-pressed=true]{background:#303147!important;border-color:#999ce1!important}
+.calendar-home .match-meta strong{color:#b4c6df}.calendar-home .cal-sport-title{color:#c3d6f1;margin-top:24px}
+@media(max-width:720px){.calendar-home .cal-group{margin-bottom:24px}.calendar-home .cal-group .league-heading{padding:12px 10px;gap:11px;min-height:70px}.calendar-home .league-country{font-size:16px;letter-spacing:.45px}.league-name strong{font-size:13px}.flag-disc{width:39px;height:39px}.flag-fallback{font-size:22px}}
