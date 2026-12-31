@@ -311,13 +311,18 @@ def football_rows(blob, url, league, today):
 
     for m in matches:
 
-        if not m.get("date") or not in_window(m["date"], today):
+        if not isinstance(m,dict) or not m.get("date") or not in_window(m["date"], today):
             continue
 
         d = iso_day(m["date"])
         raw = m.get("score")
         score = score_pair(raw.get("ft") if isinstance(raw, dict) else raw)
 
+        status_text=str(m.get("status","")).lower()
+        if any(x in status_text for x in ("cancel","postpon","abandon")):continue
+        if d>today and score:continue
+        if isinstance(raw,dict) and any(raw.get(k) is not None for k in ("et","p","pen","pens")):continue
+        if score and any(x in status_text for x in ("live","in progress","playing","halftime")):continue
         status = "FT" if score else (
             "NS" if d >= today else "UNKNOWN"
         )
@@ -363,11 +368,18 @@ def get_football(dl, today):
                 rows = football_rows(
                     dl.raw(url), url, league, today
                 )
+                if not rows:raise ValueError("No matching dates")
                 out.extend(rows)
                 ok += 1
 
             except Exception as e:
-                errors.append(f"{code}: {str(e)[:150]}")
+                try:
+                    alt=f"{FOOT}/{season_label(y)}/{code}-full.json"
+                    rows=football_rows(dl.raw(alt),alt,league,today)
+                    if not rows:raise ValueError("No matching dates")
+                    out.extend(rows);ok+=1
+                except Exception:
+                    errors.append(f"{code}: {str(e)[:150]}")
 
     # OpenLigaDB supplies 2. Bundesliga when OpenFootball has no current file.
     try:
@@ -650,8 +662,10 @@ def get_wiki_league(dl, sport, today):
     errors = []
     ok = 0
 
+    retired={"New Jersey Nets","Charlotte Bobcats","New Orleans Hornets"} if sport=="nba" else {"Arizona Coyotes","Phoenix Coyotes"}
     for club in teams:
 
+        if y>=2025 and club in retired:continue
         if dl.wiki_blocked:
             errors.append(
                 "Wikimedia access blocked; remaining pages skipped"

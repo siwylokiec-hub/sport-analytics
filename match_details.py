@@ -50,7 +50,7 @@ def detail(r):
     if sport:
         row["home_id"]=di.club_id(sport,r["league"],r["home"])
         row["away_id"]=di.club_id(sport,r["league"],r["away"])
-    for field in ("goal_events","goal_minutes","supplement_source","supplement_license","goals_complete","venue","city","round","kickoff_utc","attendance","date_basis","event_id"):
+    for field in ("scorer_list","referee","goal_events","goal_minutes","supplement_source","supplement_license","goals_complete","venue","city","round","kickoff_utc","attendance","date_basis","event_id"):
         if r.get(field) is not None:row[field]=r[field]
     if r.get("half_time"):
         try:
@@ -140,14 +140,25 @@ def historical_football(root):
                 if v is not None:st[label]=v
     return out
 
-def football_full(rows,old,dl,warnings):
+def football_full(rows,old,dl,warnings,today=None):
     """Enrich exact date, league, team and score matches from openfootball full files."""
     import json,re
     lookup=defaultdict(list)
     for r in rows:lookup[(r["league"],r["date"],di.norm(r["home"]),di.norm(r["away"]),r["score"])].append(r)
-    for code in ("en.1","de.1","at.1"):
+    today=today or max((b.iso_day(r["date"]) for r in rows),default=datetime.now(ZoneInfo("Europe/Warsaw")).date())
+    year=b.season_start(today)
+    for pr in old.get("matches",{}).get("football",[]):
+        if not str(pr.get("detail_source","")).startswith("https://raw.githubusercontent.com/openfootball/football.json/"):continue
+        dest=lookup.get((pr["league"],pr["date"],di.norm(pr["home"]),di.norm(pr["away"]),pr["score"]),[])
+        if len(dest)==1:
+            r=dest[0]
+            for f in ("venue","attendance","referee","lineups","scorer_list","detail_source","detail_license"):
+                if f in pr and f not in r:r[f]=pr[f]
+            for side in ("home","away"):
+                for k,v in pr.get("stats_"+side,{}).items():r["stats_"+side].setdefault(k,v)
+    for yr,code in ((yr,code) for yr in (year-1,year) for code in ("en.1","de.1","at.1")):
         league=b.FOOT_LEAGUES[code]
-        url=f"https://raw.githubusercontent.com/openfootball/football.json/master/2025-26/{code}-full.json"
+        url=f"https://raw.githubusercontent.com/openfootball/football.json/master/{b.season_label(yr)}/{code}-full.json"
         previous=[r for r in old.get("matches",{}).get("football",[]) if r.get("detail_source")==url]
         fields=("venue","attendance","referee","lineups","scorer_list","detail_source","detail_license")
         def copy(pr,r):
@@ -158,17 +169,34 @@ def football_full(rows,old,dl,warnings):
         for pr in previous:
             dest=lookup.get((league,pr["date"],di.norm(pr["home"]),di.norm(pr["away"]),pr["score"]),[])
             if len(dest)==1:copy(pr,dest[0])
-        if len(previous)>=50:continue
+        if yr<year and len(previous)>=50:continue
         try:
             payload=json.loads(dl.raw(url));matched=0
             for m in payload.get("matches",[]):
-                ft=m.get("score",{}).get("ft")
+                if not isinstance(m,dict) or not isinstance(m.get("score"),dict):continue
+                if any(m["score"].get(k) is not None for k in ("et","p","pen","pens")):continue
+                ft=m["score"].get("ft")
                 if not isinstance(ft,list) or len(ft)!=2 or not all(type(v) is int and v>=0 for v in ft):continue
+                try:
+                    if b.season_start(b.iso_day(m.get("date")))!=yr:continue
+                except (ValueError,TypeError):continue
                 k=(league,m.get("date"),di.norm(m.get("team1","")),di.norm(m.get("team2","")),":".join(map(str,ft)))
                 dest=lookup.get(k,[])
                 if len(dest)!=1:continue
                 r=dest[0];matched+=1
                 r["detail_source"]=url;r["detail_license"]="Public domain / CC0"
+                ht=m["score"].get("ht")
+                if isinstance(ht,list) and len(ht)==2 and all(type(v) is int and 0<=v<=ft[i] for i,v in enumerate(ht)):
+                    formatted=f"{ht[0]}:{ht[1]}"
+                    if not r.get("half_time") or r["half_time"]==formatted:
+                        r["half_time"]=formatted
+                        for i,side in enumerate(("home","away")):
+                            r["stats_"+side].update(first_half_goals=ht[i],second_half_goals=ft[i]-ht[i])
+                    elif r["half_time"]!=formatted:
+                        r.pop("half_time",None)
+                        for side in ("home","away"):
+                            for k in ("first_half_goals","second_half_goals"):r["stats_"+side].pop(k,None)
+
                 if isinstance(m.get("ground"),str):r.setdefault("venue",m["ground"])
                 if type(m.get("attendance")) is int and m["attendance"]>=0:r.setdefault("attendance",m["attendance"])
                 refs=m.get("referees")
@@ -225,7 +253,7 @@ def run(root=ROOT,today=None,dl=None):
             lookup["nhl"][k].update(stats_home=a,stats_away=c,detail_source=NHL_BOX)
         if not boxes:warnings.append("NHL: no matching validated team boxes")
     except Exception as e:warnings.append("NHL: "+str(e)[:160])
-    football_full(data["football"],old,dl,warnings)
+    football_full(data["football"],old,dl,warnings,today)
     data["football"].extend(historical_football(root))
     for rows in data.values():rows.sort(key=lambda r:r["date"],reverse=True)
     payload={"checked_at":today.isoformat(),"matches":data,"warnings":warnings,

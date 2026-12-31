@@ -217,12 +217,52 @@ def journal(root,preds,rows,today):
             entries.setdefault(key,{"issued":str(today),"identity":ix,"home":r["home"],"away":r["away"],"target":t,"probability":m["probability"],"baseline":m["baseline"],"active":m["active"],"features":m.get("features",{}),"actual":None})
     save(p,{"entries":entries})
     return sorted(entries.values(),key=lambda x:(x["issued"],x["identity"][2]),reverse=True)
+def recent_reversals(rows,today):
+    """Deduplicate by league, actual date and teams, independent of season labels.
+    Only positive, non-contradictory confirmed events enter this descriptive feed."""
+    lower=str(today-timedelta(days=89)); upper=str(today)
+    events=[];older_count=0
+    # The complete archive can have hundreds of thousands of records. Process
+    # a single date at a time; stop when the historical preview is filled.
+    sorted_rows=sorted(rows,key=lambda r:r["date"],reverse=True)
+    for day,day_rows in groupby(sorted_rows,key=lambda r:r["date"]):
+        if day>upper:continue
+        if day<lower and older_count>=200:break
+        grouped=defaultdict(list)
+        for r in day_rows:
+            grouped[(r["league"],r["home_id"],r["away_id"])].append(r)
+        for group in grouped.values():
+            if len({r.get("score") for r in group})!=1:continue
+            confirmed={}
+            for t in TARGETS:
+                known={r["labels"][t] for r in group if r["labels"][t] is not None}
+                if len(known)==1 and next(iter(known)) in ("1/2","2/1"):confirmed[t]=next(iter(known))
+            if not confirmed:continue
+            # Both event definitions must agree on final winner.
+            if len(set(confirmed.values()))!=1:continue
+            r=max(group,key=lambda r:(sum(r["labels"].get(t)==v for t,v in confirmed.items()),not r.get("partial_goal_only"),bool(r.get("half_time"))))
+            ft=pair(r["score"]);direction=next(iter(confirmed.values()))
+            if not ft or (direction=="1/2" and ft[0]>=ft[1]) or (direction=="2/1" and ft[0]<=ft[1]):continue
+            hts={x["half_time"] for x in group if valid_ht(pair(x.get("half_time")),ft)}
+            if len(hts)>1:confirmed.pop("HTFT",None)
+            if not confirmed:continue
+            sources={}
+            for t,v in confirmed.items():
+                src=next((x for x in group if x["labels"].get(t)==v and (x.get("detail_source") or x.get("source"))),r)
+                sources[t]=(src.get("source") or src.get("detail_source") or "") if t=="HTFT" else (src.get("detail_source") or src.get("source") or "")
+            events.append({"date":r["date"],"country":country_for(r["league"]),"league":r["league"],"home":r["home"],"away":r["away"],"score":r["score"],"half_time":next(iter(hts)) if len(hts)==1 else None,"labels":confirmed,"winner":r["away"] if direction=="1/2" else r["home"],"sources":sources})
+            if day<lower:older_count+=1
+    events.sort(key=lambda r:(r["date"],r["league"],r["home"],r["away"]),reverse=True)
+    in_window=[r for r in events if r["date"]>=lower]
+    older=[r for r in events if r["date"]<lower][:200]
+    return {"checked":upper,"from":lower,"last_event":events[0]["date"] if events else None,"last_result":max((r["date"] for r in rows if r["date"]<=upper and not r.get("partial_goal_only")),default=None),"recent_count":len(in_window),"published_count":len(in_window)+len(older),"events":in_window+older}
+
 def build(root,output,today=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
     rows,fixtures,sources=collect(root,output,today)
     for r in rows:r["labels"]=labels(r)
     cycles,graph=cycles_and_graph(rows)
-    data,preds=model_features(rows,fixtures)
+    data,preds=model_features([r for r in rows if r["date"]<str(today)],fixtures)
     reports={t:evaluate(data[t]) for t in TARGETS}
     for p in preds:
         models={}
@@ -233,7 +273,8 @@ def build(root,output,today=None):
         p["models"]=models
     archive=journal(root,preds,rows,today)
     report_path=root/"triangle_backtests.json"; report_history=read(report_path)
-    report_history.setdefault(str(today)+" · 3.6",reports);save(report_path,report_history)
+    report_history.setdefault(str(today)+" · 3.6.1",reports);save(report_path,report_history)
+    save(output/"recent_reversals.json",recent_reversals(rows,today))
     folder=output/"triangle_data";folder.mkdir()
     leagues=defaultdict(list);cl=defaultdict(list)
     for r in rows:leagues[r["league"]].append(r)

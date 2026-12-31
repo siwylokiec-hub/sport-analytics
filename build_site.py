@@ -42,6 +42,7 @@ PAGES = [
 
 ASSETS = [
     "sport_dashboard.css",
+    "recent_reversals.js",
     "research36.js",
     "research36.css",
     "triangle_embed.js",
@@ -451,7 +452,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.6: pakiet gotowy.")
+    print("Sport Analytics 3.6.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":

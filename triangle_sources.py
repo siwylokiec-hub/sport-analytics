@@ -69,7 +69,6 @@ def refresh(root,today,dl=None):
     path=root/"triangle_source_cache.json"; old=read(path)
     for name,url,parser,min_rows,min_leagues in (("devetak",DATASET,ccby,60000,80),("crawford",WFD,wfd,3000,5)):
         try:
-            if old.get(name,{}).get("checked")==str(today):continue
             rows=parser(dl.raw(url,max_bytes=40_000_000),today)
             before=old.get(name,{}).get("rows",[])
             if len(rows)<max(min_rows,len(before)*.90) or len({r["league"] for r in rows})<min_leagues:raise ValueError("archive unexpectedly small")
@@ -109,7 +108,7 @@ def collect(root,output,today):
     rows=[]
     for r in core.get("matches",{}).get("football",[]):
         d=day(r.get("date"));ft=pair(r.get("score"))
-        if not d or not ft or d>=today or r.get("status")!="FT":continue
+        if not d or not ft or d>today or r.get("status")!="FT":continue
         row=make(d,r["league"],season(d),r["home"],r["away"],ft,pair(r.get("half_time")),r.get("source") or "Existing verified archive",date_basis="league-local")
         if not row:continue
         matches=index.get((row["league"],row["date"],row["home_id"],row["away_id"]),[])
@@ -122,6 +121,7 @@ def collect(root,output,today):
     groups=defaultdict(lambda:defaultdict(list))
     all_sources=[("core",rows),("devetak",cache.get("devetak",{}).get("rows",[])),("crawford",cache.get("crawford",{}).get("rows",[]))]
     source_status={k:{"checked":v.get("checked"),"rows":len(v.get("rows",[]))} for k,v in cache.items()}
+    source_status["core"]={"checked":core.get("checked_at"),"rows":len(rows)}
     new_fixtures=[]
     for name,p in caches(root):
         all_sources.append((name,p.get("rows",[])))
@@ -137,11 +137,19 @@ def collect(root,output,today):
         # A goal-only file excludes 0–0s and cannot define the denominator.
         full=[k for k in sources if not k.endswith("-goals")]
         prim=max(full or list(sources),key=lambda k:(len({identity(r) for r in sources[k]}),k=="core",k=="devetak"))
-        second=defaultdict(list)
+        # Largest archive defines old coverage, but newer full sources must not
+        # disappear simply because their total record count is smaller.
+        base=unique(sources[prim])
+        latest=max((r["date"] for r in base),default="")
+        primary_ids={identity(r) for r in sources[prim]}
+        second=defaultdict(list);new=defaultdict(list)
         for k,rr in sources.items():
             if k!=prim:
-                for r in rr:second[identity(r)].append(r)
-        for r in unique(sources[prim]):
+                for r in rr:
+                    ix=identity(r)
+                    second[ix].append(r)
+                    if k in full and not r.get("partial_goal_only") and r["date"]>latest and ix not in primary_ids:new[ix].append(r)
+        for r in base+unique([r for rr in new.values() for r in rr]):
             exact=second.get(identity(r),[])
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}

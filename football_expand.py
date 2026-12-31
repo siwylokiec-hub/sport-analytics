@@ -158,24 +158,47 @@ def current_txt(root=ROOT,today=None,dl=None):
             finished=[r for r in fresh if r["status"]=="FT"]
             if previous and len(finished)<len(previous)*0.8:raise ValueError("Incomplete source")
             rows=[r for r in rows if r["league"]!=league]+finished
-            # Keep JSON fixture identity/date. Fill only a precisely matching pair.
-            existing=db.get("football",[])
-            lookup={(r["date"],clubkey(r["home"]),clubkey(r["away"])):r for r in existing if r["league"]==league}
-            for r in fresh:
+            # TXT is an independent CC0 fixture/result source. Fill missing
+            # matches when club identity is unique; never merge different dates.
+            existing=db.setdefault("football",[])
+            lookup=defaultdict(list);names=defaultdict(set);pairs=defaultdict(list)
+            for x in existing:
+                if x["league"]!=league:continue
+                hkey,akey=clubkey(x["home"]),clubkey(x["away"])
+                lookup[(x["date"],hkey,akey)].append(x)
+                pairs[(hkey,akey)].append(x)
+                names[hkey].add(x["home"]);names[akey].add(x["away"])
+            source=defaultdict(list)
+            for x in fresh:source[(x["date"],clubkey(x["home"]),clubkey(x["away"]))].append(x)
+            for k,variants in source.items():
+                if len({(x["status"],x["score"],x.get("half_time","")) for x in variants})!=1:continue
+                r=variants[0]
                 if not b.in_window(r["date"],today):continue
-                k=(r["date"],clubkey(r["home"]),clubkey(r["away"]))
-                p=lookup.get(k)
-                if p is None:continue
+                matched=lookup.get(k,[])
+                if len(matched)>1:continue
+                if not matched:
+                    hkey,akey=k[1:]
+                    if pairs[(hkey,akey)]:continue
+                    # If the league already has a JSON roster, resolve both names;
+                    # for a wholly missing league, accept the source's own names.
+                    if names and not all(len(names[x])==1 for x in (hkey,akey)):continue
+                    r=dict(r)
+                    if names:r.update(home=next(iter(names[hkey])),away=next(iter(names[akey])))
+                    existing.append(r);lookup[k].append(r);pairs[(hkey,akey)].append(r)
+                    continue
+                p=matched[0]
                 if r["status"]=="FT" and p.get("status") in ("UNKNOWN","NS"):
                     p.update(score=r["score"],status="FT",half_time=r.get("half_time",""),source=r["source"],license=r["license"])
-                elif r["status"]=="FT" and p.get("score")==r["score"] and not p.get("half_time"):
+                elif r["status"]=="FT" and p.get("score")==r["score"] and not p.get("half_time") and p.get("status")=="FT":
                     p["half_time"]=r.get("half_time","")
                 elif r["status"]=="FT" and p.get("score") and p["score"]!=r["score"]:
                     p["status"]="CONFLICT";p["conflicting_score_reports"]=[p["score"],r["score"]]
             print("Football.TXT",league,len(finished))
         except Exception as exc:print("::warning::Football.TXT",code,str(exc)[:120])
     h.save(path,{"season":season,"matches":rows,"license":"Public domain / CC0"})
-    if db:h.save(root/"data.json",db)
+    if db:
+        db["football"]=sorted(db.get("football",[]),key=lambda r:(r["date"],r["league"],r["home"],r["away"]))
+        h.save(root/"data.json",db)
 
 def history(root=ROOT,today=None,dl=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()

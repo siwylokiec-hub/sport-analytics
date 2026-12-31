@@ -204,3 +204,68 @@ class Research36Tests(unittest.TestCase):
         self.assertEqual(observed(rows,date(2026,12,31))[0]["change"],100)
         rows[0]["games"].pop()
         self.assertEqual(observed(rows,date(2026,12,31)),[])
+
+class Recent361Tests(unittest.TestCase):
+    def event(self,d,h="A",a="B",ft="2:1",ht="0:1",**kw):
+        from triangle_model import labels
+        x=dict(date=d,league="Premier League",home=h,away=a,home_id=h.lower(),away_id=a.lower(),season="2026",score=ft,half_time=ht,source="https://example.test/score",**kw)
+        x["labels"]=labels(x);return x
+    def test_recent_unique_filtered_and_sorted(self):
+        from triangle_model import recent_reversals
+        a=self.event("2026-12-30")
+        b=self.event("2026-12-31","C","D",ft="1:2",ht="1:0")
+        c=self.event("2027-01-01","E","F")
+        old=self.event("2025-01-01","G","H")
+        non=self.event("2026-12-29","I","J",ft="1:0",ht="1:0")
+        res=recent_reversals([a,{**a,"season":"2025"},b,c,old,non],date(2026,12,31))
+        self.assertEqual(res["recent_count"],2);self.assertEqual(res["last_event"],"2026-12-31")
+        self.assertEqual([x["date"] for x in res["events"]],["2026-12-31","2026-12-30","2025-01-01"])
+        self.assertEqual(res["events"][0]["labels"],{"HTFT":"1/2","WFB":"1/2"})
+    def test_conflicts_and_unknown(self):
+        from triangle_model import recent_reversals
+        a=self.event("2026-12-30");b=self.event("2026-12-30",ft="3:1")
+        self.assertEqual(recent_reversals([a,b],date(2026,12,31))["events"],[])
+        wfb=self.event("2026-12-31",ht="1:1",goals_complete=True,goal_events=[{"score":"0:1"},{"score":"1:1"},{"score":"2:1"}])
+        self.assertEqual(recent_reversals([wfb],date(2026,12,31))["events"][0]["labels"],{"WFB":"2/1"})
+    def test_collect_adds_fresh_secondary_no_duplicates(self):
+        from triangle_sources import collect,save
+        from football_deep import cache_write
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);out=root/"out";out.mkdir();(root/"football_deep").mkdir()
+            main=[self.event(f"2026-12-{i:02}",h=f"A{i}") for i in range(1,6)]
+            fresh=self.event("2026-12-31",h="NEW")
+            save(out/"htft_data.json",{"checked_at":"2026-12-31","matches":{"football":[{**fresh,"status":"FT"}]}})
+            cache_write(root/"football_deep/openfootball.json.gz",{"checked":"2026-12-31","rows":main})
+            rows,_,_=collect(root,out,date(2026,12,31))
+            self.assertEqual(len(rows),6);self.assertEqual(rows[-1]["home"],"NEW")
+    def test_current_full_enriches_current_season(self):
+        from match_details import football_full
+        row=dict(league="Premier League",date="2026-12-30",home="A",away="B",score="2:1",stats_home={},stats_away={})
+        class DL:
+            urls=[]
+            def raw(self,url):
+                self.urls.append(url)
+                return json.dumps({"matches":[{"team1":"A","team2":"B","date":"2026-12-30","score":{"ft":[2,1],"ht":[0,1]},"bookings":[[],[]]}]}).encode()
+        dl=DL();football_full([row],{},dl,[],date(2026,12,31))
+        self.assertEqual(row["half_time"],"0:1")
+        self.assertIn("2026-27/en.1-full.json",row["detail_source"])
+    def test_future_and_unfinished_rejected(self):
+        from update_stats import football_rows
+        matches=[{"date":"2027-01-01","team1":"A","team2":"B","score":{"ft":[2,1]}},{"date":"2026-12-31","team1":"C","team2":"D","score":{"ft":[1,0]},"status":"live"}]
+        self.assertEqual(football_rows(json.dumps({"matches":matches}),"test","League",date(2026,12,31)),[])
+    def test_current_txt_can_add_missing_league(self):
+        from football_expand import current_txt
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from history_stats import save,load
+        from unittest.mock import patch
+        class DL:
+            def raw(self,url):return b"Wed Dec 30 2026\nA v B 2-1 (0-1)\nFri Jan 1 2027\nC v D"
+        with TemporaryDirectory() as t:
+            root=Path(t);save(root/"data.json",{"football":[]})
+            with patch("football_expand.TXT_SOURCES",{"en.1":("england","1-premierleague.txt")}):
+                current_txt(root,date(2026,12,31),DL())
+            rs=load(root/"data.json")["football"];self.assertEqual(len(rs),2)
+            self.assertEqual(rs[0]["status"],"FT");self.assertEqual(rs[1]["status"],"NS")

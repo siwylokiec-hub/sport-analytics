@@ -17,6 +17,7 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 .pagination{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:14px}.win{color:#55db8b}.loss{color:#ff7373}.rank-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-width:0}.rank-grid>.panel{min-width:0;margin:0}
 @media(max-width:700px){header>div,main{padding:14px}.controls{grid-template-columns:repeat(2,minmax(0,1fr))}.rank-grid{grid-template-columns:minmax(0,1fr)}.panel{padding:12px}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.match-line{font-size:12px}th,td{padding:8px 5px}}
 .triangle-card{padding:14px;border:1px solid #333;border-radius:10px;background:#151515;margin:10px 0}.triangle-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#d4c8ff}.triangle-card p{margin:4px 0;font-size:13px}.triangle-select{max-width:320px;margin:12px 0}
+.rr-row{padding:12px 0;border-bottom:1px solid #303030}.rr-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:12px;color:#aab8c5}.rr-badges{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin:8px 0}.rr-badge{border:1px solid #735bcd;background:#242034;color:#dfd3ff;border-radius:6px;padding:3px 8px;font-weight:650;font-size:12px}.rr-badge.wfb{border-color:#277d73;background:#103932;color:#91e7cf}.rr-result{font-size:20px;line-height:1.2}.rr-foot{font-size:12px;color:#aaa;text-align:center}.rr-foot a{margin:0 6px}
 </style>
 </head>
 <body class="lamaki-workspace">
@@ -25,7 +26,22 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 <h1>🔄 Łamaki HT/FT</h1>
 <nav class="sport-links htft-tabs" aria-label="Łamaki — podzakładki"><a href="./lamaki_dnia.html">Skaner dnia</a><a href="./lamaki.html" class="current" aria-current="page">Archiwum i trójkąty</a><a href="./lamaki_dziennik.html">Dziennik</a></nav>
 <p class="muted">1/2: gospodarze prowadzą do przerwy, wygrywają goście. 2/1: odwrotnie. Liczymy wyłącznie wyniki po 90 minutach, bez dogrywek i karnych.</p>
-<div class="lamaki-jumps"><a href="#triangle-lab">Laboratorium trójkątów</a><a href="#htft-archive">Archiwum HT/FT</a></div>
+<div class="lamaki-jumps"><a href="#recent-reversals">Ostatnie łamaki</a><a href="#triangle-lab">Laboratorium trójkątów</a><a href="#htft-archive">Archiwum HT/FT</a></div>
+<section id="recent-reversals" class="panel">
+<h2>Ostatnie łamaki</h2>
+<p id="rr-status" class="muted" role="status">Wczytywanie potwierdzonych wyników…</p>
+<div class="controls">
+<label>Okres<select id="rr-period"><option value="all">Najnowsze dostępne</option><option value="7">Ostatnie 7 dni</option><option value="30">Ostatnie 30 dni</option><option value="90">Ostatnie 90 dni</option></select></label>
+<label>Rodzaj<select id="rr-kind"><option value="">HT/FT i WFB</option><option value="HTFT">HT/FT</option><option value="WFB">WFB</option><option value="both">Obydwa w jednym meczu</option></select></label>
+<label>Kierunek<select id="rr-direction"><option value="">Wszystkie</option><option value="1/2">1/2</option><option value="2/1">2/1</option></select></label>
+<label>Kraj<select id="rr-country"><option value="">Wszystkie kraje</option></select></label>
+<label>Liga<select id="rr-league"><option value="">Wszystkie ligi</option></select></label>
+<label>Drużyna<input type="search" id="rr-search" placeholder="Nazwa drużyny"></label>
+</div>
+<p class="muted" id="rr-count"></p><div id="rr-list"></div>
+<button type="button" id="rr-more" hidden>Pokaż kolejne 30</button>
+<p class="muted">HT/FT: przegrywający do przerwy wygrywa mecz. WFB: drużyna traci pierwszą bramkę, ale wygrywa mecz. Jeden mecz może mieć oba oznaczenia. Daty są datami meczów, nie datami pobrania. Braki w źródłach nie oznaczają braku łamaków.</p>
+</section>
 <section id="triangle-lab" class="triangle-embed-panel"><iframe id="triangle-frame" title="Laboratorium trójkątów — skaner, historia i modele" src="./triangles.html?embed=1&amp;tab=scan" loading="eager"></iframe><p><a href="./triangles.html">Otwórz laboratorium w pełnym oknie</a></p></section>
 <h2 id="htft-archive">Archiwum łamaków HT/FT</h2>
 <p id="status" role="status">Wczytywanie danych…</p>
@@ -56,5 +72,6 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 </div>
 <section class="panel"><h2>Metodologia i kompletność</h2><p class="muted">Procent łamaków = liczba łamaków / liczba meczów z poprawnym wynikiem HT i FT. Mecze bez wyniku do przerwy, sprzeczne wyniki i spotkania z dogrywką lub karnymi nie wchodzą do próby. Średnia przerwa oznacza liczbę innych zweryfikowanych spotkań między kolejnymi łamakami wybranej drużyny, w aktualnym zakresie filtrów. Braki danych ograniczają interpretację.</p><p class="muted">Źródła: istniejąca baza Sport Analytics (OpenFootball, OpenLigaDB, Wikipedia; archiwalne dane Wyscout tylko jeśli mają potwierdzony wynik HT). Odświeżanie razem z codzienną aktualizacją strony.</p></section>
 </main>
+<script src="./recent_reversals.js?v=361"></script>
 <script src="./lamaki.js"></script>
 </body></html>

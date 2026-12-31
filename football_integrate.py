@@ -36,6 +36,10 @@ def merge(existing,incoming):
                 for f in ("stats_home","stats_away"):
                     v=merge_stats(both,f)
                     if v:base[f]=v
+                for f in ("scorer_list","goal_events","goals_complete","referee","round"):
+                    vals=[x[f] for x in both if x.get(f)]
+                    if vals and all(v==vals[0] for v in vals):base[f]=vals[0]
+                    elif vals:base.pop(f,None)
                 if any(r.get("stats_home") or r.get("stats_away") for r in same):base["detail_source"]=next((r.get("detail_source") or r.get("source") for r in same),base.get("source"))
             elif base.get("status")=="NS" and scores:
                 r=next(r for r in rr if r.get("status")=="FT");base.update({x:v for x,v in r.items() if x not in ("home","away")})
@@ -47,6 +51,10 @@ def merge(existing,incoming):
             r["half_time"]=next(iter(ht)) if len(ht)==1 else ""
             for f in ("stats_home","stats_away"):
                 r[f]=merge_stats(same,f)
+            for f in ("scorer_list","goal_events","goals_complete","referee","round"):
+                vals=[x[f] for x in same if x.get(f)]
+                if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
+                elif vals:r.pop(f,None)
             detailed=next((x for x in same if x.get("stats_home") or x.get("stats_away")),None)
             if detailed:r["detail_source"]=detailed.get("detail_source") or detailed.get("source")
         for side in ("home","away"):
@@ -62,10 +70,12 @@ def run(root=ROOT,today=None):
         if not name.startswith(("openfootball","south","pddl-stats")):continue
         for r in p.get("rows",[]):
             d=b.iso_day(r["date"])
-            if not today-timedelta(days=365*3)<=d<today:continue
+            if not today-timedelta(days=365*3)<=d<=today:continue
             ft=pair(r["score"]);ht=pair(r.get("half_time"))
             if not ft:continue
             x=b.record("football",d,r["home"],r["away"],r["score"],"FT",r["source"],"ODC PDDL 1.0; Football-Data.co.uk" if name.startswith("pddl") else "CC0",league=r["league"],half_time=r.get("half_time") if valid_ht(ht,ft) else "",stats_home=r.get("stats_home") or {},stats_away=r.get("stats_away") or {},detail_source=r.get("detail_source") or r["source"],date_basis="league-local")
+            for f in ("scorer_list","goal_events","goals_complete","referee","round"):
+                if r.get(f):x[f]=r[f]
             records.append(x)
             if d>=today-timedelta(days=90):recent.append(dict(x))
         # Never publish outdated fixtures from a stale cache.
@@ -77,5 +87,9 @@ def run(root=ROOT,today=None):
     added=merge(old,records);hist["matches"]["football"]=sorted(old,key=lambda r:r["date"])
     hist.setdefault("team_stats",{})["football"]=h.team_stats(old)
     current=data.setdefault("football",[]);n=merge(current,recent+fixtures);data["football"]=sorted(current,key=lambda r:r["date"])
+    state=data.setdefault("source_status",{}).setdefault("football",{})
+    state["rows"]=len(current)
+    state["latest_result"]=max((r["date"] for r in current if r.get("status")=="FT" and pair(r.get("score"))),default=None)
+    state["latest_result_combined_history"]=max((r["date"] for r in old if r.get("status")=="FT" and pair(r.get("score"))),default=None)
     h.save(hp,hist);h.save(dp,data);print("Deep football integrated",added,"history",n,"current",len(fixtures),"available fixtures")
 if __name__=="__main__":run()

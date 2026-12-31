@@ -72,7 +72,6 @@ def official_recent(tour,year):
     return blob.decode("utf-8-sig"),url
 
 def refresh_recent(old,today,fetch=official_recent):
-    if old.get("recent_checked")==today.isoformat():return old
     # Refresh the current year and preserve the original archive when remote data is absent.
     groups=defaultdict(list)
     for p in old.get("players",[]):groups[p["id"]].extend(p["history"])

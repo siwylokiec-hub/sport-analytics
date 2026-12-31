@@ -43,7 +43,7 @@ def parse_json(blob,code,ss,today,url):
         if any(t in status for t in ("cancel","postpon","abandon","tbd")):continue
         ft=ft_pair(s.get("ft"));ht=ft_pair(s.get("ht"))
         round_=m.get("round","")
-        if ft and d<today:
+        if ft and (d<today or d==today and status in ("ft","finished","final","completed","full time")):
             r=make(d,league,ss,h,a,ft,ht,url,round=round_,date_basis="league-local")
             if not r:continue
             groups=[m.get("goals1"),m.get("goals2")]
@@ -216,7 +216,6 @@ def refresh(root=ROOT,today=None,dl=None):
     for name,url,parser,min_rows in (("openfootball","https://codeload.github.com/openfootball/football.json/zip/refs/heads/master",parse_open_zip,1000),("south","https://codeload.github.com/openfootball/south-america/zip/refs/heads/master",parse_south_zip,20),("pddl-stats","https://codeload.github.com/datasets/football-datasets/zip/refs/heads/main",parse_stats_zip,1000)):
         path=folder/(name+".json.gz");old=cache_read(path)
         try:
-            if old.get("checked")==str(today):continue
             rows,fixtures=parser(dl.raw(url,max_bytes=100_000_000),today)
             if len(rows)<max(min_rows,len(old.get("rows",[]))*.85):raise ValueError("archive unexpectedly small")
             cache_write(path,{"checked":str(today),"rows":rows,"fixtures":fixtures,"source":url})
