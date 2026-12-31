@@ -1,27 +1,27 @@
 {
   "season": "2026-27",
-  "date": "2026-12-30",
+  "date": "2026-12-31",
   "leagues": {
     "Premier League": {
-      "total": 2395,
-      "current": 173,
+      "total": 2402,
+      "current": 180,
       "ht": 2319,
       "minutes": 1100,
-      "last_result": "2026-12-29",
-      "fixtures": 27,
+      "last_result": "2026-12-30",
+      "fixtures": 20,
       "standings": [
         {
           "position": 1,
           "team": "Arsenal",
-          "played": 17,
-          "wins": 11,
+          "played": 18,
+          "wins": 12,
           "draws": 5,
           "losses": 1,
-          "goals_for": 29,
-          "goals_against": 15,
-          "points": 38,
-          "goals_avg": 1.71,
-          "against_avg": 0.88
+          "goals_for": 31,
+          "goals_against": 16,
+          "points": 41,
+          "goals_avg": 1.72,
+          "against_avg": 0.89
         },
         {
           "position": 2,
@@ -51,6 +51,19 @@
         },
         {
           "position": 4,
+          "team": "Liverpool",
+          "played": 18,
+          "wins": 9,
+          "draws": 6,
+          "losses": 3,
+          "goals_for": 29,
+          "goals_against": 19,
+          "points": 33,
+          "goals_avg": 1.61,
+          "against_avg": 1.06
+        },
+        {
+          "position": 5,
           "team": "Leeds United",
           "played": 18,
           "wins": 8,
@@ -63,72 +76,72 @@
           "against_avg": 0.78
         },
         {
-          "position": 5,
-          "team": "Liverpool",
-          "played": 17,
-          "wins": 8,
-          "draws": 6,
-          "losses": 3,
-          "goals_for": 24,
-          "goals_against": 17,
-          "points": 30,
-          "goals_avg": 1.41,
-          "against_avg": 1.0
-        },
-        {
           "position": 6,
-          "team": "Aston Villa",
-          "played": 17,
+          "team": "Brentford",
+          "played": 18,
           "wins": 7,
-          "draws": 7,
+          "draws": 8,
           "losses": 3,
-          "goals_for": 31,
-          "goals_against": 23,
-          "points": 28,
-          "goals_avg": 1.82,
-          "against_avg": 1.35
+          "goals_for": 32,
+          "goals_against": 18,
+          "points": 29,
+          "goals_avg": 1.78,
+          "against_avg": 1.0
         },
         {
           "position": 7,
-          "team": "Brentford",
-          "played": 17,
-          "wins": 6,
-          "draws": 8,
-          "losses": 3,
-          "goals_for": 29,
-          "goals_against": 17,
-          "points": 26,
-          "goals_avg": 1.71,
-          "against_avg": 1.0
+          "team": "Chelsea",
+          "played": 18,
+          "wins": 9,
+          "draws": 2,
+          "losses": 7,
+          "goals_for": 37,
+          "goals_against": 30,
+          "points": 29,
+          "goals_avg": 2.06,
+          "against_avg": 1.67
         },
         {
           "position": 8,
-          "team": "Chelsea",
-          "played": 17,
-          "wins": 8,
-          "draws": 2,
-          "losses": 7,
+          "team": "Aston Villa",
+          "played": 18,
+          "wins": 7,
+          "draws": 7,
+          "losses": 4,
           "goals_for": 33,
-          "goals_against": 30,
-          "points": 26,
-          "goals_avg": 1.94,
-          "against_avg": 1.76
+          "goals_against": 28,
+          "points": 28,
+          "goals_avg": 1.83,
+          "against_avg": 1.56
         },
         {
           "position": 9,
           "team": "Newcastle United",
-          "played": 17,
+          "played": 18,
           "wins": 7,
-          "draws": 4,
+          "draws": 5,
           "losses": 6,
-          "goals_for": 26,
-          "goals_against": 23,
-          "points": 25,
-          "goals_avg": 1.53,
-          "against_avg": 1.35
+          "goals_for": 28,
+          "goals_against": 25,
+          "points": 26,
+          "goals_avg": 1.56,
+          "against_avg": 1.39
         },
         {
           "position": 10,
+          "team": "Bournemouth",
+          "played": 18,
+          "wins": 7,
+          "draws": 5,
+          "losses": 6,
+          "goals_for": 24,
+          "goals_against": 23,
+          "points": 26,
+          "goals_avg": 1.33,
+          "against_avg": 1.28
+        },
+        {
+          "position": 11,
           "team": "Hull City",
           "played": 18,
           "wins": 6,
@@ -141,7 +154,7 @@
           "against_avg": 1.22
         },
         {
-          "position": 11,
+          "position": 12,
           "team": "Tottenham Hotspur",
           "played": 18,
           "wins": 6,
@@ -154,20 +167,20 @@
           "against_avg": 1.0
         },
         {
-          "position": 12,
-          "team": "Bournemouth",
-          "played": 17,
-          "wins": 6,
-          "draws": 5,
-          "losses": 6,
-          "goals_for": 22,
-          "goals_against": 23,
-          "points": 23,
-          "goals_avg": 1.29,
-          "against_avg": 1.35
+          "position": 13,
+          "team": "Nottingham Forest",
+          "played": 18,
+          "wins": 4,
+          "draws": 7,
+          "losses": 7,
+          "goals_for": 19,
+          "goals_against": 25,
+          "points": 19,
+          "goals_avg": 1.06,
+          "against_avg": 1.39
         },
         {
-          "position": 13,
+          "position": 14,
           "team": "Everton",
           "played": 18,
           "wins": 4,
@@ -180,98 +193,85 @@
           "against_avg": 1.39
         },
         {
-          "position": 14,
-          "team": "Nottingham Forest",
-          "played": 17,
-          "wins": 4,
-          "draws": 6,
-          "losses": 7,
-          "goals_for": 17,
-          "goals_against": 23,
-          "points": 18,
-          "goals_avg": 1.0,
-          "against_avg": 1.35
-        },
-        {
           "position": 15,
-          "team": "Sunderland",
-          "played": 17,
+          "team": "Manchester United",
+          "played": 18,
           "wins": 4,
           "draws": 5,
-          "losses": 8,
-          "goals_for": 16,
-          "goals_against": 25,
+          "losses": 9,
+          "goals_for": 25,
+          "goals_against": 35,
           "points": 17,
-          "goals_avg": 0.94,
-          "against_avg": 1.47
+          "goals_avg": 1.39,
+          "against_avg": 1.94
         },
         {
           "position": 16,
-          "team": "Coventry City",
-          "played": 17,
-          "wins": 5,
-          "draws": 1,
-          "losses": 11,
-          "goals_for": 18,
-          "goals_against": 37,
-          "points": 16,
-          "goals_avg": 1.06,
-          "against_avg": 2.18
+          "team": "Sunderland",
+          "played": 18,
+          "wins": 4,
+          "draws": 5,
+          "losses": 9,
+          "goals_for": 16,
+          "goals_against": 27,
+          "points": 17,
+          "goals_avg": 0.89,
+          "against_avg": 1.5
         },
         {
           "position": 17,
-          "team": "Manchester United",
-          "played": 17,
-          "wins": 3,
-          "draws": 5,
-          "losses": 9,
-          "goals_for": 23,
-          "goals_against": 35,
-          "points": 14,
-          "goals_avg": 1.35,
-          "against_avg": 2.06
+          "team": "Coventry City",
+          "played": 18,
+          "wins": 5,
+          "draws": 1,
+          "losses": 12,
+          "goals_for": 19,
+          "goals_against": 40,
+          "points": 16,
+          "goals_avg": 1.06,
+          "against_avg": 2.22
         },
         {
           "position": 18,
           "team": "Fulham",
-          "played": 17,
+          "played": 18,
           "wins": 2,
           "draws": 7,
-          "losses": 8,
-          "goals_for": 15,
-          "goals_against": 27,
+          "losses": 9,
+          "goals_for": 16,
+          "goals_against": 29,
           "points": 13,
-          "goals_avg": 0.88,
-          "against_avg": 1.59
+          "goals_avg": 0.89,
+          "against_avg": 1.61
         },
         {
           "position": 19,
           "team": "Crystal Palace",
-          "played": 17,
+          "played": 18,
           "wins": 3,
           "draws": 4,
-          "losses": 10,
+          "losses": 11,
           "goals_for": 23,
-          "goals_against": 39,
+          "goals_against": 41,
           "points": 13,
-          "goals_avg": 1.35,
-          "against_avg": 2.29
+          "goals_avg": 1.28,
+          "against_avg": 2.28
         },
         {
           "position": 20,
           "team": "Ipswich Town",
-          "played": 17,
+          "played": 18,
           "wins": 3,
           "draws": 4,
-          "losses": 10,
+          "losses": 11,
           "goals_for": 18,
-          "goals_against": 35,
+          "goals_against": 39,
           "points": 13,
-          "goals_avg": 1.06,
-          "against_avg": 2.06
+          "goals_avg": 1.0,
+          "against_avg": 2.17
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
       "undated_results": [
         {
@@ -356,6 +356,12 @@
           "home": "Aston Villa",
           "away": "Leeds United",
           "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Aston Villa",
+          "away": "Liverpool",
+          "score": "2:5",
           "date": null
         },
         {
@@ -594,6 +600,12 @@
         },
         {
           "home": "Coventry City",
+          "away": "Brentford",
+          "score": "1:3",
+          "date": null
+        },
+        {
+          "home": "Coventry City",
           "away": "Brighton & Hove Albion",
           "score": "0:5",
           "date": null
@@ -644,6 +656,12 @@
           "home": "Crystal Palace",
           "away": "Arsenal",
           "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Crystal Palace",
+          "away": "Bournemouth",
+          "score": "0:2",
           "date": null
         },
         {
@@ -740,6 +758,12 @@
           "home": "Everton",
           "away": "Sunderland",
           "score": "0:2",
+          "date": null
+        },
+        {
+          "home": "Fulham",
+          "away": "Arsenal",
+          "score": "1:2",
           "date": null
         },
         {
@@ -866,6 +890,12 @@
           "home": "Ipswich Town",
           "away": "Brentford",
           "score": "0:0",
+          "date": null
+        },
+        {
+          "home": "Ipswich Town",
+          "away": "Chelsea",
+          "score": "0:4",
           "date": null
         },
         {
@@ -1098,6 +1128,12 @@
         },
         {
           "home": "Manchester United",
+          "away": "Sunderland",
+          "score": "2:0",
+          "date": null
+        },
+        {
+          "home": "Manchester United",
           "away": "Tottenham Hotspur",
           "score": "1:1",
           "date": null
@@ -1148,6 +1184,12 @@
           "home": "Newcastle United",
           "away": "Manchester United",
           "score": "2:1",
+          "date": null
+        },
+        {
+          "home": "Newcastle United",
+          "away": "Nottingham Forest",
+          "score": "2:2",
           "date": null
         },
         {
@@ -1313,7 +1355,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "Championship": {
@@ -1637,7 +1679,7 @@
           "against_avg": 1.62
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
       "undated_results": [
         {
@@ -3369,7 +3411,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "Bundesliga": {
@@ -3378,7 +3420,7 @@
       "ht": 2240,
       "minutes": 1850,
       "last_result": "2026-12-20",
-      "fixtures": 9,
+      "fixtures": 18,
       "standings": [],
       "table_checked": null,
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Bundesliga",
@@ -3669,7 +3711,7 @@
           "against_avg": 1.88
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_A",
       "undated_results": [],
       "grid_checked": null,
@@ -3932,7 +3974,7 @@
           "against_avg": 2.65
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Eredivisie",
       "undated_results": [
         {
@@ -4740,12 +4782,12 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "Primeira Liga": {
-      "total": 1951,
-      "current": 140,
+      "total": 1952,
+      "current": 141,
       "ht": 1755,
       "minutes": 123,
       "last_result": "2026-12-27",
@@ -4858,15 +4900,15 @@
         {
           "position": 9,
           "team": "Alverca",
-          "played": 15,
+          "played": 16,
           "wins": 5,
-          "draws": 3,
+          "draws": 4,
           "losses": 7,
-          "goals_for": 21,
-          "goals_against": 21,
-          "points": 18,
-          "goals_avg": 1.4,
-          "against_avg": 1.4
+          "goals_for": 22,
+          "goals_against": 22,
+          "points": 19,
+          "goals_avg": 1.38,
+          "against_avg": 1.38
         },
         {
           "position": 10,
@@ -4975,18 +5017,18 @@
         {
           "position": 18,
           "team": "Estoril Praia",
-          "played": 14,
+          "played": 15,
           "wins": 1,
-          "draws": 3,
+          "draws": 4,
           "losses": 10,
-          "goals_for": 9,
-          "goals_against": 26,
-          "points": 6,
-          "goals_avg": 0.64,
-          "against_avg": 1.86
+          "goals_for": 10,
+          "goals_against": 27,
+          "points": 7,
+          "goals_avg": 0.67,
+          "against_avg": 1.8
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
       "undated_results": [],
       "grid_checked": null,
@@ -5313,7 +5355,7 @@
           "against_avg": 1.67
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_One",
       "undated_results": [
         {
@@ -6853,7 +6895,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "League Two": {
@@ -7177,7 +7219,7 @@
           "against_avg": 1.86
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_Two",
       "undated_results": [
         {
@@ -8753,7 +8795,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "2. Bundesliga": {
@@ -9065,7 +9107,7 @@
           "against_avg": 2.26
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Segunda_Divisi%C3%B3n",
       "undated_results": [],
       "grid_checked": null,
@@ -9340,7 +9382,7 @@
           "against_avg": 1.95
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_B",
       "undated_results": [],
       "grid_checked": null,
@@ -9589,7 +9631,7 @@
           "against_avg": 1.73
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_2",
       "undated_results": [],
       "grid_checked": null,
@@ -9760,7 +9802,7 @@
           "against_avg": 2.19
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Bundesliga",
       "undated_results": [],
       "grid_checked": null,
@@ -9983,7 +10025,7 @@
           "against_avg": 2.31
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Second_League",
       "undated_results": [],
       "grid_checked": null,
@@ -10232,7 +10274,7 @@
           "against_avg": 2.06
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League",
       "undated_results": [],
       "grid_checked": null,
@@ -10429,7 +10471,7 @@
           "against_avg": 1.87
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Super_League_Greece",
       "undated_results": [
         {
@@ -11003,7 +11045,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-30",
+      "grid_checked": "2026-12-31",
       "table_state": "ok"
     },
     "Scottish Premiership": {
@@ -11017,161 +11059,161 @@
         {
           "position": 1,
           "team": "Rangers",
-          "played": 19,
-          "wins": 15,
+          "played": 20,
+          "wins": 16,
           "draws": 3,
           "losses": 1,
-          "goals_for": 41,
+          "goals_for": 44,
           "goals_against": 16,
-          "points": 48,
-          "goals_avg": 2.16,
-          "against_avg": 0.84
+          "points": 51,
+          "goals_avg": 2.2,
+          "against_avg": 0.8
         },
         {
           "position": 2,
           "team": "Celtic",
-          "played": 19,
-          "wins": 14,
+          "played": 20,
+          "wins": 15,
           "draws": 2,
           "losses": 3,
-          "goals_for": 45,
-          "goals_against": 17,
-          "points": 44,
-          "goals_avg": 2.37,
-          "against_avg": 0.89
+          "goals_for": 47,
+          "goals_against": 18,
+          "points": 47,
+          "goals_avg": 2.35,
+          "against_avg": 0.9
         },
         {
           "position": 3,
           "team": "Heart of Midlothian",
-          "played": 19,
+          "played": 20,
           "wins": 12,
-          "draws": 2,
+          "draws": 3,
           "losses": 5,
           "goals_for": 51,
           "goals_against": 28,
-          "points": 38,
-          "goals_avg": 2.68,
-          "against_avg": 1.47
+          "points": 39,
+          "goals_avg": 2.55,
+          "against_avg": 1.4
         },
         {
           "position": 4,
           "team": "Dundee United",
-          "played": 19,
+          "played": 20,
           "wins": 8,
           "draws": 5,
-          "losses": 6,
-          "goals_for": 27,
-          "goals_against": 30,
+          "losses": 7,
+          "goals_for": 28,
+          "goals_against": 32,
           "points": 29,
-          "goals_avg": 1.42,
-          "against_avg": 1.58
+          "goals_avg": 1.4,
+          "against_avg": 1.6
         },
         {
           "position": 5,
           "team": "Falkirk",
-          "played": 20,
+          "played": 21,
           "wins": 7,
           "draws": 6,
-          "losses": 7,
-          "goals_for": 26,
-          "goals_against": 22,
+          "losses": 8,
+          "goals_for": 27,
+          "goals_against": 24,
           "points": 27,
-          "goals_avg": 1.3,
-          "against_avg": 1.1
+          "goals_avg": 1.29,
+          "against_avg": 1.14
         },
         {
           "position": 6,
           "team": "Dundee",
-          "played": 20,
+          "played": 21,
           "wins": 7,
           "draws": 2,
-          "losses": 11,
+          "losses": 12,
           "goals_for": 25,
-          "goals_against": 37,
+          "goals_against": 40,
           "points": 23,
-          "goals_avg": 1.25,
-          "against_avg": 1.85
+          "goals_avg": 1.19,
+          "against_avg": 1.9
         },
         {
           "position": 7,
           "team": "Motherwell",
-          "played": 20,
+          "played": 21,
           "wins": 5,
-          "draws": 6,
+          "draws": 7,
           "losses": 9,
-          "goals_for": 23,
-          "goals_against": 29,
-          "points": 21,
-          "goals_avg": 1.15,
-          "against_avg": 1.45
+          "goals_for": 24,
+          "goals_against": 30,
+          "points": 22,
+          "goals_avg": 1.14,
+          "against_avg": 1.43
         },
         {
           "position": 8,
           "team": "St Johnstone",
-          "played": 19,
+          "played": 20,
           "wins": 5,
-          "draws": 6,
+          "draws": 7,
           "losses": 8,
           "goals_for": 31,
           "goals_against": 38,
-          "points": 21,
-          "goals_avg": 1.63,
-          "against_avg": 2.0
+          "points": 22,
+          "goals_avg": 1.55,
+          "against_avg": 1.9
         },
         {
           "position": 9,
           "team": "Aberdeen",
-          "played": 20,
+          "played": 21,
           "wins": 6,
-          "draws": 3,
+          "draws": 4,
           "losses": 11,
-          "goals_for": 25,
-          "goals_against": 34,
-          "points": 21,
-          "goals_avg": 1.25,
-          "against_avg": 1.7
+          "goals_for": 26,
+          "goals_against": 35,
+          "points": 22,
+          "goals_avg": 1.24,
+          "against_avg": 1.67
         },
         {
           "position": 10,
-          "team": "St Mirren",
+          "team": "Hibernian",
           "played": 20,
           "wins": 6,
           "draws": 3,
           "losses": 11,
-          "goals_for": 24,
-          "goals_against": 41,
+          "goals_for": 23,
+          "goals_against": 31,
           "points": 21,
-          "goals_avg": 1.2,
-          "against_avg": 2.05
+          "goals_avg": 1.15,
+          "against_avg": 1.55
         },
         {
           "position": 11,
-          "team": "Hibernian",
-          "played": 19,
-          "wins": 5,
+          "team": "Kilmarnock",
+          "played": 21,
+          "wins": 6,
           "draws": 3,
-          "losses": 11,
-          "goals_for": 22,
-          "goals_against": 31,
-          "points": 18,
-          "goals_avg": 1.16,
-          "against_avg": 1.63
+          "losses": 12,
+          "goals_for": 27,
+          "goals_against": 43,
+          "points": 21,
+          "goals_avg": 1.29,
+          "against_avg": 2.05
         },
         {
           "position": 12,
-          "team": "Kilmarnock",
-          "played": 20,
-          "wins": 5,
+          "team": "St Mirren",
+          "played": 21,
+          "wins": 6,
           "draws": 3,
           "losses": 12,
-          "goals_for": 25,
+          "goals_for": 24,
           "goals_against": 42,
-          "points": 18,
-          "goals_avg": 1.25,
-          "against_avg": 2.1
+          "points": 21,
+          "goals_avg": 1.14,
+          "against_avg": 2.0
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Scottish_Premiership",
       "undated_results": [],
       "grid_checked": null,
@@ -11420,7 +11462,7 @@
           "against_avg": 2.56
         }
       ],
-      "table_checked": "2026-12-30",
+      "table_checked": "2026-12-31",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig",
       "undated_results": [],
       "grid_checked": null,
