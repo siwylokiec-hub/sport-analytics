@@ -147,7 +147,7 @@ class V35Tests(unittest.TestCase):
             self.assertIn('id="dashboard-profile"',html)
             self.assertIn('class="dashboard-select"',html)
             self.assertIn('class="dashboard-content"',html)
-            self.assertIn('sport_dashboard.css?v=351',html)
+            self.assertIn('sport_dashboard.css?v=360',html)
             self.assertIn('analysis.html?sport='+sport,html)
             self.assertIn('id="player"' if sport=="tennis" else 'id="profile"',html)
         self.assertIn('aria-current="page">📊 Analizy',navigation("analysis.html"))
@@ -161,3 +161,46 @@ class V35Tests(unittest.TestCase):
         self.assertIn('id="matches"',html)
         self.assertIn('triangle_embed.js',html)
 if __name__=="__main__":unittest.main()
+
+class Research36Tests(unittest.TestCase):
+    def row(self,d,h="A",a="B",score="3:1",status="FT",info=None):
+        return {"date":d,"lid":"l","league":"League","sport":"football","country":"England","home":h,"away":a,"hid":h,"aid":a,"score":score,"status":status,"info":info or {}}
+    def test_minimum_and_unique(self):
+        from research36 import choose,team_choose
+        from datetime import timedelta
+        today=date(2026,12,31)
+        a=[self.row(str(today-timedelta(days=i+1)),"A","B") for i in range(20)]
+        f={**self.row(str(today),status="NS",score=""),"as_of":str(today)}
+        self.assertIsNone(choose(f,a[:14],a))
+        p=choose(f,a,a)
+        self.assertEqual(p["sample"],20)
+        self.assertTrue(team_choose(f,a,a))
+    def test_settle_and_missing_stats(self):
+        from research36 import settle,identity,team_value
+        row=self.row("2026-12-30",info={"stats_home":{"corners":6},"stats_home_conflicts":["corners"]})
+        self.assertIsNone(team_value(row,"A","corners"))
+        pick={**row,"status":"pending","market_code":"f_o25"}
+        settle({"x":[pick]},{identity(row):row},date(2026,12,31))
+        self.assertEqual(pick["status"],"hit")
+        missing={**row,"status":"pending","scope":"team","side":"home","field":"corners","line":5,"direction":"over"}
+        settle({"x":[missing]},{identity(row):row},date(2026,12,31))
+        self.assertEqual(missing["status"],"pending")
+        settle({"x":[missing]},{identity(row):{**row,"status":"POST"}},date(2026,12,31))
+        self.assertEqual(missing["status"],"void")
+    def test_no_same_date_training(self):
+        from research36 import chronological
+        hist,_=chronological([self.row("2026-12-31")],date(2026,12,31))
+        self.assertEqual(len(hist),0)
+    def test_tennis_and_volley_require_real_scores(self):
+        from research36 import match_event
+        from volleyball_stats import explicit_date
+        self.assertIsNone(match_event("t_o25",self.row("2026-12-30",score="3:2",info={"best_of":3})))
+        self.assertTrue(match_event("t_o25",self.row("2026-12-30",score="2:1",info={"best_of":3})))
+        self.assertEqual(explicit_date("30 December 2026"),date(2026,12,30))
+        with self.assertRaises(ValueError):explicit_date("30 December")
+    def test_observed_requires_twenty(self):
+        from trend_lab import observed
+        rows=[{"name":"Player","league":"Team","games":[{"date":"2026-12-30","v":{"pts":20 if i<5 else 10}} for i in range(20)]}]
+        self.assertEqual(observed(rows,date(2026,12,31))[0]["change"],100)
+        rows[0]["games"].pop()
+        self.assertEqual(observed(rows,date(2026,12,31)),[])

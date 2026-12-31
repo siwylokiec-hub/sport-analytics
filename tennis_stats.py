@@ -5,6 +5,7 @@ import json
 import re
 from collections import defaultdict
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from pathlib import Path
 from urllib.request import Request, urlopen
 
@@ -61,6 +62,39 @@ def download(tour, year):
         raise ValueError("CSV too large")
 
     return blob.decode("utf-8-sig")
+
+
+def official_recent(tour,year):
+    url=f"https://raw.githubusercontent.com/JeffSackmann/tennis_{tour}/master/{tour}_matches_{year}.csv"
+    req=Request(url,headers={"User-Agent":"SportAnalytics/3.6 (noncommercial research)"})
+    with urlopen(req,timeout=20) as res: blob=res.read(12_000_001)
+    if len(blob)>12_000_000:raise ValueError("CSV too large")
+    return blob.decode("utf-8-sig"),url
+
+def refresh_recent(old,today,fetch=official_recent):
+    if old.get("recent_checked")==today.isoformat():return old
+    # Refresh the current year and preserve the original archive when remote data is absent.
+    groups=defaultdict(list)
+    for p in old.get("players",[]):groups[p["id"]].extend(p["history"])
+    reports=[]
+    for tour in TOURS:
+        try:
+            raw,url=fetch(tour,today.year)
+            rows=parse(raw,tour,today.year)
+            rows=[r for r in rows if r["date"]<=today.isoformat()]
+            if not rows:raise ValueError("No current rows")
+            added=0
+            for r in rows:
+                g=groups[r["id"]];key=(r["tournament_id"],r["match_num"],r["opponent_id"])
+                if any((x["tournament_id"],x["match_num"],x["opponent_id"])==key for x in g):continue
+                g.append(r);added+=1
+                r["source"]=url
+            reports.append({"tour":tour,"source":url,"added_player_rows":added,"status":"ok","latest_tournament_start":max(r["date"] for r in rows)})
+        except Exception as e:
+            reports.append({"tour":tour,"status":"unavailable","error":str(e)[:160]})
+    old["players"]=make_players(groups)
+    old["recent_checked"]=today.isoformat();old["recent_reports"]=reports
+    return old
 
 
 def parse(raw, tour, year):
@@ -211,6 +245,54 @@ def summarize(rows):
     return result
 
 
+def make_players(groups):
+    players = []
+
+    for player_id, rows in groups.items():
+
+        rows.sort(
+            key=lambda r: (
+                r["date"],
+                r["tournament_id"],
+                ROUND.get(r["round"], -1)
+            ),
+            reverse=True
+        )
+
+        surfaces = defaultdict(list)
+
+        for r in rows:
+            surfaces[r["surface"]].append(r)
+
+        players.append({
+            "id": player_id,
+            "name": rows[0]["name"],
+            "tour": rows[0]["tour"],
+
+            "overall": summarize(rows),
+
+            "windows": {
+                str(n): summarize(rows[:n])
+                for n in (5, 10, 15, 20, 50)
+            },
+
+            "surfaces": {
+                s: summarize(rs)
+                for s, rs in surfaces.items()
+            },
+
+            "history": rows,
+        })
+
+    players.sort(
+        key=lambda p: (
+            p["tour"],
+            p["name"].casefold()
+        )
+    )
+
+    return players
+
 def build(fetch=download):
     groups = defaultdict(list)
     sources = []
@@ -250,50 +332,7 @@ def build(fetch=download):
 
             sources.append(source)
 
-    players = []
-
-    for player_id, rows in groups.items():
-
-        rows.sort(
-            key=lambda r: (
-                r["date"],
-                r["tournament_id"],
-                ROUND.get(r["round"], -1)
-            ),
-            reverse=True
-        )
-
-        surfaces = defaultdict(list)
-
-        for r in rows:
-            surfaces[r["surface"]].append(r)
-
-        players.append({
-            "id": player_id,
-            "name": rows[0]["name"],
-            "tour": rows[0]["tour"],
-
-            "overall": summarize(rows),
-
-            "windows": {
-                str(n): summarize(rows[:n])
-                for n in (5, 10, 20)
-            },
-
-            "surfaces": {
-                s: summarize(rs)
-                for s, rs in surfaces.items()
-            },
-
-            "history": rows,
-        })
-
-    players.sort(
-        key=lambda p: (
-            p["tour"],
-            p["name"].casefold()
-        )
-    )
+    players = make_players(groups)
 
     return {
         "version": VERSION,
@@ -330,7 +369,11 @@ def main():
                 and old.get("complete")
                 and old.get("players")
             ):
-                print("Tennis: fixed archive already downloaded.")
+                data=refresh_recent(old,datetime.now(ZoneInfo("Europe/Warsaw")).date())
+                tmp=OUT.with_suffix(".tmp")
+                tmp.write_text(json.dumps(data,ensure_ascii=False,separators=(",",":"),allow_nan=False),encoding="utf-8")
+                tmp.replace(OUT)
+                print("Tennis: recent archive checked",data.get("recent_reports",[]))
                 return
 
         except (ValueError, OSError):

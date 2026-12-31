@@ -36,11 +36,18 @@ def valid_set_score(value):
     a,c=map(int,m.groups())
     return f'{a}:{c}' if max(a,c)==3 and min(a,c)<3 else None
 
+def explicit_date(raw):
+    raw=raw.strip()
+    for fmt in ("%Y-%m-%d","%d.%m.%Y","%d %B %Y","%d %b %Y"):
+        try:return datetime.strptime(raw,fmt).date()
+        except ValueError:pass
+    raise ValueError("Date without verified year")
+
 def parse_matches(blob,today,year):
     out={}
     for r,_ in b.table_rows(html.fromstring(blob),{'date','home','away','score'}):
         try:
-            d=date.fromisoformat(r['date'])
+            d=explicit_date(r['date'])
             if not date(year,7,1)<=d<date(year+1,7,1):continue
             a,c=r['home'].strip(),r['away'].strip()
             if not a or not c or a==c:continue
@@ -108,7 +115,10 @@ def run(root=ROOT,today=None,dl=None):
     dl=dl or b.Downloader()
     year=b.season_start(today);path=root/'volleyball_stats.json';old=h.load(path)
     seasons=old.get('seasons',{});reports=[]
-    for yr in range(year-5,year+1):
+    checked=old.get("historical_attempts",{})
+    older=[yr for yr in range(2010,year-5) if not seasons.get(b.season_label(yr),{}).get("profiles") and checked.get(str(yr),"")<(today-h.timedelta(days=30)).isoformat()][:2]
+    for yr in list(range(year-5,year+1))+older:
+        if yr in older:checked[str(yr)]=today.isoformat()
         key=b.season_label(yr)
         previous=seasons.get(key,{})
         if yr<year and previous.get('profiles') and previous.get('checked_at','')>= (today-h.timedelta(days=30)).isoformat():continue
@@ -116,8 +126,11 @@ def run(root=ROOT,today=None,dl=None):
         url=b.wiki_url(f'{yr}–{str(yr+1)[-2:]} {name}')
         try:
             blob=dl.wiki(url)
-            standings=parse_standings(blob)
             matches=parse_matches(blob,today,yr)
+            try:standings=parse_standings(blob)
+            except ValueError:
+                standings=previous.get("standings",[])
+                if not standings and not matches:raise
             grid=parse_grid(blob,standings)
             if previous.get('standings') and len(standings)<len(previous['standings']):
                 raise ValueError('Niepełna tabela')
@@ -145,6 +158,6 @@ def run(root=ROOT,today=None,dl=None):
         undated=[m for m in item.get("undated_matches",[]) if (m["home"],m["away"]) not in pairs]
         item["profiles"]=profiles(item.get("standings",[]),dated+undated)
     h.save(path,{'current_season':b.season_label(year),'checked_at':today.isoformat(),'seasons':seasons,
-        'reports':reports,'license':'CC BY-SA 4.0','license_url':'https://creativecommons.org/licenses/by-sa/4.0/',
+        'reports':reports,'historical_attempts':checked,'license':'CC BY-SA 4.0','license_url':'https://creativecommons.org/licenses/by-sa/4.0/',
         'note':'Wikipedia contributors; extracted and normalized regular-season statistics; match dates only when explicitly available.'})
 if __name__=='__main__':run()

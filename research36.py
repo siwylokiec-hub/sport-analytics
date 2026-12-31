@@ -1,0 +1,180 @@
+"""Sport Analytics 3.6: chronological, local-only evaluation and immutable daily journal."""
+from collections import defaultdict, deque, Counter
+from datetime import date,timedelta
+from pathlib import Path
+import math, json, re
+from daily_insights import wilson, event, MARKETS
+from match_calendar import load, save, FINISHED
+
+# Existing fixed markets, not bookmaker lines. No outcome-winner market.
+MATCH_MARKETS={**MARKETS,"volleyball":[("v_o35","Łącznie minimum 4 sety"),("v_o45","Łącznie 5 setów")],
+               "tennis":[("t_o25","Łącznie minimum 3 sety")] }
+TEAM_LINES={"football":[("for",1,"Gole"),("for",2,"Gole"),("corners",5,"Rzuty rożne"),("shots",10,"Strzały"),("accurate_shots",4,"Strzały celne"),("yellow_cards",2,"Żółte kartki"),("foul_events",10,"Faule")],
+            "nba":[("for",100,"Punkty"),("for",110,"Punkty"),("reb",40,"Zbiórki"),("ast",20,"Asysty"),("fg3m",10,"Trafione trójki")],
+            "nhl":[("for",2,"Gole"),("for",3,"Gole"),("shots",25,"Strzały na bramkę"),("hits",20,"Uderzenia ciałem")],
+            "volleyball":[("for",2,"Sety")]}
+def score(x):
+    return tuple(map(int,x.split(":"))) if isinstance(x,str) and re.fullmatch(r"\d+:\d+",x) else None
+def result(r):
+    return score(r["score"]) if r["status"] in FINISHED and not r["info"].get("partial_goal_only") else None
+def match_event(code,r):
+    p=result(r)
+    if p is None:return None
+    if code.startswith("v_") and (max(p)!=3 or min(p)>2):return None
+    if code=="v_o35":return sum(p)>=4
+    if code=="v_o45":return sum(p)==5
+    if code=="t_o25":
+        if r["info"].get("best_of")!=3 or max(p)!=2 or min(p)>1:return None
+        return sum(p)>=3
+    return event(code,*p)
+def team_value(r,tid,field):
+    p=result(r)
+    if p is None or tid not in (r["hid"],r["aid"]):return None
+    side="home" if tid==r["hid"] else "away"
+    if field=="for":return p[0 if side=="home" else 1]
+    if field in r["info"].get("stats_"+side+"_conflicts",[]):return None
+    v=(r["info"].get("stats_"+side) or {}).get(field)
+    return v if type(v) in (float,int) and math.isfinite(v) else None
+def unpack(m,a,l):
+    return {"date":f'{m}-{a[0]:02d}',"lid":a[1],"league":l["name"],"sport":l["sport"],"country":l["country"],"home":a[2],"away":a[3],"score":a[4],"status":a[5],"hid":a[7],"aid":a[8],"info":a[10]}
+def identity(r):return (r["date"],r["lid"],r["hid"],r["aid"])
+def read_rows(output,idx,today,old):
+    # Only read shards needed for evaluation / unresolved journal; no full archive transfer.
+    lo=(today-timedelta(days=240)).isoformat();hi=(today+timedelta(days=14)).isoformat()
+    need={x["date"] for day in old.values() for x in day if x.get("status")=="pending"}
+    rows=[]
+    for month,m in idx["months"].items():
+        if month<lo[:7] or month>hi[:7]:
+            if not any(d.startswith(month) for d in need):continue
+        for part in set(m["parts"].values()):
+            for a in load(output/"calendar_data"/part):
+                r=unpack(month,a,idx["leagues"][a[1]])
+                if lo<=r["date"]<=hi or r["date"] in need:rows.append(r)
+    return sorted(rows,key=identity)
+def samples(hist,tid,cut,latest):
+    lo=(cut-timedelta(days=120)).isoformat()
+    return [r for r in reversed(hist.get(tid,[])) if lo<=r["date"]<latest][:20]
+def qualified(a,b,latest):
+    recent=(date.fromisoformat(latest)-timedelta(days=45)).isoformat()
+    return len(a)>=15 and len(b)>=15 and a[0]["date"]>=recent and b[0]["date"]>=recent
+def ratio(xs):return sum(xs)/len(xs) if xs else None
+def market_candidates(r,a,b):
+    if not qualified(a,b,r["as_of"]):return []
+    unique={identity(x):x for x in a+b}
+    opts=[]
+    for code,label in MATCH_MARKETS.get(r["sport"],[]):
+        if code=="t_o25" and r["info"].get("best_of")!=3:continue
+        aa=[v for x in a if (v:=match_event(code,x)) is not None];bb=[v for x in b if (v:=match_event(code,x)) is not None]
+        if min(len(aa),len(bb))<15:continue
+        vals=[v for x in unique.values() if (v:=match_event(code,x)) is not None]
+        hits=sum(vals);n=len(vals);lower=wilson(hits,n)
+        opts.append((code,label,hits,n,lower,len(aa),len(bb)))
+    return opts
+def make_pick(r,code,label,hits,n,lower,an,bn,**kw):
+    return {**{k:r[k] for k in ("sport","league","country","date","home","away","lid","hid","aid")},
+            "market_code":code,"market":label,"hits":hits,"sample":n,"home_n":an,"away_n":bn,
+            "rate":round(100*hits/n,1),"rank_score":round(100*lower,1),"source":r["info"].get("source",""),"status":"pending","method":"3.6",**kw}
+def choose(r,a,b):
+    options=[make_pick(r,*o) for o in market_candidates(r,a,b) if o[2]/o[3]>=.65 and o[4]>=.50]
+    return max(options,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"]),default=None)
+def team_choose(r,a,b):
+    out=[]
+    for side,g,tid in (("home",a,r["hid"]),("away",b,r["aid"])):
+        if len(g)<15 or g[0]["date"]<(date.fromisoformat(r["as_of"])-timedelta(days=45)).isoformat():continue
+        opts=[]
+        for field,line,label in TEAM_LINES.get(r["sport"],[]):
+            vals=[v for x in g if (v:=team_value(x,tid,field)) is not None]
+            if len(vals)<15:continue
+            for direction in ("over","under"):
+                hits=sum((v>=line) if direction=="over" else (v<line) for v in vals);n=len(vals);lower=wilson(hits,n)
+                if hits/n<.65 or lower<.50:continue
+                text=f'{r[side]} — {label}: '+(f"min. {line}" if direction=="over" else f"poniżej {line}")
+                opts.append(make_pick(r,f"team_{field}_{direction}_{line}",text,hits,n,lower,len(a),len(b),scope="team",side=side,team=r[side],field=field,line=line,direction=direction,average=round(sum(vals)/n,2)))
+        if opts:out.append(max(opts,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"])))
+    return out
+def order(x):return (-x["rank_score"],-x["rate"],-x["sample"],x["league"],x["home"],x["away"],x["market_code"])
+def settle(journal,lookup,today):
+    for entries in journal.values():
+        for p in entries:
+            if p.get("status")!="pending" or p["date"]>=str(today):continue
+            r=lookup.get(identity(p))
+            if not r:continue
+            if r["status"] in ("CANC","POST","ABD"):
+                # Postponement is not a losing result; no fabricated result.
+                p["status"]="void";p["settled"]=str(today);continue
+            if p.get("scope")=="team":
+                v=team_value(r,r["hid"] if p["side"]=="home" else r["aid"],p["field"])
+                val=None if v is None else v>=p["line"] if p["direction"]=="over" else v<p["line"]
+            else:val=match_event(p["market_code"],r)
+            if val is not None:p["status"]="hit" if val else "miss";p["result"]=r["score"];p["settled"]=str(today)
+def report(journal,today):
+    flat=[p for rs in journal.values() for p in rs]
+    def group(xs,keys):
+        out=defaultdict(Counter)
+        for p in xs:out[keys(p)][p.get("status","pending")]+=1
+        return [{"label":k,**summary(v)} for k,v in sorted(out.items())]
+    def summary(v):
+        h,m=v["hit"],v["miss"]
+        return {"hit":h,"miss":m,"pending":v["pending"],"void":v["void"],"n":h+m,"rate":round(h/(h+m)*100,1) if h+m else None}
+    periods={}
+    for days in (1,7,30,3650):
+        xs=[p for p in flat if (today-timedelta(days=days-1)).isoformat()<=p["date"]<=str(today)]
+        periods[str(days)]=summary(Counter(p["status"] for p in xs))
+    return {"periods":periods,"sports":group(flat,lambda p:p["sport"]),"leagues":group(flat,lambda p:p["sport"]+" · "+p["league"]),"markets":group(flat,lambda p:p.get("market_code",""))}
+def chronological(rows,today):
+    """Fixed method; day-batched walk-forward. Compare observed frequencies to league baseline on unseen days."""
+    by_day=defaultdict(list)
+    for r in rows:by_day[r["date"]].append(r)
+    hist=defaultdict(lambda:deque(maxlen=80));lc=defaultdict(Counter);test=defaultdict(lambda:[0,0.,0.,0,0]);test_from=(today-timedelta(days=60)).isoformat()
+    for day,rs in sorted(by_day.items()):
+        if day>=str(today):break
+        for r in rs:
+            if day<test_from or result(r) is None:continue
+            rr={**r,"as_of":day};a=samples(hist,(r["lid"],r["hid"]),date.fromisoformat(day),day);b=samples(hist,(r["lid"],r["aid"]),date.fromisoformat(day),day)
+            for code,label,hits,n,lower,an,bn in market_candidates(rr,a,b):
+                y=match_event(code,r);c=lc[(r["lid"],code)]
+                if y is None or c["n"]<50:continue
+                base=(c["h"]+.5)/(c["n"]+1);p=(hits+.5)/(n+1)
+                z=test[(r["sport"],code)];z[0]+=1;z[1]+=(p-y)**2;z[2]+=(base-y)**2
+                if hits/n>=.65 and lower>=.50:z[3]+=1;z[4]+=bool(y)
+        for r in rs:
+            if result(r) is None:continue
+            for tid in (r["hid"],r["aid"]):hist[(r["lid"],tid)].append(r)
+            for code,_ in MATCH_MARKETS.get(r["sport"],[]):
+                y=match_event(code,r)
+                if y is not None:c=lc[(r["lid"],code)];c["n"]+=1;c["h"]+=y
+    metrics=[]
+    for (sp,code),(n,b1,b2,qn,qh) in sorted(test.items()):
+        metrics.append({"sport":sp,"market":code,"n":n,"brier":round(b1/n,5),"baseline":round(b2/n,5),"qualified":qn,"hits":qh,"test_from":test_from})
+    return hist,metrics
+def build(root,output,idx,today=None):
+    today=today or date.fromisoformat(idx["checked"])
+    old=load(root/"insights.json");journal=old.get("research36_journal",{})
+    rows=read_rows(output,idx,today,journal);lookup={identity(r):r for r in rows};settle(journal,lookup,today)
+    hist,backtest=chronological(rows,today);days={}
+    for offset in range(7):
+        day=str(today+timedelta(days=offset));matches=[];teams=[]
+        for r in rows:
+            if r["date"]!=day or r["status"]!="NS":continue
+            rr={**r,"as_of":str(today)}
+            a=samples(hist,(r["lid"],r["hid"]),today,str(today));b=samples(hist,(r["lid"],r["aid"]),today,str(today))
+            pick=choose(rr,a,b)
+            if pick:matches.append(pick)
+            teams+=team_choose(rr,a,b)
+        days[day]={"match":sorted(matches,key=order)[:10],"team":sorted(teams,key=order)[:10]}
+    # Freeze first issued lists for each day, not the changing future-day preview.
+    if str(today) not in journal and any(days[str(today)].values()):
+        journal[str(today)]=[{**p,"issued":str(today)} for scope in ("match","team") for p in days[str(today)][scope]]
+    # Preserve journal in already versioned insights.json; daily_insights.run preserves this property.
+    old["research36_journal"]=journal
+    save(root/"insights.36.tmp",old)
+    (root/"insights.36.tmp").replace(root/"insights.json")
+    publish={**old,"date":str(today),"today_picks":[p for p in journal.get(str(today),[]) if p.get("scope")!="team"],"upcoming_rankings":days,
+             "pick_history":journal,"legacy_pick_history":old.get("pick_history",{}),"research36_report":report(journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
+             "method":"3.6: min. 15 wyników każdej strony, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
+    # Today's individual-team list also must remain frozen.
+    days[str(today)]["team"]=[p for p in journal.get(str(today),[]) if p.get("scope")=="team"]
+    save(output/"insights.json",publish)
+    save(output/"research36_report.json",{"date":str(today),"journal":publish["research36_report"],"backtest":backtest,"sports":idx.get("coverage",{}),"leagues":[{"name":v["name"],"sport":v["sport"],**v["coverage"]} for v in idx["leagues"].values() if "coverage" in v]})
+    print("Research 3.6:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
+    return publish

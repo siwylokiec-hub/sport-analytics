@@ -130,6 +130,11 @@ def player_groups(root,sport,today,known):
                 if short=="nba":
                     if v.get("minutes",0)<=0:continue
                     if all(x in v for x in ("pts","reb","ast")):v["pra"]=v["pts"]+v["reb"]+v["ast"]
+                    for key,a,b in (("pts_reb","pts","reb"),("pts_ast","pts","ast"),("reb_ast","reb","ast")):
+                        if a in v and b in v:v[key]=v[a]+v[b]
+                    if all(x in v for x in ("pts","reb","ast","stl","blk")):v["double_double"]=int(sum(v[x]>=10 for x in ("pts","reb","ast","stl","blk"))>=2)
+                    for key,a,b in (("fg_pct","fgm","fga"),("fg3_pct","fg3m","fg3a"),("ft_pct","ftm","fta")):
+                        if a in v and v.get(b,0)>0 and 0<=v[a]<=v[b]:v[key]=round(100*v[a]/v[b],2)
                 else:
                     # Zero time on ice or unknown participation is not a played match.
                     toi=r.get("toi");m=re.fullmatch(r"(\d+):(\d{2})",str(toi or ""))
@@ -194,12 +199,28 @@ def daily_scan(grouped,data,today):
         if key in seen or len(days[r["date"]])>=10:continue
         seen.add(key);days[r["date"]].append(r)
     return dict(days)
+def observed(rows,today):
+    out=[]
+    lo=(today-timedelta(days=45)).isoformat()
+    for p in rows:
+        games=p["games"]
+        if len(games)<20 or games[0]["date"]<lo:continue
+        for metric in sorted(set().union(*(g["v"].keys() for g in games[:20]))):
+            latest=[g["v"][metric] for g in games[:5] if metric in g["v"]]
+            prior=[g["v"][metric] for g in games[5:20] if metric in g["v"]]
+            if len(latest)!=5 or len(prior)!=15:continue
+            a=sum(latest)/5;b=sum(prior)/15
+            if b<=0:continue
+            change=(a-b)/b
+            if abs(change)>=.25:out.append({"name":p["name"],"team":p["league"],"metric":metric,"last5":round(a,2),"prior15":round(b,2),"change":round(100*change,1),"last_date":games[0]["date"]})
+    return sorted(out,key=lambda r:abs(r["change"]),reverse=True)[:30]
+
 def build(root=ROOT,output=None,today=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
     out=(output or root/"_site")/"trend_data"
     source=h.load(root/"match_details.json").get("matches",{})
     grouped={}
-    reports={}
+    reports={};observations={}
     for sport in SPORTS:
         if sport in COUNTS:g=team_groups(sport,source.get(sport,[]),today)
         elif sport=="volleyball":g=volleyball_groups(h.load(root/"volleyball_stats.json"),today)
@@ -207,6 +228,7 @@ def build(root=ROOT,output=None,today=None):
         else:g=player_groups(root,sport,today,total_known(source.get(sport.split("_")[0],[])))
         rows=finalize(g);grouped[sport]=rows if sport in COUNTS else []
         reports[sport]=summarize(rows)
+        if sport.endswith("_players"):observations[sport]=observed(rows,today)
         leagues=defaultdict(list)
         for r in rows:leagues[r["league"]].append(r)
         files=[]
@@ -215,6 +237,6 @@ def build(root=ROOT,output=None,today=None):
             save(out/file,{"sport":sport,"league":league,"checked_at":today.isoformat(),"entities":rs})
             files.append({"league":league,"file":file,"entities":len(rs)})
         save(out/(sport+".json"),{"sport":sport,"checked_at":today.isoformat(),"limit":LIMIT,"entities":[],"files":files})
-    save(out/"index.json",{"date":today.isoformat(),"sports":reports,"daily":daily_scan(grouped,h.load(root/"data.json"),today),"limit":LIMIT})
+    save(out/"index.json",{"date":today.isoformat(),"sports":reports,"daily":daily_scan(grouped,h.load(root/"data.json"),today),"limit":LIMIT,"observed":observations})
     print("Trend Lab records:",reports)
 if __name__=="__main__":build()

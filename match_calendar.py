@@ -153,8 +153,14 @@ def calendar_build(root,output,today=None):
     for v in load(root/"volleyball_stats.json").get("seasons",{}).values():
         undated["volleyball"]+=len(v.get("undated_matches",[]))
         for r in v.get("matches",[]):
-            add("volleyball",{**r,"league":v.get("league","PlusLiga"),"source":v.get("source",""),"date_basis":"league-local"})
+            add("volleyball",{**r,"league":"Polska · najwyższa liga mężczyzn","source":v.get("source",""),"date_basis":"league-local"})
+    # Explicit, source-verified tennis matches are separate from approximate tournament dates.
+    for r in load(root/"tennis_stats.json").get("exact_matches",[]):
+        add("tennis",r)
     months={};hist=defaultdict(list);first=None;last=None
+    coverage=defaultdict(lambda:{"finished":0,"detailed":0,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
+    league_coverage=defaultdict(lambda:{"finished":0,"detailed":0,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
+    horizon=(date.fromisoformat(today)+timedelta(days=14)).isoformat()
     recent=(date.fromisoformat(today)-timedelta(days=45)).isoformat()
     for m,rr in sorted(month.items()):
         rows=sorted(rr.values(),key=lambda x:(x[0],x[1],x[9],x[2],x[3]))
@@ -162,6 +168,14 @@ def calendar_build(root,output,today=None):
         for a in rows:
             d=f"{m}-{a[0]:02}";s=leagues[a[1]]["sport"];counts[s]+=1;days[a[0]]+=1
             first=min(first,d) if first else d;last=max(last,d) if last else d
+            for record in (coverage[s],league_coverage[a[1]]):
+                if a[5] in FINISHED and not a[-1].get("partial_goal_only"):
+                    record["finished"]+=1;record["last_result"]=d
+                    if a[-1].get("stats_home") or a[-1].get("stats_away"):
+                        record["detailed"]+=1;record["last_detail"]=d
+                elif a[5]=="NS" and today<=d<=horizon:
+                    record["upcoming"]+=1;record["next_fixture"]=record["next_fixture"] or d;record["last_fixture"]=d
+                elif a[5]=="CONFLICT":record["conflicts"]+=1
             part=f"{m}-{a[0]:02}.json" if d>=recent else f"{m}-w{(a[0]-1)//7+1}.json"
             batches[part].append(a);parts[a[0]]=part
             # Non-football histories are compact per league, loaded only on request.
@@ -173,7 +187,9 @@ def calendar_build(root,output,today=None):
     for lid,rr in hist.items():
         save(dest/"history"/(lid+".json"),rr)
         leagues[lid]["history"]=True
-    idx={"version":2,"fields":FIELDS,"checked":today,"first":first,"last":last,"counts":dict(counts),"undated":dict(undated),"months":months,"leagues":leagues}
+    for lid,r in league_coverage.items():leagues[lid]["coverage"]=r
+    for s in SPORTS:coverage[s]["undated"]=undated[s]
+    idx={"version":2,"fields":FIELDS,"checked":today,"first":first,"last":last,"counts":dict(counts),"undated":dict(undated),"months":months,"leagues":leagues,"coverage":dict(coverage)}
     save(dest/"index.json",idx)
     print("Match calendar:",sum(counts.values()),"dated records",len(months),"months",dict(counts),"undated excluded",dict(undated))
     return idx

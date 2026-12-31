@@ -42,6 +42,8 @@ PAGES = [
 
 ASSETS = [
     "sport_dashboard.css",
+    "research36.js",
+    "research36.css",
     "triangle_embed.js",
     "match_calendar.js",
     "match_calendar.css",
@@ -241,7 +243,7 @@ def sport_profile(template, sport, coverage=None):
     html = html.replace('<section class="panel">\n\n<h2>Wybierz drużynę lub zawodnika</h2>', '<section class="panel dashboard-workspace" id="dashboard-profile"><aside class="dashboard-select"><h2>Wybierz profil</h2>',1)
     html = html.replace('<p id="count"></p>','<p id="count"></p></aside><div class="dashboard-content">',1)
     html = html.replace('<div id="profile"></div>','<div id="profile"></div></div>',1)
-    html = html.replace('<option value="10" selected>Ostatnie 10</option>','<option value="10">Ostatnie 10</option>',1).replace('<option value="20">Ostatnie 20</option>','<option value="20" selected>Ostatnie 20</option>',1)
+
     html = html.replace('</main>',coverage_block(coverage or {},sport)+'</main>',1)
     return html
 
@@ -305,11 +307,11 @@ def inject(html, page):
     html = html[:m.start()] + header + html[m.end():]
 
     if page in PROFILE_PAGES or page in ("tennis.html","lamaki.html","triangles.html"):
-        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=351"></head>',1)
+        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=360"></head>',1)
     if page == "triangles.html":
-        html=html.replace("</head>",'<script src="./triangle_embed.js?v=351"></script></head>',1)
+        html=html.replace("</head>",'<script src="./triangle_embed.js?v=360"></script></head>',1)
     if page == "lamaki.html":
-        html=html.replace("</body>",'<script src="./triangle_embed.js?v=351"></script></body>',1)
+        html=html.replace("</body>",'<script src="./triangle_embed.js?v=360"></script></body>',1)
     if page in PROFILE_PAGES:
         if 'src="./profile_tools.js"' not in html:
             html = html.replace(
@@ -318,6 +320,9 @@ def inject(html, page):
                 1
             )
 
+    if page in ("daily_picks.html","analysis.html","data_quality.html","trends.html"):
+        html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=360"></head>',1)
+        html=html.replace("</body>",'<script src="./research36.js?v=360"></script></body>',1)
     if page == "analysis.html":
         html = re.sub(
             r'<p>\s*<a\s+href="legacy\.html"[^>]*>.*?</a>\s*·\s*'
@@ -344,7 +349,7 @@ def inject(html, page):
     if page not in ("index.html","analysis.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
-        html=html.replace(f"./{asset}\"",f"./{asset}?v=351\"")
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=360\"")
     return html
 
 
@@ -417,7 +422,9 @@ def build(root=ROOT):
     from triangle_model import build as build_triangles
     build_triangles(root,output)
     from match_calendar import calendar_build
-    calendar_build(root,output)
+    calendar_index=calendar_build(root,output)
+    from research36 import build as build_research
+    build_research(root,output,calendar_index)
     split_sport_views(root,output)
     coverage=read_view(output/"sports_coverage.json")
 
@@ -444,7 +451,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.5.1: pakiet gotowy.")
+    print("Sport Analytics 3.6: pakiet gotowy.")
 
 
 if __name__ == "__main__":

@@ -343,8 +343,10 @@ Liczba meczów
 <select id="sample">
 
 <option value="5">Ostatnie 5</option>
-<option value="10" selected>Ostatnie 10</option>
+<option value="10">Ostatnie 10</option>
+<option value="15" selected>Ostatnie 15</option>
 <option value="20">Ostatnie 20</option>
+<option value="50">Ostatnie 50</option>
 <option value="all">Całe archiwum</option>
 
 </select>
@@ -1101,6 +1103,26 @@ function render(){
     }
 
 
+    const trendRows=(r.recent||[]).filter(x=>venue==="all"||x.home===(venue==="home")).slice(0,Math.min(50,sample==="all"?50:Number(sample))).reverse();
+    if(trendRows.length){
+        root.append(E("h3","Trend wyników · zdobyte i stracone"));
+        const canvas=E("canvas");canvas.width=800;canvas.height=230;canvas.style.width="100%";canvas.style.height="auto";
+        canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Linie wyników, zdobyte i stracone od najstarszego meczu");
+        const ctx=canvas.getContext("2d");if(ctx){
+            const max=Math.max(1,...trendRows.flatMap(x=>[x.scored,x.conceded])),w=canvas.width-72,h=canvas.height-48;
+            ctx.fillStyle="#14171d";ctx.fillRect(0,0,800,230);ctx.font="17px system-ui";ctx.fillStyle="#a5b4c6";
+            for(let i=0;i<=4;i++){const y=12+h*i/4;ctx.strokeStyle="#303741";ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(784,y);ctx.stroke();ctx.fillText(String(Math.round(max*(1-i/4))),6,y+5)}
+            for(const [key,color] of [["scored","#53d8ac"],["conceded","#ff8889"]]){
+                ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();trendRows.forEach((g,i)=>{const x=48+w*(trendRows.length===1?.5:i/(trendRows.length-1)),y=12+h*(1-g[key]/max);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();
+            }
+            ctx.fillStyle="#a5b4c6";ctx.fillText(trendRows[0].date,48,222);ctx.textAlign="right";ctx.fillText(trendRows.at(-1).date,784,222);
+            root.append(canvas,E("small","Zielona linia — zdobyte · czerwona — stracone. Daty z dostępnego archiwum."));
+        }
+        let streak=0,kind=null;for(const x of trendRows.slice().reverse()){const k=x.scored>x.conceded?"wygrane":x.scored<x.conceded?"przegrane":"remisy";if(kind&&k!==kind)break;kind=k;streak++}
+        root.append(E("p","Aktualna seria w wybranym zakresie: "+streak+" · "+kind));
+    }
+    const yearly=Object.entries(r.years||{}).filter(([,v])=>v.games>0);
+    if(yearly.length){root.append(E("h3",r.year_basis==="seasons"?"Porównanie okresów sezonowych (lipiec–czerwiec)":"Porównanie lat kalendarzowych (wszystkie miejsca)"));table(root,["Okres","Mecze","Wygrane","Śr. zdobyte","Śr. stracone"],yearly.map(([y,v])=>[y,v.games,v.wins,v.scored_avg,v.conceded_avg]));}
     if(s.form?.length){
 
         root.append(
@@ -1153,7 +1175,7 @@ function render(){
 
         .slice(
             0,
-            sample === "all" ? 20 : Number(sample)
+            sample === "all" ? 50 : Number(sample)
         );
 
 

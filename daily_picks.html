@@ -245,6 +245,7 @@ th{
 
     <h2 id="rankTitle">Ranking dnia</h2>
 <label>Dzień <select id="rankDate"></select></label>
+<label><input id="favOnly" type="checkbox"> Tylko ulubione</label>
 <label>Zakres <select id="scope"><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option></select></label>
 
     <label>
@@ -259,7 +260,7 @@ th{
 
             <option value="nba">NBA</option>
 
-            <option value="nhl">NHL</option>
+            <option value="nhl">NHL</option><option value="volleyball">Siatkówka</option><option value="tennis">Tenis</option>
 
         </select>
 
@@ -276,7 +277,7 @@ th{
 
 <section class="panel">
 
-<h2>Historia i rozliczenia rankingu</h2>
+<h2>Historia i rozliczenia rankingu</h2><label>Metoda <select id="journalVersion"><option value="current">3.6 · od wdrożenia</option><option value="legacy">Starsze migawki (inna metoda)</option></select></label>
 
 <div class="toolbar">
 
@@ -306,7 +307,7 @@ th{
 
             <option value="miss">Niezgodne</option>
 
-            <option value="pending">Nierozliczone</option>
+            <option value="pending">Nierozliczone</option><option value="void">Anulowane / przełożone</option>
 
         </select>
 
@@ -341,8 +342,8 @@ th{
 
 <p>
     Maksymalnie jedno zdarzenie z meczu.
-    Do 20 spotkań każdego zespołu w ostatnich 90 dniach;
-    minimum 8 na drużynę.
+    Do 20 spotkań każdego zespołu w ostatnich 120 dniach;
+    minimum 15 na drużynę. Ostatni wynik nie starszy niż 45 dni.
     Duplikaty są usuwane.
     Próg częstości wynosi 65%,
     dolna granica Wilsona minimum 50%.
@@ -350,7 +351,7 @@ th{
 </p>
 
 <p>
-    Ranking dzisiejszy stanowi dzienną migawkę, nie dane na żywo. Kolejne dni i statystyki drużyn są podglądem przeliczanym codziennie (tylko znany terminarz). Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Historia rozliczeń obejmuje dotychczasowe migawki całych meczów.
+    Ranking dzisiejszy stanowi dzienną migawkę, nie dane na żywo. Kolejne dni i statystyki drużyn na kolejne dni są podglądem przeliczanym codziennie (tylko znany terminarz). Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Nowy dziennik rozlicza obie listy od wersji 3.6. Starszy dziennik pozostaje w archiwum danych.
     Jeśli mniej niż 10 zdarzeń spełnia warunki,
     lista pozostaje krótsza.
     Nie uwzględnia kursów.
@@ -395,7 +396,7 @@ const sports = {
 
     nba:"NBA",
 
-    nhl:"NHL"
+    nhl:"NHL",volleyball:"Siatkówka",tennis:"Tenis"
 };
 
 
@@ -480,8 +481,7 @@ const status = r => r.status === "hit"
     : r.status === "miss"
 
     ? "miss"
-
-    : "pending";
+    : r.status === "void" ? "void" : "pending";
 
 
 const label = r => status(r) === "hit"
@@ -491,8 +491,7 @@ const label = r => status(r) === "hit"
     : status(r) === "miss"
 
     ? "Niezgodny"
-
-    : "Nierozliczony";
+    : status(r) === "void" ? "Anulowany / przełożony" : "Nierozliczony";
 
 
 const color = r => status(r) === "hit"
@@ -539,6 +538,14 @@ function metric(name,value,cls){
 }
 
 
+function favMatch(r){
+    try{
+       const f=JSON.parse(localStorage.getItem("sport-analytics-calendar-favorites-v1")||"{}");
+       const old=JSON.parse(localStorage.getItem("sport-analytics-favorites-v1")||"[]");
+       const norm=x=>String(x||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+       return (f.matches||[]).includes(JSON.stringify([r.date,r.lid,r.hid,r.aid]))||[r.hid,r.aid].some(id=>(f.teams||[]).includes(JSON.stringify([r.sport,r.lid,id])))||old.some(x=>x.type===r.sport&&(!x.group||x.group===r.league)&&[r.home,r.away].map(norm).includes(norm(x.name)));
+    }catch{return false;}
+}
 function renderPicks(){
 
     const selected = $("rankDate").value || db.date;
@@ -547,7 +554,7 @@ function renderPicks(){
     const list = kind === "match" && selected === db.date ? (db.today_picks || []) : (group?.[kind] || []);
 
 
-    const rows = list.filter(r => !$("sport").value || r.sport === $("sport").value).slice(0,10).map((r,i)=>({r,i}));
+    const rows = list.filter(r => (!$("sport").value || r.sport === $("sport").value) && (!$("favOnly").checked || favMatch(r))).slice(0,10).map((r,i)=>({r,i}));
 
 
     $("rankTitle").textContent =
@@ -641,7 +648,7 @@ function renderPicks(){
 
                 "p",
 
-                r.scope === "team" ? "Średnia drużyny: "+fmt(r.average) : (label(r)+(r.result ? " · "+r.result : "")),
+                r.scope === "team" ? "Średnia drużyny: "+fmt(r.average)+" · "+label(r)+(r.result?" · "+r.result:"") : (label(r)+(r.result ? " · "+r.result : "")),
 
                 color(r)
             )
@@ -703,7 +710,7 @@ function renderPicks(){
 
 function snapshots(){
 
-    return Object.entries(db.pick_history || {})
+    return Object.entries(($("journalVersion").value==="legacy"?db.legacy_pick_history:db.pick_history) || {})
 
         .sort((a,b) => b[0].localeCompare(a[0]))
 
@@ -723,6 +730,11 @@ function snapshots(){
 }
 
 
+function refreshHistoryDates(){
+    $("date").replaceChildren(new Option("Wszystkie zapisane dni",""));
+    for(const d of [...new Set(snapshots().map(r=>r.date))].sort().reverse())$("date").append(new Option(dateText(d),d));
+}
+$("journalVersion").onchange=()=>{limit=50;refreshHistoryDates();renderHistory();};
 function renderHistory(){
 
     const rows = snapshots().filter(r =>
@@ -776,11 +788,12 @@ function renderHistory(){
 
             "Nierozliczone",
 
-            rows.length-h-m,
+            rows.filter(r=>status(r)==="pending").length,
 
             "pending"
         ),
 
+        metric("Anulowane / przełożone",rows.filter(r=>status(r)==="void").length),
         metric(
 
             "Odsetek zgodnych",
@@ -896,7 +909,7 @@ function renderHistory(){
 }
 
 
-$("rankDate").onchange = $("scope").onchange = renderPicks;
+$("rankDate").onchange = $("scope").onchange = $("favOnly").onchange = renderPicks;
 
 $("sport").onchange = () => {
 
@@ -957,18 +970,7 @@ fetch("./insights.json",{
         +fmt(db.fixture_updated_at);
 
 
-    for(const d of [
-
-        ...new Set(snapshots().map(r => r.date))
-
-    ].sort().reverse()){
-
-        const o = E("option",dateText(d));
-
-        o.value = d;
-
-        $("date").append(o);
-    }
+    refreshHistoryDates();
 
 
     renderPicks();

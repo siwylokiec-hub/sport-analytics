@@ -12,7 +12,7 @@ import history_stats as h
 
 ROOT = Path(__file__).resolve().parent
 
-LIMITS = (5, 10, 20, "all")
+LIMITS = (5, 10, 15, 20, 50, "all")
 
 
 def rate(values):
@@ -294,6 +294,7 @@ def run(root=ROOT, today=None):
             "id": cid,
 
             "stats": variants,
+            "years": {yr: profile([x for x in g if x["date"][:4]==yr]) for yr in sorted({x["date"][:4] for x in g},reverse=True)[:3]},
 
             "recent": [
 
@@ -306,7 +307,7 @@ def run(root=ROOT, today=None):
                     "half_time": r["ht"]
                 }
 
-                for r in g[:20]
+                for r in g[:100]
 
             ]
 

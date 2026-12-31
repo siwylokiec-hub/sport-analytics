@@ -195,8 +195,12 @@ def evaluate(data):
         samples.append(float(block[0]/block[1]))
     lower=float(np.quantile(samples,.025));gain=(baseline-score)/baseline if baseline else 0
     active=gain>=.001 and lower>0
+    path_rates={}
+    for key,flag in (("path",True),("no_path",False)):
+        group=[y for _,f,y in test if bool(f.get("triangle"))==flag]
+        path_rates[key]={"n":len(group),"hits":sum(group),"rate":sum(group)/len(group) if group else None}
     return {"active":active,"relative_gain":gain,"gain_ci_low":lower,"n":len(data),"train":len(train),"test":len(test),"test_from":cutoff,"test_hits":sum(y for _,_,y in test),
-            "brier":score,"baseline_brier":baseline,"criteria":criteria,"weights":weights,"reason":"Model eksperymentalny; poprawa w chronologicznej próbie." if active else "Brak dostatecznie wiarygodnej poprawy względem średniej ligowej."}
+            "brier":score,"baseline_brier":baseline,"criteria":criteria,"path_rates":path_rates,"weights":weights,"reason":"Model eksperymentalny; poprawa w chronologicznej próbie." if active else "Brak dostatecznie wiarygodnej poprawy względem średniej ligowej."}
 def journal(root,preds,rows,today):
     p=root/"triangle_journal.json";db=read(p);entries=db.get("entries",{})
     look={identity(r):r for r in rows}
@@ -229,7 +233,7 @@ def build(root,output,today=None):
         p["models"]=models
     archive=journal(root,preds,rows,today)
     report_path=root/"triangle_backtests.json"; report_history=read(report_path)
-    report_history.setdefault(str(today)+" · 3.2",reports);save(report_path,report_history)
+    report_history.setdefault(str(today)+" · 3.6",reports);save(report_path,report_history)
     folder=output/"triangle_data";folder.mkdir()
     leagues=defaultdict(list);cl=defaultdict(list)
     for r in rows:leagues[r["league"]].append(r)

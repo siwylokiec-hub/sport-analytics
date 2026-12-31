@@ -168,7 +168,7 @@ def team_profiles(rows, sport):
 
                 )
 
-                for n in (5, 10, 20, "all")
+                for n in (5, 10, 15, 20, 50, "all")
 
             }
 
@@ -181,6 +181,8 @@ def team_profiles(rows, sport):
             "league": league,
 
             "stats": variants,
+            "years": {f"{yr}/{str(yr+1)[-2:]}": di.summarize([x for x in g if int(x["date"][:4])-(int(x["date"][5:7])<7)==yr],sport) for yr in sorted({int(x["date"][:4])-(int(x["date"][5:7])<7) for x in g},reverse=True)[:3]},
+            "year_basis":"seasons",
 
             "recent": [
 
@@ -192,7 +194,7 @@ def team_profiles(rows, sport):
                     "home": r["home"]
                 }
 
-                for r in g[:20]
+                for r in g[:100]
 
             ]
 

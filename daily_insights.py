@@ -877,6 +877,7 @@ def run(root=ROOT, today=None):
         "today_picks": snapshots.get(today_key, []),
 
         "pick_history": snapshots,
+        "research36_journal": old.get("research36_journal", {}),
         "upcoming_rankings": upcoming_rankings(hist,fixtures,today),
 
         "method": (
