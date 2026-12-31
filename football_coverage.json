@@ -3,10 +3,10 @@
   "date": "2026-12-31",
   "leagues": {
     "Premier League": {
-      "total": 2698,
+      "total": 2700,
       "current": 258,
-      "ht": 2616,
-      "minutes": 1100,
+      "ht": 2618,
+      "minutes": 1136,
       "last_result": "2026-12-30",
       "fixtures": 20,
       "standings": [
@@ -3415,10 +3415,10 @@
       "table_state": "ok"
     },
     "Bundesliga": {
-      "total": 2767,
+      "total": 2829,
       "current": 193,
-      "ht": 2746,
-      "minutes": 1851,
+      "ht": 2808,
+      "minutes": 2168,
       "last_result": "2026-12-20",
       "fixtures": 18,
       "standings": [],
@@ -3429,10 +3429,10 @@
       "table_state": "unavailable"
     },
     "La Liga": {
-      "total": 3125,
+      "total": 3203,
       "current": 312,
-      "ht": 2941,
-      "minutes": 680,
+      "ht": 3019,
+      "minutes": 951,
       "last_result": "2026-12-21",
       "fixtures": 20,
       "standings": [],
@@ -3443,10 +3443,10 @@
       "table_state": "unavailable"
     },
     "Serie A": {
-      "total": 2802,
+      "total": 2851,
       "current": 233,
-      "ht": 2684,
-      "minutes": 690,
+      "ht": 2733,
+      "minutes": 1030,
       "last_result": "2026-12-20",
       "fixtures": 30,
       "standings": [
@@ -3718,10 +3718,10 @@
       "table_state": "ok"
     },
     "Ligue 1": {
-      "total": 2448,
+      "total": 2508,
       "current": 195,
-      "ht": 2328,
-      "minutes": 592,
+      "ht": 2388,
+      "minutes": 840,
       "last_result": "2026-12-13",
       "fixtures": 9,
       "standings": [],
@@ -9641,7 +9641,7 @@
       "total": 529,
       "current": 0,
       "ht": 505,
-      "minutes": 24,
+      "minutes": 30,
       "last_result": null,
       "fixtures": 0,
       "standings": [
