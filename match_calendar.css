@@ -86,3 +86,26 @@ body.calendar-home main{max-width:1180px!important}
 .calendar-home .match-meta strong{color:#b4c6df}.calendar-home .cal-sport-title{color:#c3d6f1;margin-top:24px}
 @media(max-width:720px){.calendar-home .cal-group{margin-bottom:24px}.calendar-home .cal-group .league-heading{padding:12px 10px;gap:11px;min-height:70px}.calendar-home .league-country{font-size:16px;letter-spacing:.45px}.league-name strong{font-size:13px}.flag-disc{width:39px;height:39px}.flag-fallback{font-size:22px}}
 .analysis-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.analysis-tools a{background:#1b222a;border:1px solid #3b4a5a;padding:10px 13px;border-radius:8px;text-decoration:none}.analysis-home .calendar-heading{border-left:4px solid #a5badd;padding-left:14px}.calendar-home #detail-body h3{margin-top:22px;border-bottom:1px solid #353d49;padding-bottom:8px}
+.analysis-home .analysis-card-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+.analysis-home .analysis-card{background:#12161c;border:1px solid #354050;border-radius:15px;padding:18px;min-width:0;box-shadow:0 6px 18px #0002}
+.analysis-home .analysis-card-top{display:flex;align-items:center;gap:10px;color:#c7d4e4}
+.analysis-home .analysis-card-top .flag-disc{width:26px;height:26px}
+.analysis-home .analysis-card h3{margin:12px 0 3px;color:#f2f5fa;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.analysis-home .analysis-status{font-size:12px;color:#9eb4cf;margin:4px 0 14px}
+.analysis-home .analysis-sample{display:block;color:#a8c6df;margin-bottom:10px}
+.analysis-home .analysis-warning{display:block;color:#f5bd61!important}
+.analysis-home .analysis-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.analysis-home .analysis-team-form{padding:10px;background:#1a222c;border:1px solid #303d4b;border-radius:9px;min-width:0}
+.analysis-home .analysis-team-form strong,.analysis-home .analysis-team-form small{display:block;overflow-wrap:anywhere}
+.analysis-home .analysis-team-form small{font-size:11px;margin:4px 0}
+.analysis-home .analysis-marks{display:flex;gap:6px;flex-wrap:wrap;font-weight:800;font-size:12px}
+.analysis-home .analysis-card .detail-table{margin:8px 0;overflow:auto}
+.analysis-home .analysis-card .detail-table table{min-width:0;width:100%;font-size:12px;table-layout:fixed}
+.analysis-home .analysis-card .detail-table td,.analysis-home .analysis-card .detail-table th{padding:8px 5px;overflow-wrap:anywhere}
+.analysis-home .analysis-card .detail-table th:first-child{width:40%}
+.analysis-home .analysis-conclusion{padding:12px 13px;border-left:3px solid #8eacd0;background:#1b222d;border-radius:7px;margin:12px 0}
+.analysis-home .analysis-conclusion p,.analysis-home .analysis-h2h{font-size:13px;margin:6px 0;color:#d4dce6}
+.analysis-home .analysis-card-actions{display:flex;gap:8px;flex-wrap:wrap;padding-top:12px;border-top:1px solid #333c49;margin-top:12px}
+.analysis-home .analysis-card-actions button{flex:1}
+@media(max-width:900px){.analysis-home .analysis-card-grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:450px){.analysis-home .analysis-card{padding:12px}.analysis-home .analysis-card h3{font-size:17px}.analysis-home .analysis-card .detail-table table{font-size:11px}}

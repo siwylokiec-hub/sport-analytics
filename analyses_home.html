@@ -10,8 +10,8 @@
 <body class="calendar-home analysis-home" data-analysis-home="true">
 <header><div><strong class="brand">SPORT ANALYTICS</strong><nav></nav></div></header>
 <main>
-<section class="calendar-heading"><div><h1>Analizy meczowe</h1><p id="cal-status" role="status">Wczytywanie kalendarza…</p></div><button id="cal-today" type="button">Dzisiaj</button></section>
-<nav class="analysis-tools" aria-label="Narzędzia analityczne"><a href="./trends.html">Laboratorium statystyk</a><a href="./lamaki.html">HT/FT i trójkąty</a><a href="./daily_picks.html">Typy dnia</a><a href="./data_quality.html">Jakość danych</a></nav><p>Wybierz datę i spotkanie, aby porównać wcześniejszą formę, średnie statystyki i H2H. Wyniki historyczne nie są obietnicą przyszłych wyników.</p>
+<section class="calendar-heading"><div><h1>Centrum analiz</h1><p id="cal-status" role="status">Wczytywanie danych…</p></div><button id="cal-today" type="button">Dzisiaj</button></section>
+<nav class="analysis-tools" aria-label="Narzędzia analityczne"><a href="./trends.html">Laboratorium statystyk</a><a href="./lamaki.html">HT/FT i trójkąty</a><a href="./daily_picks.html">Typy dnia</a><a href="./data_quality.html">Jakość danych</a></nav><p>Gotowe analizy pojawiają się automatycznie dla wybranej daty. Porównujemy wyniki z maksymalnie 15 wcześniejszych spotkań w tej samej lidze. Wnioski opisują historię, nie gwarantują przyszłego wyniku.</p>
 <section class="cal-box cal-controls" aria-label="Wybór dnia i dyscypliny">
 <div class="date-line"><button id="cal-prev" type="button" aria-label="Poprzedni dzień">‹</button><div class="date-center"><label for="cal-date">Data spotkań</label><input id="cal-date" type="date"></div><button id="cal-next" type="button" aria-label="Następny dzień">›</button></div>
 <div class="date-strip" id="cal-days" aria-label="Sąsiednie dni"></div>
@@ -24,9 +24,9 @@
 </div>
 <div class="cal-options"><label><input id="cal-favonly" type="checkbox"> Tylko ulubione</label><label><input id="cal-rich" type="checkbox"> Mecze ze statystykami</label></div>
 </section>
-<div class="cal-list-head"><h2 id="cal-title">Wybierz spotkanie do analizy</h2><span id="cal-count"></span></div>
+<div class="cal-list-head"><h2 id="cal-title">Analizy dnia</h2><span id="cal-count"></span></div>
 <div id="cal-results" aria-live="polite"></div>
-<button id="cal-more" type="button" hidden>Wczytaj więcej spotkań</button>
+<button id="cal-more" type="button" hidden>Wczytaj kolejne analizy</button>
 <aside class="cal-note"><p>Daty zgodne z kalendarzem źródła, najczęściej lokalne dla rozgrywek. Zaktualizowane dane nie są transmisją na żywo. Brak wyniku albo statystyk nie oznacza zera.</p><p id="cal-coverage"></p><p><a href="./triangles.html?tab=coverage">Pełna kontrola źródeł piłkarskich</a> · <a href="./data_quality.html">Jakość danych</a> · <a href="./football_events.html">Archiwum wszystkich sportów</a> · <a href="./tennis_archive.html">Archiwum tenisa (daty turniejów)</a> · <a href="./volleyball.html">PlusLiga (także wyniki bez dat)</a></p></aside>
 </main>
 <dialog id="cal-dialog" aria-label="Szczegóły spotkania">

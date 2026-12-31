@@ -305,11 +305,11 @@ def inject(html, page):
     html = html[:m.start()] + header + html[m.end():]
 
     if page in PROFILE_PAGES or page in ("tennis.html","lamaki.html","triangles.html"):
-        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=350"></head>',1)
+        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=351"></head>',1)
     if page == "triangles.html":
-        html=html.replace("</head>",'<script src="./triangle_embed.js?v=350"></script></head>',1)
+        html=html.replace("</head>",'<script src="./triangle_embed.js?v=351"></script></head>',1)
     if page == "lamaki.html":
-        html=html.replace("</body>",'<script src="./triangle_embed.js?v=350"></script></body>',1)
+        html=html.replace("</body>",'<script src="./triangle_embed.js?v=351"></script></body>',1)
     if page in PROFILE_PAGES:
         if 'src="./profile_tools.js"' not in html:
             html = html.replace(
@@ -344,7 +344,7 @@ def inject(html, page):
     if page not in ("index.html","analysis.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
-        html=html.replace(f"./{asset}\"",f"./{asset}?v=350\"")
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=351\"")
     return html
 
 
@@ -444,7 +444,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.5: pakiet gotowy.")
+    print("Sport Analytics 3.5.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":
