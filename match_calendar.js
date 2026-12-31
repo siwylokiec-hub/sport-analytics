@@ -61,18 +61,28 @@ function table(headers,vals){const wrap=el("div",null,"detail-table"),t=el("tabl
 function link(url,label){if(!/^https:\/\//.test(url||""))return null;const a=el("a",label);a.href=url;a.target="_blank";a.rel="noopener noreferrer";return a}
 function addSources(out,info){const div=el("p");const seen=new Set();for(const [k,n] of [["source","Źródło wyniku"],["detail_source","Źródło statystyk"],["supplement_source","Źródło dodatkowe"]]){const a=link(info[k],n);if(a&&!seen.has(info[k])){if(seen.size)div.append(" · ");div.append(a);seen.add(info[k])}}if(seen.size)out.append(div);if(info.license||info.detail_license)out.append(el("p",[info.license,info.detail_license].filter(Boolean).join(" · ")))}
 async function triangleMeta(r){const id=idx.leagues[r.lid].triangle_id;return id?get("triangle_data/"+id+".json"):null}
-async function archiveDetail(r){if(!r.info.triangle||!r.season)return r.info;const m=await triangleMeta(r),file=m?.match_files?.[r.season];if(!file)return r.info;const rows=(await get("triangle_data/"+file)).matches||[];const x=rows.find(x=>x.date===r.date&&x.home_id===r.hid&&x.away_id===r.aid&&x.score===r.score);if(!x)return r.info;const a={...x,...r.info};for(const k of ["stats_home","stats_away"]){const left=x[k]||{},right=r.info[k]||{};a[k]={...left,...right};for(const name of Object.keys(left))if(name in right&&left[name]!==right[name])delete a[k][name]}if(r.info.ht_conflict||x.half_time&&r.info.half_time&&x.half_time!==r.info.half_time)delete a.half_time;return a}
+async function archiveDetail(r){
+ if(!r.info.triangle||!r.season)return r.info;
+ const m=await triangleMeta(r),file=m?.match_files?.[r.season];if(!file)return r.info;
+ const rows=(await get("triangle_data/"+file)).matches||[],ids=r.info.archive_ids||[r.hid,r.aid];
+ const x=rows.find(x=>x.date===r.date&&x.home_id===ids[0]&&x.away_id===ids[1]&&x.score===r.score)
+ ||rows.find(x=>x.date===r.date&&x.home===r.home&&x.away===r.away&&x.score===r.score);
+ if(!x)return r.info;
+ const a={...x,...r.info};for(const k of ["stats_home","stats_away"]){const left=x[k]||{},right=r.info[k]||{};a[k]={...left,...right};for(const name of Object.keys(left))if(name in right&&left[name]!==right[name])delete a[k][name];for(const name of r.info[k+"_conflicts"]||[])delete a[k][name]}
+ if(r.info.ht_conflict||x.half_time&&r.info.half_time&&x.half_time!==r.info.half_time){delete a.half_time;a.labels={...a.labels,HTFT:null}}
+ return a
+}
 function hero(r){const root=$("detail-score");root.replaceChildren();const h=el("div",null,"score-hero");h.append(el("strong",r.home,sideClass(r,0)),el("div",r.score?r.score.replace(":"," : "):timeOf(r)||"—","big-score"),el("strong",r.away,sideClass(r,1)));root.append(h,el("p",statusText(r)+" · "+longDate(r.date),"score-status"));const acts=el("div",null,"detail-actions");
 for(const [kind,k,n] of [["matches",resKey(r),"mecz"],["teams",teamKey(r,0),r.home],["teams",teamKey(r,1),r.away]]){const b=btn((fav[kind].includes(k)?"★ ":"☆ ")+n,()=>{toggle(k,kind);hero(r);render()});b.setAttribute("aria-pressed",String(fav[kind].includes(k)));acts.append(b)}root.append(acts)}
-function stats(out,r,info){if(r.status==="CONFLICT"){out.append(empty("Sprzeczne wyniki w źródłach — nie pokazujemy niezweryfikowanych statystyk."));return}if(info.half_time)out.append(el("h3","Do przerwy: "+info.half_time));const a=info.stats_home||{},b=info.stats_away||{},keys=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!=null||b[k]!=null);if(keys.length){out.append(el("h3","Statystyki meczu"),table(["Statystyka",r.home,r.away],keys.map(k=>[metric[k]||k,a[k],b[k]])))}else out.append(el("p",done(r)?"Brak szczegółowych statystyk w potwierdzonych źródłach.":"Statystyki z tego spotkania pojawią się, gdy źródła opublikują zweryfikowane dane."));
+function stats(out,r,info){if(r.status==="CONFLICT"){out.append(empty("Sprzeczne wyniki w źródłach — nie pokazujemy niezweryfikowanych statystyk."));return}if(done(r)&&info.half_time)out.append(el("h3","Do przerwy: "+info.half_time));const a=done(r)?info.stats_home||{}:{},b=done(r)?info.stats_away||{}:{},keys=[...new Set([...Object.keys(a),...Object.keys(b)])].filter(k=>a[k]!=null||b[k]!=null);if(keys.length){out.append(el("h3","Statystyki meczu"),table(["Statystyka",r.home,r.away],keys.map(k=>[metric[k]||k,a[k],b[k]])))}else out.append(el("p",done(r)?"Brak szczegółowych statystyk w potwierdzonych źródłach.":"Statystyki z tego spotkania pojawią się, gdy źródła opublikują zweryfikowane dane."));
 const more=[["Sędzia",info.referee],["Kolejka / runda",info.round],["Stadion",info.venue],["Miasto",info.city],["Frekwencja",info.attendance],["Nawierzchnia",info.surface],["Turniej",info.tournament],["Podstawa daty",info.date_basis]].filter(x=>x[1]!=null&&x[1]!=="");if(more.length)out.append(table(["Informacja","Wartość"],more));
 if(info.goal_events?.length){out.append(el("h3","Bramki"+(info.goals_complete?"":" · dostępne zdarzenia")),table(["Minuta","Wynik","Strzelec"],info.goal_events.map(g=>[g.minute??"—",g.score,g.scorer??"—"])))}else if(info.scorer_list?.length){out.append(el("h3","Strzelcy"));info.scorer_list.forEach((g,i)=>out.append(el("p",(i?r.away:r.home)+": "+g.map(x=>(x.minute??"")+"′ "+(x.name||x.scorer||"")).join(" · "))))}else if(info.goal_minutes?.length)out.append(el("p","Minuty bramek: "+info.goal_minutes.join(", ")));
 if(info.lineups?.length){out.append(el("h3","Dostępne składy"));info.lineups.forEach((g,i)=>out.append(el("p",(i?r.away:r.home)+": "+(Array.isArray(g)?g.join(", "):fmt(g)))))}
 addSources(out,info)}
-async function historyRows(r,all=false){const l=idx.leagues[r.lid],seen=new Map();const push=x=>{if(x.date>=r.date||!scorePair(x.score)||x.partial_goal_only)return;const k=[x.date,x.home_id,x.away_id].join("|");if(!seen.has(k))seen.set(k,x);else if(seen.get(k)&&seen.get(k).score!==x.score)seen.set(k,null)};
-if(l.triangle_id){const m=await triangleMeta(r);let yrs=Object.keys(m?.match_files||{}).filter(y=>Number(y.slice(0,4))<=Number(r.date.slice(0,4))).sort().reverse();if(!all)yrs=yrs.slice(0,4);for(const y of yrs){const d=await get("triangle_data/"+m.match_files[y]);for(const x of d.matches||[])if([x.home_id,x.away_id].some(k=>k===r.hid||k===r.aid))push(x)}}
-if(l.history){const data=await get("calendar_data/history/"+r.lid+".json");for(const [date,home,away,score,home_id,away_id,stats_home,stats_away,half_time] of data)if([home_id,away_id].some(k=>k===r.hid||k===r.aid))push({date,home,away,score,home_id,away_id,stats_home,stats_away,half_time})}
-return [...seen.values()].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date))}
+async function historyRows(r,all=false){const l=idx.leagues[r.lid],seen=new Map(),errors=[];const push=x=>{if(x.date>=r.date||!scorePair(x.score)||x.partial_goal_only)return;const k=[x.date,x.home_id,x.away_id].join("|");if(!seen.has(k))seen.set(k,x);else if(seen.get(k)&&seen.get(k).score!==x.score)seen.set(k,null)};
+if(l.triangle_id)try{const m=await triangleMeta(r);let yrs=Object.keys(m?.match_files||{}).filter(y=>Number(y.slice(0,4))<=Number(r.date.slice(0,4))).sort().reverse();if(!all)yrs=yrs.slice(0,4);for(const y of yrs)try{const d=await get("triangle_data/"+m.match_files[y]);for(const x of d.matches||[])if([x.home_id,x.away_id].some(k=>k===r.hid||k===r.aid))push(x)}catch(e){errors.push(y)}}catch(e){errors.push("indeks sezonów")}
+if(l.history)try{const data=await get("calendar_data/history/"+r.lid+".json");for(const [date,home,away,score,home_id,away_id,stats_home,stats_away,half_time] of data)if([home_id,away_id].some(k=>k===r.hid||k===r.aid))push({date,home,away,score,home_id,away_id,stats_home,stats_away,half_time})}catch(e){errors.push("historia ligi")}
+const result=[...seen.values()].filter(Boolean).sort((a,b)=>b.date.localeCompare(a.date));result.errors=errors;return result}
 function matchRows(rows){return rows.map(x=>[x.date,x.home+" – "+x.away,x.score,x.half_time||"—"])}
 function form(out,r,hs){out.append(el("p","Tylko wcześniejsze spotkania w tej samej lidze. Piłka: maksymalnie 4 dostępne sezony. Dzień meczu nie jest wliczany."));
 const control=el("div",null,"detail-actions");for(const n of [5,10,15,20]){const b=btn(String(n),()=>{sample=n;drawDetail()});b.setAttribute("aria-pressed",String(sample===n));control.append(b)}out.append(control);const vc=el("div",null,"detail-actions");for(const [v,title] of [["all","Wszystkie"],["home","Dom"],["away","Wyjazd"]]){const b=btn(title,()=>{venue=v;drawDetail()});b.setAttribute("aria-pressed",String(venue===v));vc.append(b)}out.append(vc);
@@ -85,20 +95,55 @@ if(!done(r)){out.append(el("p","Brak rozliczonych danych zawodników dla nadchod
 const yr=Number(r.date.slice(0,4))-(Number(r.date.slice(5,7))<7?1:0);let ix;try{ix=await get("player_logs/index.json")}catch{out.append(el("p","Archiwum zawodników nie jest dostępne."));return}
 const f=ix.files?.[r.sport+"-"+yr]?.file;if(!f){out.append(el("p","Brak logów zawodników dla tego sezonu."));return}const data=await get("player_logs/"+f),k=JSON.stringify([r.date,r.league,r.home,r.away,r.score]),rs=data.games?.[k]||[];if(!rs.length){out.append(el("p","Brak zweryfikowanej tabeli zawodników dla tego meczu."));return}
 for(const t of [r.home,r.away]){const arr=rs.filter(x=>x[1]===t);if(arr.length)out.append(el("h3",t),table(data.columns.map(x=>metric[x]||x),arr))}addSources(out,{source:data.source,detail_source:data.additional_source})}
-function analysis(out,r,info){if(r.sport!=="football"){out.append(el("p","HT/FT i WFB dotyczą piłki nożnej. Analizy innych dyscyplin dostępne są w ich profilach."));return}
+function historicalSummary(out,r,hs){
+ out.append(el("h3","Porównanie przedmeczowe · ostatnie 15 spotkań"));
+ out.append(el("p","Wyłącznie wyniki sprzed daty wybranego meczu w tej samej lidze. Średnie nie są statystykami wybranego spotkania."));
+ if(hs.errors?.length)out.append(el("p","Nie udało się odczytać części historii ("+hs.errors.length+"). Pokazujemy dostępne wyniki; próba może być niepełna."));
+ const summarize=(id,place="all")=>{
+  const games=hs.filter(x=>place==="home"?x.home_id===id:place==="away"?x.away_id===id:x.home_id===id||x.away_id===id).slice(0,15);
+  let w=0,d=0,l=0,sc=0,ag=0;const metrics=new Map();
+  for(const x of games){const p=scorePair(x.score),home=x.home_id===id,forTeam=p[home?0:1],against=p[home?1:0];sc+=forTeam;ag+=against;if(forTeam>against)w++;else if(forTeam<against)l++;else d++;
+   for(const [k,v] of Object.entries((home?x.stats_home:x.stats_away)||{})){if(typeof v!=="number"||!Number.isFinite(v))continue;const a=metrics.get(k)||[0,0];a[0]+=v;a[1]++;metrics.set(k,a)}
+  }return {n:games.length,w,d,l,sc,ag,metrics};
+ };
+ const a=summarize(r.hid),b=summarize(r.aid),h=summarize(r.hid,"home"),v=summarize(r.aid,"away");
+ if(!a.n&&!b.n){out.append(el("p","Brak wcześniejszych potwierdzonych wyników dla tych uczestników."));return}
+ const rate=(o,k)=>o.n?fmt(o[k]/o.n):"—",count=o=>o.n?o.n+"/15":"0/15",wdl=o=>o.n?[o.w,o.d,o.l].join(" / "):"—";
+ const units={football:"bramki",nba:"punkty",nhl:"gole",dart:"legi / sety",tennis:"sety",volleyball:"sety"}[r.sport]||"wynik";
+ out.append(table(["Forma",r.home,r.away],[["Liczba meczów",count(a),count(b)],["Wygrane / remisy / przegrane",wdl(a),wdl(b)],["Śr. zdobyte ("+units+")",rate(a,"sc"),rate(b,"sc")],["Śr. stracone ("+units+")",rate(a,"ag"),rate(b,"ag")]]));
+ out.append(el("h3","Gospodarz u siebie / gość na wyjeździe"),table(["Forma",r.home,r.away],[["Liczba meczów",count(h),count(v)],["W / R / P",wdl(h),wdl(v)],["Śr. zdobyte",rate(h,"sc"),rate(v,"sc")],["Śr. stracone",rate(h,"ag"),rate(v,"ag")]]));
+ const keys=[...new Set([...a.metrics.keys(),...b.metrics.keys()])],m=(o,k)=>{const x=o.metrics.get(k);return x?fmt(x[0]/x[1])+" ("+x[1]+"/"+o.n+")":"—"};
+ if(keys.length)out.append(el("h3","Średnie szczegółowe · średnia (liczba meczów z danymi)"),table(["Statystyka",r.home,r.away],keys.map(k=>[metric[k]||k,m(a,k),m(b,k)])));
+ const h2h=hs.filter(x=>[x.home_id,x.away_id].includes(r.hid)&&[x.home_id,x.away_id].includes(r.aid)).slice(0,5);
+ out.append(el("h3","Ostatnie mecze bezpośrednie"),h2h.length?table(["Data","Mecz","Wynik","HT"],matchRows(h2h)):el("p","Brak H2H w pobranym zakresie historii."));
+}
+function analysis(out,r,info){if(r.sport!=="football"){const a=el("a","Więcej statystyk w profilu dyscypliny");a.href="./"+r.sport+".html";out.append(a);return}
 const labels=info.labels||{};if(done(r)){out.append(table(["Zdarzenie","Wynik"],[["HT/FT",labels.HTFT===null||labels.HTFT===undefined?"Brak potwierdzonego HT":labels.HTFT||"Nie"],["WFB",labels.WFB===null||labels.WFB===undefined?"Brak pełnej sekwencji":labels.WFB||"Nie"]]))}
 const pred=info.analysis;if(pred&&r.status==="NS"){out.append(el("h3","Model historyczny"));for(const [k,v] of Object.entries(pred.models||{})){out.append(el("p",(k==="HTFT"?"HT/FT":k)+": "+(v.probability==null?"brak próby":fmt(v.probability*100)+"%"+(v.active?" · model":" · średnia ligowa"))))}out.append(el("p","To szacunki z danych historycznych, nie gwarancja. Brak danych nie jest zerem."));if(pred.paths?.length){out.append(el("h3","Możliwe trójkąty"),table(["Kierunek","Drużyna pośrednia","Rodzaj"],pred.paths.map(p=>[p.direction,p.middle,(p.types||[]).join(", ")])))}}
-const a=el("a","Pełne laboratorium trójkątów i HT/FT");a.href="./triangles.html";out.append(a)}
+const a=el("a","Pełne laboratorium trójkątów i HT/FT");a.href="./lamaki.html#triangle-lab";out.append(a)}
 const tabs=[["stats","Statystyki"],["form","Forma"],["h2h","H2H"],["players","Zawodnicy"],["analysis","Analiza"]];
 function tabButtons(){const t=$("detail-tabs");t.replaceChildren(...tabs.map(([k,n])=>{const b=btn(n,()=>{activeTab=k;tabButtons();drawDetail()});b.setAttribute("aria-pressed",String(activeTab===k));return b}))}
-async function drawDetail(){const r=activeMatch;if(!r)return;const token=++detailToken,tab=activeTab,out=$("detail-body");out.replaceChildren(el("p","Wczytywanie danych…"));const temp=el("div");
-try{if(tab==="stats"||tab==="analysis"){const info=await archiveDetail(r);if(tab==="stats")stats(temp,r,info);else analysis(temp,r,info)}
-else if(tab==="form")form(temp,r,await historyRows(r));
-else if(tab==="h2h"){const h=(await historyRows(r,true)).filter(x=>[x.home_id,x.away_id].includes(r.hid)&&[x.home_id,x.away_id].includes(r.aid));temp.append(el("h3","Mecze bezpośrednie · "+h.length),el("p","Wszystkie znane wcześniejsze mecze bezpośrednie w tej lidze. Pokazano maksymalnie 100 najnowszych."));if(h.length)temp.append(table(["Data","Mecz","Wynik","HT"],matchRows(h.slice(0,100))));else temp.append(el("p","Brak potwierdzonej historii H2H."))}
-else if(tab==="players")await players(temp,r);
-if(token===detailToken&&activeMatch===r)out.replaceChildren(...temp.childNodes)
-}catch(e){if(token===detailToken)out.replaceChildren(empty("Nie udało się pobrać szczegółowych danych.",e.message))}}
-function openMatch(r){activeMatch=r;activeTab="stats";sample=15;venue="all";$("detail-context").textContent=sportNames[r.sport]+" · "+cn(r.country)+" · "+r.league;hero(r);tabButtons();$("cal-dialog").showModal();drawDetail()}
+async function drawDetail(){const r=activeMatch;if(!r)return;const token=++detailToken,tab=activeTab,out=$("detail-body"),temp=el("div");const current=()=>token===detailToken&&activeMatch===r;
+ out.replaceChildren(el("p","Wczytywanie danych…"));
+ try{
+ if(tab==="stats"||tab==="analysis"){
+   if(tab==="stats"){const first=el("div");stats(first,r,r.info);out.replaceChildren(...first.childNodes,el("p","Wczytywanie rozszerzonych danych i wcześniejszej formy…"))}
+   else out.replaceChildren(el("p","Wczytywanie porównania przedmeczowego…"));
+   let info=r.info,warning="";try{info=await archiveDetail(r)}catch(e){warning="Nie udało się pobrać dodatkowych szczegółów sezonu. Wyświetlamy dane zapisane w kalendarzu."}
+   if(!current())return;
+   if(tab==="stats")stats(temp,r,info);else analysis(temp,r,info);
+   if(warning)temp.append(el("p",warning));
+   const base=[...temp.childNodes];out.replaceChildren(...base,el("p","Wczytywanie wcześniejszej formy…"));
+   const comparison=el("div");try{historicalSummary(comparison,r,await historyRows(r))}catch(e){comparison.append(el("p","Nie udało się wczytać historii wcześniejszych meczów."))}
+   if(current())out.replaceChildren(...base,...comparison.childNodes);
+   return;
+ }
+ else if(tab==="form"){const hs=await historyRows(r);if(hs.errors?.length)temp.append(el("p","Niepełna historia — nie udało się wczytać części sezonów."));form(temp,r,hs)}
+ else if(tab==="h2h"){const all=await historyRows(r,true);const h=all.filter(x=>[x.home_id,x.away_id].includes(r.hid)&&[x.home_id,x.away_id].includes(r.aid));temp.append(el("h3","Mecze bezpośrednie · "+h.length),el("p","Wszystkie znane wcześniejsze mecze bezpośrednie w tej lidze. Pokazano maksymalnie 100 najnowszych."));if(all.errors?.length)temp.append(el("p","Niepełna historia — część sezonów niedostępna."));if(h.length)temp.append(table(["Data","Mecz","Wynik","HT"],matchRows(h.slice(0,100))));else temp.append(el("p","Brak potwierdzonej historii H2H."))}
+ else if(tab==="players")await players(temp,r);
+ if(current())out.replaceChildren(...temp.childNodes)
+ }catch(e){if(current())out.append(empty("Nie udało się pobrać części danych.",e.message))}}
+function openMatch(r){activeMatch=r;activeTab=document.body?.dataset?.analysisHome==="true"?"analysis":"stats";sample=15;venue="all";$("detail-context").textContent=sportNames[r.sport]+" · "+cn(r.country)+" · "+r.league;hero(r);tabButtons();$("cal-dialog").showModal();drawDetail()}
 $("detail-close").onclick=()=>$("cal-dialog").close();$("cal-dialog").addEventListener("close",()=>{detailToken++;activeMatch=null});
 $("cal-dialog").addEventListener("click",e=>{if(e.target===$("cal-dialog")&&(e.offsetX<0||e.offsetY<0||e.offsetX>$("cal-dialog").clientWidth||e.offsetY>$("cal-dialog").clientHeight))$("cal-dialog").close()});
 $("cal-date").onchange=e=>chooseDate(e.target.value);$("cal-prev").onclick=()=>chooseDate(shift(selected,-1));$("cal-next").onclick=()=>chooseDate(shift(selected,1));$("cal-today").onclick=()=>chooseDate(today());

@@ -126,4 +126,38 @@ class Flag342Tests(unittest.TestCase):
             for code in ("es","pl","gbeng","gbsct","gbwls","de","us","ca","br"):
                 self.assertTrue((out/"flags"/(code+".png")).read_bytes().startswith(b"\x89PNG\r\n\x1a\n"))
             self.assertGreaterEqual(len(list((out/"flags").glob("*.png"))),85)
+class V35Tests(unittest.TestCase):
+    def test_calendar_snapshot_conflicts(self):
+        from match_calendar import entry,merged
+        a={"date":"2026-07-10","league":"Premier League","home":"A","away":"B","home_id":"archive-a","away_id":"archive-b","score":"2:1","status":"FT","half_time":"0:1","stats_home":{"corners":4,"shots":10},"labels":{"HTFT":"2/1"}}
+        x=entry("football",a,"2026-12-31","2026")
+        self.assertEqual(x[-1]["stats_home"]["corners"],4)
+        self.assertEqual(x[-1]["archive_ids"],["archive-a","archive-b"])
+        y=entry("football",dict(a,half_time="1:0",stats_home={"corners":5}),"2026-12-31")
+        z=merged(merged(x,y),x)
+        self.assertEqual(z[-1]["stats_home"],{"shots":10})
+        self.assertNotIn("half_time",z[-1]);self.assertIsNone(z[-1]["labels"]["HTFT"])
+    def test_dashboard_markup(self):
+        from build_site import sport_profile,inject,navigation
+        from pathlib import Path
+        root=Path(__file__).parent
+        for sport in ("football","nba","nhl","dart","tennis"):
+            template=(root/("tennis.html" if sport=="tennis" else "profiles.html")).read_text()
+            html=inject(sport_profile(template,sport),sport+".html")
+            self.assertIn('id="dashboard-profile"',html)
+            self.assertIn('class="dashboard-select"',html)
+            self.assertIn('class="dashboard-content"',html)
+            self.assertIn('sport_dashboard.css?v=350',html)
+            self.assertIn('analysis.html?sport='+sport,html)
+            self.assertIn('id="player"' if sport=="tennis" else 'id="profile"',html)
+        self.assertIn('aria-current="page">📊 Analizy',navigation("analysis.html"))
+    def test_embedded_lab(self):
+        from build_site import inject
+        from pathlib import Path
+        root=Path(__file__).parent
+        html=inject((root/"lamaki.html").read_text(),"lamaki.html")
+        self.assertIn('src="./triangles.html?embed=1&amp;tab=scan"',html)
+        self.assertIn('id="triangle-frame"',html)
+        self.assertIn('id="matches"',html)
+        self.assertIn('triangle_embed.js',html)
 if __name__=="__main__":unittest.main()

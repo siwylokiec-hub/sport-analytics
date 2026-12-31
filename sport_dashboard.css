@@ -1,0 +1,50 @@
+/* Dashboard 3.5: sport-specific desktop workspace and responsive stacked layout. */
+body[data-profile-sport]{--sport:#53d8ac;--sport-dim:#152b25;background:#08090b!important}
+body[data-profile-sport="nba"]{--sport:#ffb36b;--sport-dim:#2e231b}
+body[data-profile-sport="nhl"]{--sport:#8edaf7;--sport-dim:#172a32}
+body[data-profile-sport="tennis"]{--sport:#c4df78;--sport-dim:#272d1b}
+body[data-profile-sport="dart"]{--sport:#cdb0ff;--sport-dim:#2b2238}
+body[data-profile-sport] main{max-width:1450px!important}
+body[data-profile-sport] .sport-mast{border:1px solid #293137;border-left:4px solid var(--sport);background:linear-gradient(110deg,var(--sport-dim),#111316 70%);padding:24px 28px;border-radius:16px;margin-bottom:12px}
+body[data-profile-sport] .sport-mast h1{font-size:clamp(28px,4vw,48px)!important;margin:0 0 6px!important}
+body[data-profile-sport] .sport-mast p{margin:0;color:#d0d5da}
+body[data-profile-sport] .sport-links{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0 16px}
+body[data-profile-sport] .sport-links a{flex:0 1 auto;min-height:42px;padding:10px 14px!important;background:#15171b!important;border-color:#32363c!important}
+body[data-profile-sport] .sport-links a:hover{border-color:var(--sport)!important}
+body[data-profile-sport] .unified-nav a.active{background:var(--sport-dim)!important;border-color:var(--sport)!important;color:var(--sport)!important}
+body[data-profile-sport] .dashboard-workspace{display:grid;grid-template-columns:255px minmax(0,1fr);gap:0;padding:0!important;overflow:clip;align-items:start}
+body[data-profile-sport] .dashboard-select{padding:22px 18px;position:sticky;top:10px;min-width:0;background:#111317;border-right:1px solid #30343b;min-height:100%}
+body[data-profile-sport] .dashboard-select h2{color:var(--sport);font-size:18px;margin-bottom:20px}
+body[data-profile-sport] .dashboard-select .filters{display:flex;flex-direction:column;gap:13px;margin:0}
+body[data-profile-sport] .dashboard-select label{font-size:12px;font-weight:650;letter-spacing:.15px}
+body[data-profile-sport] .dashboard-content{padding:24px;min-width:0}
+body[data-profile-sport] .dashboard-content .summary-head{border-top:0;padding-top:0}
+body[data-profile-sport] .panel,body[data-profile-sport] .profile-tools,body[data-profile-sport] .sport-coverage{background:#121417!important;border-color:#30343b!important;border-radius:15px!important;box-shadow:none}
+body[data-profile-sport] .dashboard-content>.profile-tools{background:transparent!important;border:0!important;padding:0!important;margin:0 0 12px}
+body[data-profile-sport] .metric,body[data-profile-sport] .compare-slot,body[data-profile-sport] .favorite-item,body[data-profile-sport] .coverage-kpi{background:#191c20!important;border-color:#353b42!important;border-radius:10px!important}
+body[data-profile-sport] .metric strong,body[data-profile-sport] .coverage-kpi strong{color:var(--sport)!important}
+body[data-profile-sport] .metric.good strong{color:#50d79a!important}body[data-profile-sport] .metric.bad strong{color:#ff777e!important}body[data-profile-sport] .metric.neutral strong{color:#aeb9c8!important}
+body[data-profile-sport] input,body[data-profile-sport] button,body[data-profile-sport] select{background:#1b1e22!important;border-color:#3b4249!important}
+body[data-profile-sport] button:hover{border-color:var(--sport)!important}
+body[data-profile-sport] .detail-block{background:#14171a;border-color:#343941;padding:14px}
+body[data-profile-sport] .recent-match{padding:14px 6px;gap:18px}
+body[data-profile-sport] .result{font-size:24px}
+body[data-profile-sport] table{background:#121417!important}
+body[data-profile-sport] th{background:#22262b!important;color:#d0d6df!important}
+body[data-profile-sport] td,body[data-profile-sport] th{border-color:#30343b!important}
+body[data-profile-sport] tr:hover td{background:#1e2428!important}
+body[data-profile-sport] #compare-v18,body[data-profile-sport] #dashboard-compare{border-top:3px solid var(--sport)!important;padding:25px!important}
+body[data-profile-sport] #profile-favorites-v18,body[data-profile-sport] #dashboard-favorites{border-left:3px solid var(--sport)!important}
+body[data-profile-sport] .sport-coverage{border-left:3px solid var(--sport)!important}
+body[data-profile-sport] [id]{scroll-margin-top:16px}
+@media(min-width:1050px){body[data-profile-sport] .dashboard-content .metrics{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+@media(max-width:850px){body[data-profile-sport] .dashboard-workspace{grid-template-columns:minmax(0,1fr)}body[data-profile-sport] .dashboard-select{position:static;border-right:0;border-bottom:1px solid #30343b;padding:16px}body[data-profile-sport] .dashboard-select .filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}body[data-profile-sport] .dashboard-content{padding:14px}}
+@media(max-width:480px){body[data-profile-sport] .sport-mast{padding:17px}body[data-profile-sport] .sport-links a{flex:1 1 43%}body[data-profile-sport] #compare-v18,body[data-profile-sport] #dashboard-compare{padding:14px!important}}
+.lamaki-jumps{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}.lamaki-jumps a{padding:10px 15px;border:1px solid #63588a;background:#252035;border-radius:8px;text-decoration:none}
+.triangle-embed-panel{border:1px solid #3e354e;border-radius:14px;background:#101014;overflow:hidden;padding:0 0 12px;margin:0 0 28px}
+.triangle-embed-panel iframe{display:block;width:100%;height:1000px;border:0;background:#101014}
+.triangle-embed-panel>p{margin:8px 18px;font-size:13px}
+html.triangle-embedded,html.triangle-embedded body{background:#101014!important;min-height:0!important}
+html.triangle-embedded header{display:none!important}
+html.triangle-embedded main{padding:18px!important;max-width:none!important;margin:0!important}
+html.triangle-embedded .triangle-panel{min-width:0;overflow-wrap:anywhere}

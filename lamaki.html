@@ -19,12 +19,15 @@ button{color:#eee;background:#26203b;border:1px solid #6655a2;border-radius:8px;
 .triangle-card{padding:14px;border:1px solid #333;border-radius:10px;background:#151515;margin:10px 0}.triangle-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0;color:#d4c8ff}.triangle-card p{margin:4px 0;font-size:13px}.triangle-select{max-width:320px;margin:12px 0}
 </style>
 </head>
-<body>
+<body class="lamaki-workspace">
 <header><div><strong>Sport Analytics</strong><nav></nav></div></header>
 <main>
 <h1>🔄 Łamaki HT/FT</h1>
 <nav class="sport-links htft-tabs" aria-label="Łamaki — podzakładki"><a href="./lamaki_dnia.html">Skaner dnia</a><a href="./lamaki.html" class="current" aria-current="page">Archiwum i trójkąty</a><a href="./lamaki_dziennik.html">Dziennik</a></nav>
 <p class="muted">1/2: gospodarze prowadzą do przerwy, wygrywają goście. 2/1: odwrotnie. Liczymy wyłącznie wyniki po 90 minutach, bez dogrywek i karnych.</p>
+<div class="lamaki-jumps"><a href="#triangle-lab">Laboratorium trójkątów</a><a href="#htft-archive">Archiwum HT/FT</a></div>
+<section id="triangle-lab" class="triangle-embed-panel"><iframe id="triangle-frame" title="Laboratorium trójkątów — skaner, historia i modele" src="./triangles.html?embed=1&amp;tab=scan" loading="eager"></iframe><p><a href="./triangles.html">Otwórz laboratorium w pełnym oknie</a></p></section>
+<h2 id="htft-archive">Archiwum łamaków HT/FT</h2>
 <p id="status" role="status">Wczytywanie danych…</p>
 <section class="panel controls" aria-label="Filtry archiwum">
 <label>Liga<select id="league"><option value="">Wszystkie</option></select></label>

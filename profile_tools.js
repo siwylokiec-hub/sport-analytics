@@ -808,7 +808,7 @@ const profilePanel = host.closest("section.panel");
 
 if(profilePanel){
 
-    profilePanel.before(favoritePanel);
+    profilePanel.after(favoritePanel);
 
 }else{
 

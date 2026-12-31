@@ -85,3 +85,4 @@ body.calendar-home main{max-width:1180px!important}
 .calendar-home .date-strip button[aria-pressed=true]{background:#303147!important;border-color:#999ce1!important}
 .calendar-home .match-meta strong{color:#b4c6df}.calendar-home .cal-sport-title{color:#c3d6f1;margin-top:24px}
 @media(max-width:720px){.calendar-home .cal-group{margin-bottom:24px}.calendar-home .cal-group .league-heading{padding:12px 10px;gap:11px;min-height:70px}.calendar-home .league-country{font-size:16px;letter-spacing:.45px}.league-name strong{font-size:13px}.flag-disc{width:39px;height:39px}.flag-fallback{font-size:22px}}
+.analysis-tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.analysis-tools a{background:#1b222a;border:1px solid #3b4a5a;padding:10px 13px;border-radius:8px;text-decoration:none}.analysis-home .calendar-heading{border-left:4px solid #a5badd;padding-left:14px}.calendar-home #detail-body h3{margin-top:22px;border-bottom:1px solid #353d49;padding-bottom:8px}

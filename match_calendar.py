@@ -1,5 +1,5 @@
 """Publish a date-indexed, read-only calendar from already validated static data.
-Football archive details are referenced, not duplicated. No network calls.
+Core verified stats are embedded; extended archive details remain referenced. No network calls.
 """
 from collections import defaultdict, Counter
 from datetime import date, datetime, timedelta
@@ -49,7 +49,14 @@ def entry(sport,r,today,archive_season=None):
     if archive_season is not None:
         # The existing season shard contains this detail. Preserve only date basis
         # and reference; richer results will be merged on exact agreement below.
-        info={"triangle":True,"rich":bool(r.get("stats_home") or r.get("stats_away") or r.get("half_time") or r.get("goal_events"))}
+        # Small verified snapshot survives an unavailable season shard.
+        rich=bool(r.get("stats_home") or r.get("stats_away") or r.get("half_time") or r.get("goal_events"))
+        core=("stats_home","stats_away","half_time","labels")
+        keys=core+("source","detail_source","detail_license","license") if rich else core
+        info={k:info[k] for k in keys if k in info}
+        info.update(triangle=True,rich=rich)
+        if r.get("home_id") and r.get("away_id") and [r["home_id"],r["away_id"]]!=[h,a]:
+            info["archive_ids"]=[r["home_id"],r["away_id"]]
         if r.get("partial_goal_only"):info["partial_goal_only"]=True
     if r.get("partial_goal_only"):info["partial_goal_only"]=True
     if r.get("kickoff_utc"):info["kickoff_utc"]=str(r["kickoff_utc"])
@@ -75,10 +82,17 @@ def merged(old,new):
         c.pop("partial_goal_only",None)
     for f in ("stats_home","stats_away"):
         stats=merge_stats([ai,bi],f)
+        left,right=ai.get(f,{}) or {},bi.get(f,{}) or {}
+        bad=set(ai.get(f+"_conflicts",[]))|set(bi.get(f+"_conflicts",[]))
+        bad.update(k for k in left.keys() & right.keys() if left[k] is not None and right[k] is not None and left[k]!=right[k])
+        if bad:
+            c[f+"_conflicts"]=sorted(bad)
+            stats={k:v for k,v in stats.items() if k not in bad}
         if stats:c[f]=stats
         else:c.pop(f,None)
-    if ai.get("half_time") and bi.get("half_time") and ai["half_time"]!=bi["half_time"]:
+    if ai.get("ht_conflict") or bi.get("ht_conflict") or (ai.get("half_time") and bi.get("half_time") and ai["half_time"]!=bi["half_time"]):
         c.pop("half_time",None);c["ht_conflict"]=True
+        if "labels" in c:c["labels"]={**c["labels"],"HTFT":None}
     if bi.get("triangle") or ai.get("triangle"):c["triangle"]=True
     if ai.get("rich") or bi.get("rich"):c["rich"]=True
     a[-1]=c
