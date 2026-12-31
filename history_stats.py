@@ -22,7 +22,7 @@ OL_LEAGUES = {
 SPORTS = ("football", "nba", "nhl", "dart")
 HISTORY_DAYS = 7 * 366
 HISTORY_SEASONS = 7
-NHL_HISTORY_DAYS = 14 * 366
+NHL_HISTORY_DAYS = 17 * 366
 NBA_HISTORY_DAYS = 17 * 366
 
 
@@ -41,7 +41,8 @@ def save(p, data):
         json.dumps(
             data,
             ensure_ascii=False,
-            indent=2,
+            indent=None if p.name == "history.json" else 2,
+            separators=(",", ":") if p.name == "history.json" else None,
             allow_nan=False
         ) + "\n",
         encoding="utf-8"

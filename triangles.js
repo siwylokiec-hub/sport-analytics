@@ -1,6 +1,6 @@
 "use strict";
 const $=id=>document.getElementById(id);
-let db,leagueData,tab="scan",token=0,page=0;
+let db,leagueData,tab="scan",token=0,page=0,matchToken=0;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pct=n=>Number.isFinite(n)?(n*100).toFixed(2)+"%":"—";
 const val=(r,t)=>r?.[t]?.n? r[t].hits+"/"+r[t].n+" ("+pct(r[t].hits/r[t].n)+")":"brak danych";
@@ -34,7 +34,7 @@ function render(){
   out.innerHTML=title("Trójkąty historyczne · "+rows.length)+ '<p>Jedna liga i sezon. Strzałka biegnie od zwycięzcy odwrócenia do przegranego. Pokazywane jest do 300 najnowszych cykli; każdy ma trzy udokumentowane mecze.</p>'+cycleCards(rows)+table(["Zamknięcie","Sezon","Typ","Cykl","Trzy mecze (HT | FT)"],rows.slice(0,300).map(r=>[r.closed,r.season,r.types.map(name).join(" + "),(r.chain_names||r.chain).join(" → ")+(r.first_two_chronological?" · kolejno":" · kolejność odwrotna"),r.games.map(g=>g.date+" "+g.home+" – "+g.away+" "+(g.half_time||"?")+" | "+g.score).join(" · ")]));
  } else if(tab==="matches"){
   if(!leagueData){out.innerHTML=title("Mecze i statystyki")+"<p>Wybierz kraj, następnie ligę.</p>";return;}
-  const rows=leagueData.matches.filter(r=>eligible(r)&&matchQuery(r)&&(!k||k==="MIXED"||r.labels[k])).slice().reverse();
+  const rows=(leagueData.matches||[]).filter(r=>eligible(r)&&matchQuery(r)&&(!k||k!=="MIXED"&&r.labels[k])).slice().reverse();
   const max=Math.max(0,Math.ceil(rows.length/200)-1);page=Math.min(page,max);
   const stats=o=>Object.entries(o||{}).map(([a,b])=>a+": "+b).join(" · ")||"brak danych";
   out.innerHTML=title(leagueData.league+" · "+rows.length+" meczów")+'<p>Strona '+(page+1)+' z '+(max+1)+' · wyniki, znane statystyki i źródła.</p><button id="prev" '+(!page?"disabled":"")+'>← Poprzednia</button> <button id="next" '+(page>=max?"disabled":"")+'>Następna →</button>'+table(["Data","Sezon","Mecz","HT","FT","HT/FT","WFB","Stat. domu","Stat. gości","Źródło"],rows.slice(page*200,(page+1)*200).map(r=>[r.date,r.season+(r.season_known===false?" (rok)":"") ,r.home+" – "+r.away,r.half_time||"brak",r.score,r.labels.HTFT===null?"brak":r.labels.HTFT||"nie",r.labels.WFB===null?"brak":r.labels.WFB||"nie",stats(r.stats_home),stats(r.stats_away),r.source]));
@@ -51,34 +51,42 @@ function render(){
   const settled=entries.filter(r=>r.actual!==null);
   out.innerHTML=title("Niezmienny dziennik prognoz")+cards([[entries.length,"Zapisane"],[settled.length,"Rozliczone"],[settled.length?(settled.reduce((s,r)=>s+(r.probability-r.actual)**2,0)/settled.length).toFixed(5):"—","Brier prognoz"]])+table(["Wydano","Mecz","Liga","Rodzaj","Szacunek","Rozliczenie"],entries.slice(0,500).map(r=>[r.issued,r.home+" – "+r.away+" · "+r.identity[2],r.identity[0],name(r.target),pct(r.probability),r.actual===null?"oczekuje":r.actual?"wystąpił":"nie wystąpił"]));
  } else {
-  out.innerHTML=title("Kompletność danych")+table(["Źródło","Wyniki FT","Sekwencje goli","Terminarz","Data pobrania"],Object.entries(db.source_status).map(([key,v])=>[key,v.rows,v.goal_records??"—",v.fixtures??"—",v.checked]))+table(["Kraj","Liga","Od","Do","Mecze","HT/FT","WFB znane","Trójkąty","Terminarz"],db.leagues.filter(r=>allowed(r.league)&&(!c||r.id===c.id)&&matchQuery(r)).map(r=>[cn(r.country),r.league,r.first,r.last,r.counts.total,val(r.counts,"HTFT"),val(r.counts,"WFB"),r.cycles,r.fixtures??0]))+"<p>WFB znane: tylko rekordy, w których pierwszy strzelec drużynowy wynika z danych lub wynik eliminuje możliwość WFB. Odsetek dotyczy znanych rekordów, nie wszystkich meczów.</p>";
+  out.innerHTML=title("Kompletność danych")+table(["Źródło","Wyniki FT","Sekwencje goli","Terminarz","Data pobrania"],Object.entries(db.source_status).map(([key,v])=>[key,v.rows,v.goal_records??"—",v.fixtures??"—",v.checked]))+table(["Kraj","Liga","Od","Do","Mecze","HT/FT","WFB znane","Statystyki","Sekwencje","Trójkąty","Terminarz"],db.leagues.filter(r=>allowed(r.league)&&(!c||r.id===c.id)&&matchQuery(r)).map(r=>[cn(r.country),r.league,r.first,r.last,r.counts.total,val(r.counts,"HTFT"),val(r.counts,"WFB"),r.counts.detailed??0,r.counts.goal_sequences??0,r.cycles,r.fixtures??0]))+"<p>WFB znane: tylko rekordy, w których pierwszy strzelec drużynowy wynika z danych lub wynik eliminuje możliwość WFB. Odsetek dotyczy znanych rekordów, nie wszystkich meczów.</p>";
  }
 }
 function renderTeam(){
  if(!leagueData)return;
  const t=$("team").value,o=$("opponent").value,d=$("near").value,prof=leagueData.teams.find(x=>x.id===t);
- let rows=leagueData.matches.filter(r=>[r.home_id,r.away_id].includes(t)&&(!o||[r.home_id,r.away_id].includes(o)));
+ let rows=(leagueData.matches||[]).filter(r=>[r.home_id,r.away_id].includes(t)&&(!o||[r.home_id,r.away_id].includes(o)));
  if(d){const md=d.slice(5);const ref=Date.parse("2000-"+md);rows=rows.filter(r=>{const delta=Math.abs(Date.parse("2000-"+r.date.slice(5))-ref)/86400000;return Math.min(delta,366-delta)<=7;});}
- $("teamData").innerHTML=prof?cards([[prof.all.total,"Zapisane mecze"],[prof.all.complete_matches??"—","Z pełnego archiwum"],[prof.all.wins+" / "+prof.all.draws+" / "+prof.all.losses,"Wygrane / remisy / porażki"],[prof.all.goals_for+" : "+prof.all.goals_against,"Bramki w pełnym archiwum"],[val(prof.last15,"HTFT"),"HT/FT ostatnie 15"],[val(prof.last20,"WFB"),"WFB ostatnie 20"]])+table(["Data","Drużyny","HT","FT","HT/FT","WFB"],rows.slice().reverse().slice(0,300).map(r=>[r.date,r.home+" – "+r.away,r.half_time||"brak",r.score,r.labels.HTFT===null?"brak":r.labels.HTFT||"nie",r.labels.WFB===null?"brak":r.labels.WFB||"nie"])):"<p>Wybierz klub.</p>";
+ $("teamData").innerHTML=prof?cards([[prof.all.total,"Zapisane mecze – wszystkie sezony"],[prof.all.complete_matches??"—","Z pełnego archiwum"],[prof.all.wins+" / "+prof.all.draws+" / "+prof.all.losses,"Wygrane / remisy / porażki"],[prof.all.goals_for+" : "+prof.all.goals_against,"Bramki w pełnym archiwum"],[val(prof.last15,"HTFT"),"HT/FT ostatnie 15"],[val(prof.last20,"WFB"),"WFB ostatnie 20"]])+table(["Data","Drużyny","HT","FT","HT/FT","WFB"],rows.slice().reverse().slice(0,300).map(r=>[r.date,r.home+" – "+r.away,r.half_time||"brak",r.score,r.labels.HTFT===null?"brak":r.labels.HTFT||"nie",r.labels.WFB===null?"brak":r.labels.WFB||"nie"])):"<p>Wybierz klub.</p>";
+}
+async function loadMatches(){
+ const d=leagueData;if(!d||!d.match_files)return;const my=++matchToken;d.matches=[];const yrs=season()?[season()]:Object.keys(d.match_files);
+ if(tab!=="matches"&&tab!=="profiles")return;
+ $("body").textContent="Ładowanie wybranych sezonów…";
+ const rr=[];for(const y of yrs){if(my!==matchToken||d!==leagueData)return;if(d.match_files[y]){const data=await get("triangle_data/"+d.match_files[y]);rr.push(...data.matches);}}
+ if(my!==matchToken||d!==leagueData)return;d.matches=rr;render();
 }
 async function loadLeague(){
  const id=$("league").value,my=++token;leagueData=null;page=0;options($("season"),[["","Wszystkie"]]);
- if(id){const data=await get("triangle_data/"+id+".json");if(my!==token)return;leagueData=data;options($("season"),[["","Wszystkie"],...Object.keys(data.years).sort().reverse().map(y=>[y,y])]);const opts=data.teams.map(t=>[t.id,t.name]);options($("team"),opts);options($("opponent"),[["","Wszyscy"],...opts]);}
+ if(id){const data=await get("triangle_data/"+id+".json");if(my!==token)return;leagueData=data;const years=Object.keys(data.years).sort().reverse();options($("season"),[["","Wszystkie"],...years.map(y=>[y,y])]);if(years.length&&(tab==="matches"||tab==="profiles"))$("season").value=years[0];const opts=data.teams.map(t=>[t.id,t.name]);options($("team"),opts);options($("opponent"),[["","Wszyscy"],...opts]);await loadMatches();}
  render();
 }
 async function start(){
  try{db=await get("triangle_data/index.json");$("status").textContent="Stan bazy: "+db.checked+" · "+db.leagues.length+" lig. Niepełne źródła są oznaczone.";
- $("kpis").innerHTML=cards([[db.counts.total.toLocaleString("pl-PL"),"Mecze"],[db.counts.HTFT.n.toLocaleString("pl-PL"),"Potwierdzone HT"],[db.counts.WFB.n.toLocaleString("pl-PL"),"Znane WFB"],[db.cycles.toLocaleString("pl-PL"),"Zamknięte cykle"]]);
+ $("kpis").innerHTML=cards([[db.counts.total.toLocaleString("pl-PL"),"Mecze"],[db.counts.HTFT.n.toLocaleString("pl-PL"),"Potwierdzone HT"],[db.counts.WFB.n.toLocaleString("pl-PL"),"Znane WFB"],[db.cycles.toLocaleString("pl-PL"),"Zamknięte cykle"],[(db.counts.detailed??0).toLocaleString("pl-PL"),"Mecze ze statystykami"],[(db.counts.goal_sequences??0).toLocaleString("pl-PL"),"Sekwencje bramek"]]);
  options($("country"),[["","Wszystkie kraje"],...[...new Set(db.leagues.map(l=>l.country||"Other"))].sort((a,b)=>cn(a).localeCompare(cn(b),"pl")).map(x=>[x,cn(x)])]);
  options($("matchDay"),[["","Wszystkie 14 dni"],...[...new Set(db.fixtures.map(x=>x.fixture.date))].sort().map(x=>[x,x])]);
  countryChange();const arg=new URLSearchParams(location.search).get("tab");const b=$("tabs").querySelectorAll("button");for(const x of b)if(x.dataset.tab===arg)x.click();
 
  }catch(e){$("status").textContent="Nie udało się odczytać danych: "+e.message;}
 }
-function countryChange(){const ls=db.leagues.filter(l=>l.country===country());options($("league"),[["","Wybierz ligę"],...ls.map(l=>[l.id,l.league.split(" · ").at(-1).replace(/ \[.*\]$/,"")])]);$("league").disabled=!country();loadLeague().catch(e=>{$("status").textContent=e.message;});}
+function countryChange(){const ls=db.leagues.filter(l=>l.country===country());options($("league"),[["","Wybierz ligę"],...ls.map(l=>[l.id,l.league.split(" · ").at(-1)])]);$("league").disabled=!country();loadLeague().catch(e=>{$("status").textContent=e.message;});}
 $("country").addEventListener("change",countryChange);
-$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;page=0;for(const x of $("tabs").querySelectorAll("button"))x.classList.toggle("active",x===b);render();});
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tab=b.dataset.tab;page=0;for(const x of $("tabs").querySelectorAll("button"))x.classList.toggle("active",x===b);if(tab==="matches"||tab==="profiles"){if(leagueData&&!season())$("season").value=Object.keys(leagueData.years).sort().at(-1)||"";loadMatches().catch(e=>{$("status").textContent=e.message;});if(!leagueData)render();}else{matchToken++;if(tab==="scan")$("season").value="";render();}});
 $("league").addEventListener("change",()=>loadLeague().catch(e=>{$("status").textContent="Błąd odczytu ligi: "+e.message;}));
-for(const id of ["kind","search","season","matchDay"])$(id).addEventListener("input",()=>{page=0;render()});
+for(const id of ["kind","search","matchDay"])$(id).addEventListener("input",()=>{page=0;render()});
+$("season").addEventListener("change",()=>{page=0;if(leagueData&&(tab==="matches"||tab==="profiles"))loadMatches().catch(e=>{$("status").textContent=e.message;});else render()});
 for(const id of ["team","opponent","near"])$(id).addEventListener("change",renderTeam);
 start();

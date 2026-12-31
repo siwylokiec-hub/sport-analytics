@@ -78,7 +78,8 @@ def archive(root=ROOT,today=None,dl=None):
         k=b.key(r);o=index.get(k)
         if o:
             if o.get("status")=="FT" and o.get("score")==r["score"]:
-                for f in ("stats_home","stats_away","detail_source"):o.setdefault(f,r[f])
+                for f in ("stats_home","stats_away","detail_source","event_id"):
+                    if not o.get(f):o[f]=r[f]
             continue
         index[k]=r;added+=1
     d["matches"]["nba"]=sorted(index.values(),key=lambda x:x["date"]);d.setdefault("team_stats",{})["nba"]=h.team_stats(d["matches"]["nba"])
@@ -88,14 +89,17 @@ def minutes(s):
     m=re.fullmatch(r"(\d+):(\d{2})",str(s or ""))
     return int(m[1])+int(m[2])/60 if m and int(m[2])<60 else num(s)
 def player_rows(blob,known):
+    return player_rows_many([blob],known)
+def player_rows_many(blobs,known):
+    from itertools import chain
     groups=defaultdict(list);seen=defaultdict(set);bad=set()
-    for r in read_csv(blob):
+    for r in chain.from_iterable(read_csv(blob) for blob in blobs):
         g=gid(r.get("gameId"));game=known.get(g)
         if not game:continue
         if str(r.get("game_date",""))[:10]!=game["date"]:bad.add(g);continue
         team=team_name(r.get("teamTricode"),str(r.get("teamCity",""))+" "+str(r.get("teamName","")),game["date"]);person=r.get("personId");name=r.get("personName");mn=minutes(r.get("minutes"))
-        if team not in (game["home"],game["away"]) or not person or not name:bad.add(g);continue
         if mn is None or mn<=0:continue
+        if team not in (game["home"],game["away"]) or not person or not name:bad.add(g);continue
         if person in seen[g]:bad.add(g);continue
         seen[g].add(person)
         vals={f:num(r.get(src),f=="plus_minus") for f,src in PLAYER_MAP.items()};vals["minutes"]=round(mn,4)
@@ -116,18 +120,21 @@ def players(root=ROOT,today=None,dl=None):
     state=h.load(root/"nba_deep_players_state.json")
     details=h.load(root/"match_details.json").get("matches",{}).get("nba",[])
     known={gid(r.get("event_id")):r for r in details if gid(r.get("event_id")) and r.get("status")=="FT"}
-    for name in [f"regular_season_box_scores_2010_2024_part_{i}.csv" for i in (1,2,3)]+["play_off_box_scores_2010_2024.csv"]:
-        if state.get(name,{}).get("matches") and state[name].get("known_historical")==sum(int(r["date"][:4])<=2024 for r in known.values()):continue
+    batches={"regular_merged_v32":[f"regular_season_box_scores_2010_2024_part_{i}.csv" for i in (1,2,3)],"playoffs_v32":["play_off_box_scores_2010_2024.csv"]}
+    for name,parts in batches.items():
+        historical=sum(int(r["date"][:4])<=2024 for r in known.values())
+        if state.get(name,{}).get("matches") and state[name].get("known_historical")==historical:continue
         try:
-            rr=player_rows(dl.raw(BASE+name,max_bytes=100_000_000),known);per=defaultdict(dict)
+            rr=player_rows_many((dl.raw(BASE+part,max_bytes=100_000_000) for part in parts),known);per=defaultdict(dict)
             for k,v in rr.items():per[b.season_start(b.iso_day(json.loads(k)[0]))][k]=v
             if len(rr)<50:raise ValueError("too few validated games")
             for yr,rs in per.items():
                 path=folder/f"nba-{yr}.json";old=h.load(path);games=old.get("games",{})
                 if old and old.get("columns")!=["player","team",*NBA_FIELDS]:continue
-                for k,v in rs.items():games.setdefault(k,v)
+                for k,v in rs.items():
+                    if len(v)>len(games.get(k,[])):games[k]=v
                 save(path,{**old,"source":old.get("source") or CREDIT,"additional_source":CREDIT,"columns":["player","team",*NBA_FIELDS],"games":games,"checked_at":str(today)})
-            state[name]={"matches":len(rr),"checked":str(today),"known_historical":sum(int(r["date"][:4])<=2024 for r in known.values())};h.save(root/"nba_deep_players_state.json",state)
+            state[name]={"matches":len(rr),"checked":str(today),"known_historical":historical};h.save(root/"nba_deep_players_state.json",state)
             print("Historical NBA player boxes",name,len(rr))
         except Exception as e:print("::warning::NBA historical players",name,str(e)[:150])
     idx=h.load(folder/"index.json");files=idx.setdefault("files",{})

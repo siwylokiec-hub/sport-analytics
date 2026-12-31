@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 ODC="https://github.com/schochastics/football-data"
 OPEN="https://github.com/openfootball/football.json"
 SOUTH="https://github.com/openfootball/south-america"
-CREDITS=[OPEN+" — CC0",SOUTH+" — CC0",ODC+" — David Schoch, Open Data Commons Attribution License 1.0; https://opendatacommons.org/licenses/by/1-0/ — filtered, normalized, aggregated"]
+CREDITS=["https://github.com/datasets/football-datasets — ODC PDDL 1.0; upstream Football-Data.co.uk, data normalized",OPEN+" — CC0",SOUTH+" — CC0",ODC+" — David Schoch, Open Data Commons Attribution License 1.0; https://opendatacommons.org/licenses/by/1-0/ — filtered, normalized, aggregated"]
 GOAL_MAP={
 "eng-premier-league":"en.1","aut-bundesliga":"at.1","ger-bundesliga":"de.1","deu-bundesliga":"de.1","esp-primera-division":"es.1","esp-la-liga":"es.1","ita-serie-a":"it.1","fra-ligue-1":"fr.1","ned-eredivisie":"nl.1","nld-eredivisie":"nl.1","por-primeira-liga":"pt.1","prt-primeira-liga":"pt.1","bel-first-division":"be.1","bel-jupiler-pro-league":"be.1","sco-premiership":"sco.1","sco-premier-league":"sco.1","tur-super-lig":"tr.1","gre-super-league":"gr.1","greece-super-league":"gr.1","sui-super-league":"ch.1","sui-superleague":"ch.1","cze-first-league":"cz.1","pol-ekstraklasa":"pl.1","den-superliga":"dk.1"}
 def cache_write(path,obj):
@@ -32,10 +32,12 @@ def parse_json(blob,code,ss,today,url):
     if not league:return [],[]
     rows=[];fixtures=[]
     obj=json.loads(blob)
-    for m in obj.get("matches",[]):
+    for m in (obj if isinstance(obj,list) else obj.get("matches",[]) if isinstance(obj,dict) else []):
+        if not isinstance(m,dict):continue
         d=day(m.get("date"));h=m.get("team1");a=m.get("team2")
         if not d or d.year<2010 or not isinstance(h,str) or not isinstance(a,str) or not h or not a or clubkey(h)==clubkey(a):continue
         s=m.get("score") or {}
+        if not isinstance(s,dict):continue
         if any(s.get(k) is not None for k in ("et","p","pen","pens")):continue
         status=str(m.get("status","")).lower()
         if any(t in status for t in ("cancel","postpon","abandon","tbd")):continue
@@ -60,23 +62,28 @@ def parse_open_zip(blob,today):
             if p.file_size>8_000_000:continue
             m=re.fullmatch(r"[^/]+/(20\d\d(?:-\d\d)?)/([a-z]+\.\d(?:\.[a-z]+)?)(-full)?\.json",p.filename)
             if not m or int(m[1][:4])<2010 or int(m[1][:4])>today.year:continue
-            rr,ff=parse_json(z.read(p),m[2],m[1][:4],today,OPEN+"/blob/master/"+"/".join(p.filename.split("/")[1:]))
-            rows+=rr;fixtures+=ff
+            try:
+                rr,ff=parse_json(z.read(p),m[2],m[1][:4],today,OPEN+"/blob/master/"+"/".join(p.filename.split("/")[1:]))
+                rows+=rr;fixtures+=ff
+            except (ValueError,TypeError,AttributeError,UnicodeError) as e:print("::warning::Skipped JSON member",p.filename,str(e)[:100])
     return rows,fixtures
 # Native Football.TXT historical formats vary. Only accept explicit date headers
 # and unambiguous score lines, with no cup / playoff / phase guesses.
-SOUTH_CODES={"argentina":"ar","brazil":"br","colombia":"co","ecuador":"ec","paraguay":"py"}
+SOUTH_CODES={"argentina":"ar","brazil":"br","colombia":"co","ecuador":"ec","paraguay":"py","chile":"cl","bolivia":"bo","uruguay":"uy","peru":"pe","venezuela":"ve"}
 SOUTH_FILES={"1-liga","1-primera","1-primera-division","1-primera_division","1-seriea","1-serie-a","1-brasileirao","1-campeonato","1-campeonato-brasileiro","1-categoria-primera-a","1-ligapro","1-serie_a","1-primera-a","1-primeraa","1-liga-profesional","1-primera-division-a","1-nacional"}
 def parse_south_txt(blob,code,ss,today,url):
-    league=league_for(code);rows=[];fixtures=[];d=None;round_=""
+    league=league_for(code);rows=[];fixtures=[];d=None;round_="";year=int(ss)
     if not league:return rows,fixtures
     for raw in blob.decode("utf-8-sig").splitlines():
         line=raw.strip()
         if line.startswith("▪"):round_=line.lstrip("▪ ").strip();d=None;continue
         # e.g. Fri Aug 21 2026 or [Fri Aug 21] (season is calendar).
-        m=re.fullmatch(r"\[?(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?\]?",line)
+        m=re.fullmatch(r"\[?(Mon|Tue|Wed|Thu|Fri|Sat|Sun) ([A-Z][a-z]{2}) (\d{1,2})(?: (\d{4}))?\]?",line)
         if m:
-            try:d=date(int(m[3] or ss),MONTHS[m[1]],int(m[2]))
+            try:
+                if m[4]:year=int(m[4])
+                d=date(year,MONTHS[m[2]],int(m[3]))
+                if d.weekday()!="Mon Tue Wed Thu Fri Sat Sun".split().index(m[1]):d=None
             except (KeyError,ValueError):d=None
             continue
         if not d or d.year!=int(ss) or not line or line.startswith(("#","=")):continue
@@ -99,10 +106,17 @@ def parse_south_zip(blob,today):
     with zipfile.ZipFile(io.BytesIO(blob)) as z:
         for p in z.infolist():
             if p.file_size>2_000_000:continue
-            m=re.fullmatch(r"[^/]+/(argentina|brazil|colombia|ecuador|paraguay)/(20\d\d)/([^/]+)\.txt",p.filename)
-            if not m or int(m[2])<2010 or int(m[2])>today.year or m[3] not in SOUTH_FILES:continue
-            rr,ff=parse_south_txt(z.read(p),SOUTH_CODES[m[1]]+".1",m[2],today,SOUTH+"/blob/master/"+"/".join(p.filename.split("/")[1:]))
-            rows+=rr;fixtures+=ff
+            m=re.fullmatch(r"[^/]+/([a-z]+)/(20\d\d)(?:-\d\d)?_([a-z]{2})([12])\.txt",p.filename)
+            if m and "-" not in Path(p.filename).stem.split("_")[0] and SOUTH_CODES.get(m[1])==m[3] and 2010<=int(m[2])<=today.year:
+                code=m[3]+"."+m[4];ss=m[2]
+            else:
+                m=re.fullmatch(r"[^/]+/([a-z]+)/(20\d\d)/([^/]+)\.txt",p.filename)
+                if not m or m[1] not in SOUTH_CODES or int(m[2])<2010 or int(m[2])>today.year or m[3] not in SOUTH_FILES:continue
+                code=SOUTH_CODES[m[1]]+".1";ss=m[2]
+            try:
+                rr,ff=parse_south_txt(z.read(p),code,ss,today,SOUTH+"/blob/master/"+"/".join(p.filename.split("/")[1:]))
+                rows+=rr;fixtures+=ff
+            except (ValueError,TypeError,UnicodeError) as e:print("::warning::Skipped TXT member",p.filename,str(e)[:100])
     return rows,fixtures
 def parse_goal_csv(blob,league,today,source):
     groups=defaultdict(list)
@@ -167,10 +181,39 @@ def git_archive(today):
                     try:goals+=parse_goal_csv(git("show","HEAD:"+f),league_for(code),today,ODC+"/blob/master/"+f+" · ODC-BY")
                     except Exception as e:warnings.append(f+": "+str(e)[:100])
     return rows,goals,warnings
+STATS_REPO="https://github.com/datasets/football-datasets"
+STATS_LEAGUES={"premier-league":"en.1","bundesliga":"de.1","la-liga":"es.1","serie-a":"it.1","ligue-1":"fr.1"}
+STAT_FIELDS={"S":"shots","ST":"accurate_shots","F":"foul_events","C":"corners","Y":"yellow_cards","R":"red_cards"}
+def parse_stats_csv(blob,code,ss,today,url):
+    try:txt=blob.decode("utf-8-sig")
+    except UnicodeDecodeError:txt=blob.decode("latin-1")
+    out=[]
+    def i(v,limit=100):
+        return int(v) if isinstance(v,str) and v.isdigit() and int(v)<=limit else None
+    for v in csv.DictReader(io.StringIO(txt)):
+        d=day(v.get("Date"));h=v.get("HomeTeam");a=v.get("AwayTeam")
+        if not d or not 2010<=d.year or d>=today or not h or not a:continue
+        ft=tuple(i(v.get(k),50) for k in ("FTHG","FTAG"))
+        if None in ft or v.get("FTR")!=("H" if ft[0]>ft[1] else "A" if ft[0]<ft[1] else "D"):continue
+        ht=tuple(i(v.get(k),50) for k in ("HTHG","HTAG"))
+        stats=[{n:x for k,n in STAT_FIELDS.items() if (x:=i(v.get(side+k))) is not None} for side in ("H","A")]
+        for stat in stats:
+            if "shots" in stat and stat.get("accurate_shots",0)>stat["shots"]:stat.pop("accurate_shots",None)
+        r=make(d,league_for(code),ss,h,a,ft,ht if None not in ht else None,url,stats_home=stats[0],stats_away=stats[1],referee=v.get("Referee") or "",detail_source=url,date_basis="league-local")
+        if r:out.append(r)
+    return out
+def parse_stats_zip(blob,today):
+    rows=[]
+    with zipfile.ZipFile(io.BytesIO(blob)) as z:
+        for p in z.infolist():
+            m=re.fullmatch(r"[^/]+/datasets/([^/]+)/season-(\d{2})(\d{2})\.csv",p.filename)
+            if not m or m[1] not in STATS_LEAGUES or not 10<=int(m[2])<=today.year%100 or p.file_size>2_000_000:continue
+            rows.extend(parse_stats_csv(z.read(p),STATS_LEAGUES[m[1]],"20"+m[2],today,STATS_REPO+"/blob/main/"+"/".join(p.filename.split("/")[1:])))
+    return rows,[]
 def refresh(root=ROOT,today=None,dl=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date();dl=dl or Downloader()
     folder=root/"football_deep";folder.mkdir(exist_ok=True)
-    for name,url,parser,min_rows in (("openfootball","https://codeload.github.com/openfootball/football.json/zip/refs/heads/master",parse_open_zip,1000),("south","https://codeload.github.com/openfootball/south-america/zip/refs/heads/master",parse_south_zip,20)):
+    for name,url,parser,min_rows in (("openfootball","https://codeload.github.com/openfootball/football.json/zip/refs/heads/master",parse_open_zip,1000),("south","https://codeload.github.com/openfootball/south-america/zip/refs/heads/master",parse_south_zip,20),("pddl-stats","https://codeload.github.com/datasets/football-datasets/zip/refs/heads/main",parse_stats_zip,1000)):
         path=folder/(name+".json.gz");old=cache_read(path)
         try:
             if old.get("checked")==str(today):continue

@@ -303,6 +303,8 @@ def inject(html, page):
     if page in ("match_center.html", "leagues.html", "daily_picks.html"):
         html = html.replace("<script>", '<script src="./sport_context.js"></script>\n<script>', 1)
 
+    if page in ("football.html","football_archive.html","football_coverage.html","trends.html","leagues.html","match_center.html","lamaki.html","lamaki_dnia.html"):
+        html=html.replace("</header>",'</header><div class="sport-links" style="margin:12px"><a href="./triangles.html?tab=matches">⚽ Pełne archiwum piłkarskie od 2010</a><a href="./triangles.html?tab=coverage">Kompletność źródeł i statystyk</a><a href="./triangles.html?tab=scan">Terminarz 14 dni</a></div>',1)
     if page not in ("triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     return html
@@ -387,7 +389,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.1: pakiet gotowy.")
+    print("Sport Analytics 3.2: pakiet gotowy.")
 
 
 if __name__ == "__main__":

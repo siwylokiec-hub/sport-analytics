@@ -79,6 +79,13 @@ def refresh(root,today,dl=None):
     if old:save(path,old)
     return old
 def identity(r):return (r["league"],r["season"],r["date"],r["home_id"],r["away_id"])
+def merge_stats(rows,field):
+    keys={k for r in rows for k in (r.get(field) or {})}
+    out={}
+    for k in keys:
+        v=[r[field][k] for r in rows if k in (r.get(field) or {}) and r[field][k] is not None]
+        if v and all(x==v[0] for x in v):out[k]=v[0]
+    return out
 def unique(rows):
     groups=defaultdict(list)
     for r in rows:groups[identity(r)].append(r)
@@ -90,6 +97,7 @@ def unique(rows):
         for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
             vals=[r[f] for r in group if r.get(f)]
             if vals and all(v==vals[0] for v in vals):row[f]=vals[0]
+        for f in ("stats_home","stats_away"):row[f]=merge_stats(group,f)
         out.append(row)
     return out
 def collect(root,output,today):
@@ -119,9 +127,11 @@ def collect(root,output,today):
         all_sources.append((name,p.get("rows",[])))
         if p.get("goals"):all_sources.append((name+"-goals",p["goals"]))
         source_status[name]={"checked":p.get("checked"),"rows":len(p.get("rows",[])),"goal_records":len(p.get("goals",[])),"fixtures":len(p.get("fixtures",[]))}
-        new_fixtures.extend(p.get("fixtures",[]))
+        if p.get("checked")==str(today):new_fixtures.extend(p.get("fixtures",[]))
     for src,rr in all_sources:
-        for r in rr:groups[(r["league"],r["season"])][src].append(r)
+        for r0 in rr:
+            r=dict(r0,home_id=clubkey(r0["home"]),away_id=clubkey(r0["away"]))
+            if r["home_id"]!=r["away_id"]:groups[(r["league"],r["season"])][src].append(r)
     result=[]
     for group,sources in groups.items():
         # A goal-only file excludes 0–0s and cannot define the denominator.
@@ -136,10 +146,11 @@ def collect(root,output,today):
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
             r["half_time"]=next(iter(hts)) if len(hts)==1 else ""
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source"):
                 vals=[x[f] for x in [r]+exact if x.get(f)]
                 if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
                 elif vals:r.pop(f,None)
+            for f in ("stats_home","stats_away"):r[f]=merge_stats([r]+exact,f)
             if r.get("goal_events") and r.get("goals_complete"):
                 r["detail_source"]=next((x.get("source") for x in exact if x.get("goal_events")==r["goal_events"]),r.get("detail_source") or r["source"])
             result.append(r)

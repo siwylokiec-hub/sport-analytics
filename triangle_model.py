@@ -84,10 +84,10 @@ def cycles_and_graph(rows):
             if e:graph[(r["league"],r["season"])][e[0]][e[1]].append(r)
     return cycles,graph
 def rates(rows):
-    result={"total":len(rows),"goals":sum(sum(pair(r["score"]) or (0,0)) for r in rows),"both_score":sum(bool(a and b) for r in rows if (p:=pair(r["score"])) for a,b in [p]),"complete_matches":sum(not r.get("partial_goal_only") for r in rows)}
+    result={"detailed":sum(bool(r.get("stats_home") and r.get("stats_away") and any(k in r["stats_home"] and k in r["stats_away"] for k in ("shots","corners","foul_events","yellow_cards","xg"))) for r in rows),"goal_sequences":sum(bool(r.get("goals_complete") or r.get("scorer_list")) for r in rows),"total":len(rows),"goals":sum(sum(pair(r["score"]) or (0,0)) for r in rows),"both_score":sum(bool(a and b) for r in rows if (p:=pair(r["score"])) for a,b in [p]),"complete_matches":sum(not r.get("partial_goal_only") for r in rows)}
     for t in TARGETS:
         values=[r["labels"][t] for r in rows if r["labels"][t] is not None]
-        result[t]={"n":len(values),"hits":sum(bool(v) for v in values),"1/2":values.count("1/2"),"2/1":values.count("2/1")}
+        result[t]={"coverage":len(values)/len(rows) if rows else 0,"n":len(values),"hits":sum(bool(v) for v in values),"1/2":values.count("1/2"),"2/1":values.count("2/1")}
     return result
 def sample_rate(rs,t,base):
     vals=[r["labels"][t] for r in rs if r["labels"][t] is not None]
@@ -120,7 +120,7 @@ def model_features(rows,fixtures):
         vals=[home,away]+[sample_rate(s,t,base)[0] for s in series]+[float(pth)]
         # Feature rates centered on league base; missing rates equal baseline.
         x=[v-base for v in vals[:-1]]+[vals[-1]]
-        return {"x":x,"base":base,"n":n,"form":[hn,an],"triangle":pth}
+        return {"x":x,"base":base,"n":n,"form":[hn,an],"triangle":pth,"league":league}
     def ingest(r):
         if r.get("season_known") is False or r.get("partial_goal_only"):return
         league=r["league"];h,a=r["home_id"],r["away_id"];d=date.fromisoformat(r["date"])
@@ -229,7 +229,7 @@ def build(root,output,today=None):
         p["models"]=models
     archive=journal(root,preds,rows,today)
     report_path=root/"triangle_backtests.json"; report_history=read(report_path)
-    report_history.setdefault(str(today)+" · 3.1",reports);save(report_path,report_history)
+    report_history.setdefault(str(today)+" · 3.2",reports);save(report_path,report_history)
     folder=output/"triangle_data";folder.mkdir()
     leagues=defaultdict(list);cl=defaultdict(list)
     for r in rows:leagues[r["league"]].append(r)
@@ -250,7 +250,10 @@ def build(root,output,today=None):
             totals.update(wins=sum(a>b for a,b in ss),draws=sum(a==b for a,b in ss),losses=sum(a<b for a,b in ss),goals_for=sum(a for a,b in ss),goals_against=sum(b for a,b in ss))
             return totals
         prof=[{"id":team,"name":next(r["home"] if r["home_id"]==team else r["away"] for r in reversed(g)),"all":team_rates(team,g),"last15":team_rates(team,g[-15:]),"last20":team_rates(team,g[-20:])} for team,g in teams.items()]
-        save(folder/(key+".json"),{"league":league,"teams":sorted(prof,key=lambda x:x["name"]),"cycles":cl[league],"years":{k:rates(v) for k,v in years.items()},"months":{k:rates(v) for k,v in months.items()},"referees":{k:rates(v) for k,v in refs.items()},"rounds":{k:rates(v) for k,v in rounds.items()},"matches":[{**compact(r),"home_id":r["home_id"],"away_id":r["away_id"],"season":r["season"]} for r in rr]})
+        save(folder/(key+".json"),{"league":league,"teams":sorted(prof,key=lambda x:x["name"]),"cycles":cl[league],"years":{k:rates(v) for k,v in years.items()},"months":{k:rates(v) for k,v in months.items()},"referees":{k:rates(v) for k,v in refs.items()},"rounds":{k:rates(v) for k,v in rounds.items()},"match_files":{yr:key+"-"+hashlib.sha256(yr.encode()).hexdigest()[:10]+".json" for yr in years}})
+        for yr,rs in years.items():
+            save(folder/(key+"-"+hashlib.sha256(yr.encode()).hexdigest()[:10]+".json"),{"matches":[{**compact(r),"home_id":r["home_id"],"away_id":r["away_id"],"season":r["season"]} for r in rs]})
+        # league metadata stays small; results are loaded on demand
         index.append({"league":league,"country":country_for(league),"id":key,"first":rr[0]["date"] if rr else None,"last":rr[-1]["date"] if rr else None,"counts":rates(rr),"cycles":len(cl[league]),"fixtures":sum(f["league"]==league for f in fixtures)})
     save(folder/"index.json",{"checked":str(today),"counts":rates(rows),"leagues":index,"cycles":len(cycles),"source_status":sources,"credits":CREDITS+DEEP_CREDITS,"reports":reports,"report_history":report_history,"fixtures":preds,"journal":archive})
     from sports_coverage import build as coverage_build

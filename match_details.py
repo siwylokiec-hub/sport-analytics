@@ -60,7 +60,7 @@ def detail(r):
                 row["stats_home"]={"first_half_goals":a,"second_half_goals":score[0]-a}
                 row["stats_away"]={"first_half_goals":c,"second_half_goals":score[1]-c}
         except (ValueError,TypeError,AttributeError):pass
-    if sport in ("nba","nhl"):
+    if sport in ("nba","nhl","football"):
         for side in ("home","away"):
             if isinstance(r.get("stats_"+side),dict):row["stats_"+side].update(r["stats_"+side])
         if r.get("detail_source"):row["detail_source"]=r["detail_source"]

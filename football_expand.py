@@ -71,6 +71,10 @@ ALIASES = {
     "athletic bilbao":"athletic club","inter milan":"inter","internazionale":"inter",
     "juventus":"juventus","ac milan":"milan","as roma":"roma",
 }
+# Existing manually verified aliases are safe across these recognized club labels.
+for canonical,variants in fr.ALIASES.items():
+    k=ALIASES.get(fr.norm(canonical),fr.norm(canonical))
+    for variant in variants:ALIASES.setdefault(fr.norm(variant),k)
 def clubkey(name):
     k=fr.norm(name)
     return ALIASES.get(k,k)

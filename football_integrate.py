@@ -1,0 +1,81 @@
+"""Feed validated recent results & fixtures into legacy views without duplicating worldwide archive."""
+from datetime import datetime,timedelta
+from zoneinfo import ZoneInfo
+from pathlib import Path
+from collections import defaultdict
+from football_deep import caches
+from football_expand import clubkey
+from triangle_sources import merge_stats
+from htft_data import pair,valid_ht
+import history_stats as h
+import update_stats as b
+ROOT=Path(__file__).resolve().parent
+def k(r):return (r["league"],r["date"],clubkey(r["home"]),clubkey(r["away"]))
+def merge(existing,incoming):
+    old=defaultdict(list);new=defaultdict(list);names=defaultdict(set)
+    for r in existing:
+        if all(r.get(x) for x in ("league","date","home","away")):
+            old[k(r)].append(r)
+            for x in ("home","away"):names[(r["league"],clubkey(r[x]))].add(r[x])
+    for r in incoming:new[k(r)].append(r)
+    added=0
+    for ix,rr in new.items():
+        scores={r["score"] for r in rr if r.get("status")=="FT"}
+        if len(scores)>1:continue
+        original=old.get(ix,[])
+        confirmed=[r for r in original if r.get("status")=="FT"]
+        if any(r.get("status")=="CONFLICT" for r in original) or (confirmed and scores and any(r["score"] not in scores for r in confirmed)):continue
+        if original:
+            if len(original)!=1:continue
+            base=original[0]
+            if base.get("status")=="FT" and scores:
+                same=[r for r in rr if r.get("score")==base["score"]]
+                if not same:continue
+                both=[base,*same];ht={r.get("half_time") for r in both if r.get("half_time")}
+                if len(ht)==1:base["half_time"]=next(iter(ht))
+                for f in ("stats_home","stats_away"):
+                    v=merge_stats(both,f)
+                    if v:base[f]=v
+                if any(r.get("stats_home") or r.get("stats_away") for r in same):base["detail_source"]=next((r.get("detail_source") or r.get("source") for r in same),base.get("source"))
+            elif base.get("status")=="NS" and scores:
+                r=next(r for r in rr if r.get("status")=="FT");base.update({x:v for x,v in r.items() if x not in ("home","away")})
+            continue
+        r=dict(next((r for r in rr if r.get("status")=="FT"),rr[0]))
+        if scores:
+            same=[x for x in rr if x.get("score")==r["score"]]
+            ht={x.get("half_time") for x in same if x.get("half_time")}
+            r["half_time"]=next(iter(ht)) if len(ht)==1 else ""
+            for f in ("stats_home","stats_away"):
+                r[f]=merge_stats(same,f)
+            detailed=next((x for x in same if x.get("stats_home") or x.get("stats_away")),None)
+            if detailed:r["detail_source"]=detailed.get("detail_source") or detailed.get("source")
+        for side in ("home","away"):
+            labels=names.get((r["league"],clubkey(r[side])),set())
+            if len(labels)==1:r[side]=next(iter(labels))
+        existing.append(r);added+=1
+    return added
+def run(root=ROOT,today=None):
+    today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
+    hp=root/"history.json";dp=root/"data.json";hist=h.load(hp);data=h.load(dp)
+    records=[];recent=[];fixtures=[]
+    for name,p in caches(root):
+        if not name.startswith(("openfootball","south","pddl-stats")):continue
+        for r in p.get("rows",[]):
+            d=b.iso_day(r["date"])
+            if not today-timedelta(days=365*3)<=d<today:continue
+            ft=pair(r["score"]);ht=pair(r.get("half_time"))
+            if not ft:continue
+            x=b.record("football",d,r["home"],r["away"],r["score"],"FT",r["source"],"ODC PDDL 1.0; Football-Data.co.uk" if name.startswith("pddl") else "CC0",league=r["league"],half_time=r.get("half_time") if valid_ht(ht,ft) else "",stats_home=r.get("stats_home") or {},stats_away=r.get("stats_away") or {},detail_source=r.get("detail_source") or r["source"],date_basis="league-local")
+            records.append(x)
+            if d>=today-timedelta(days=90):recent.append(dict(x))
+        # Never publish outdated fixtures from a stale cache.
+        if p.get("checked")!=str(today):continue
+        for r in p.get("fixtures",[]):
+            if today<=b.iso_day(r["date"])<today+timedelta(days=14):
+                fixtures.append(b.record("football",r["date"],r["home"],r["away"],"","NS",r["source"],"CC0",league=r["league"],round=r.get("round",""),time=r.get("time",""),date_basis="league-local"))
+    old=hist.setdefault("matches",{}).setdefault("football",[])
+    added=merge(old,records);hist["matches"]["football"]=sorted(old,key=lambda r:r["date"])
+    hist.setdefault("team_stats",{})["football"]=h.team_stats(old)
+    current=data.setdefault("football",[]);n=merge(current,recent+fixtures);data["football"]=sorted(current,key=lambda r:r["date"])
+    h.save(hp,hist);h.save(dp,data);print("Deep football integrated",added,"history",n,"current",len(fixtures),"available fixtures")
+if __name__=="__main__":run()
