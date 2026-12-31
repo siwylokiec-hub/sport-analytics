@@ -3,9 +3,9 @@
   "date": "2026-12-31",
   "leagues": {
     "Premier League": {
-      "total": 2402,
-      "current": 180,
-      "ht": 2319,
+      "total": 2698,
+      "current": 258,
+      "ht": 2616,
       "minutes": 1100,
       "last_result": "2026-12-30",
       "fixtures": 20,
@@ -3415,10 +3415,10 @@
       "table_state": "ok"
     },
     "Bundesliga": {
-      "total": 2260,
-      "current": 126,
-      "ht": 2240,
-      "minutes": 1850,
+      "total": 2767,
+      "current": 193,
+      "ht": 2746,
+      "minutes": 1851,
       "last_result": "2026-12-20",
       "fixtures": 18,
       "standings": [],
@@ -3429,11 +3429,11 @@
       "table_state": "unavailable"
     },
     "La Liga": {
-      "total": 2430,
-      "current": 170,
-      "ht": 2184,
-      "minutes": 276,
-      "last_result": "2026-12-20",
+      "total": 3125,
+      "current": 312,
+      "ht": 2941,
+      "minutes": 680,
+      "last_result": "2026-12-21",
       "fixtures": 20,
       "standings": [],
       "table_checked": null,
@@ -3443,10 +3443,10 @@
       "table_state": "unavailable"
     },
     "Serie A": {
-      "total": 2404,
-      "current": 160,
-      "ht": 2168,
-      "minutes": 243,
+      "total": 2802,
+      "current": 233,
+      "ht": 2684,
+      "minutes": 690,
       "last_result": "2026-12-20",
       "fixtures": 30,
       "standings": [
@@ -3718,10 +3718,10 @@
       "table_state": "ok"
     },
     "Ligue 1": {
-      "total": 2088,
-      "current": 126,
-      "ht": 1875,
-      "minutes": 92,
+      "total": 2448,
+      "current": 195,
+      "ht": 2328,
+      "minutes": 592,
       "last_result": "2026-12-13",
       "fixtures": 9,
       "standings": [],
@@ -3734,8 +3734,8 @@
     "Eredivisie": {
       "total": 1895,
       "current": 151,
-      "ht": 1808,
-      "minutes": 293,
+      "ht": 1815,
+      "minutes": 464,
       "last_result": "2026-12-20",
       "fixtures": 9,
       "standings": [
@@ -4788,8 +4788,8 @@
     "Primeira Liga": {
       "total": 1952,
       "current": 141,
-      "ht": 1755,
-      "minutes": 123,
+      "ht": 1758,
+      "minutes": 227,
       "last_result": "2026-12-27",
       "fixtures": 9,
       "standings": [
@@ -8799,10 +8799,10 @@
       "table_state": "ok"
     },
     "2. Bundesliga": {
-      "total": 2184,
+      "total": 2187,
       "current": 144,
-      "ht": 2181,
-      "minutes": 1983,
+      "ht": 2184,
+      "minutes": 1990,
       "last_result": "2026-12-20",
       "fixtures": 0,
       "standings": [],
@@ -9114,10 +9114,10 @@
       "table_state": "ok"
     },
     "Serie B": {
-      "total": 1609,
+      "total": 1613,
       "current": 0,
-      "ht": 1512,
-      "minutes": 501,
+      "ht": 1521,
+      "minutes": 556,
       "last_result": null,
       "fixtures": 0,
       "standings": [
@@ -9389,10 +9389,10 @@
       "table_state": "ok"
     },
     "Ligue 2": {
-      "total": 1300,
+      "total": 1308,
       "current": 0,
-      "ht": 1234,
-      "minutes": 451,
+      "ht": 1244,
+      "minutes": 482,
       "last_result": null,
       "fixtures": 0,
       "standings": [
@@ -9638,9 +9638,9 @@
       "table_state": "ok"
     },
     "Austrian Bundesliga": {
-      "total": 507,
+      "total": 529,
       "current": 0,
-      "ht": 479,
+      "ht": 505,
       "minutes": 24,
       "last_result": null,
       "fixtures": 0,

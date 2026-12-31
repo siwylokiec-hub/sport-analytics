@@ -18,5 +18,15 @@
     "matches": 1085,
     "checked": "2026-12-30",
     "known_historical": 17977
+  },
+  "regular_merged_v32": {
+    "matches": 15788,
+    "checked": "2026-12-31",
+    "known_historical": 17977
+  },
+  "playoffs_v32": {
+    "matches": 1085,
+    "checked": "2026-12-31",
+    "known_historical": 17977
   }
 }
