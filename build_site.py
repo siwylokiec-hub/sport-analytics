@@ -21,6 +21,7 @@ SPORT_PAGES = {page: sport for sport, (main, archive, _, _) in SPORTS.items()
 PROFILE_PAGES = {main for sport, (main, _, _, _) in SPORTS.items() if sport != "tennis"}
 
 PAGES = [
+    ("matches_home.html", "index.html", "Mecze"),
     ("sports_coverage.html", "sports_coverage.html", "🏀🏒 Baza NBA / NHL"),
     ("triangles.html", "triangles.html", "🔺 Trójkąty"),
     ("trends.html", "trends.html", "📈 Laboratorium statystyk"),
@@ -37,6 +38,8 @@ PAGES = [
 ]
 
 ASSETS = [
+    "match_calendar.js",
+    "match_calendar.css",
     "triangles.js",
     "country_filter.js",
     "trends.js",
@@ -157,11 +160,11 @@ def navigation(current):
         elif (sport and sport == current_sport) or parent_active: attr += ' aria-current="true"'
         if sport: attr += f' data-sport-nav="{sport}"'
         return f'<a href="./{url}"{attr}>{label}</a>'
-    primary = "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
+    primary = item("index.html","📅 Mecze",section=True) + "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
     primary += item("volleyball.html","🏐 Siatkówka",section=True)
     primary += item("daily_picks.html","🎯 Typy dnia",section=True)
     primary += item("lamaki_dnia.html","🔄 Łamaki",section=True,parent_active=current in HTFT_PAGES)
-    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"daily_picks.html","volleyball.html"})
+    tools = "".join(item(url, label) for _, url, label in PAGES if url not in HTFT_PAGES|{"index.html","daily_picks.html","volleyball.html"})
     return ('<nav class="unified-nav" aria-label="Menu główne">'
             '<div class="sports-nav">' + primary + '</div>'
             '<div class="tools-nav">' + tools + '</div></nav>')
@@ -216,12 +219,12 @@ def sport_profile(template, sport):
 
 
 def home_redirect():
-    return REDIRECT.replace('./index.html', './football.html').replace(
+    return REDIRECT.replace(
         '</head>', """<script>
 const targets = {football:'football.html',nba:'nba.html',nhl:'nhl.html',dart:'dart.html',tennis:'tennis.html'};
 const sport = new URLSearchParams(location.search).get('sport');
 if (Object.hasOwn(targets,sport)) location.replace('./'+targets[sport]);
-else location.replace('./football.html');
+else location.replace('./index.html');
 </script>
 </head>""", 1)
 
@@ -305,7 +308,7 @@ def inject(html, page):
 
     if page in ("football.html","football_archive.html","football_coverage.html","trends.html","leagues.html","match_center.html","lamaki.html","lamaki_dnia.html"):
         html=html.replace("</header>",'</header><div class="sport-links" style="margin:12px"><a href="./triangles.html?tab=matches">⚽ Pełne archiwum piłkarskie od 2010</a><a href="./triangles.html?tab=coverage">Kompletność źródeł i statystyk</a><a href="./triangles.html?tab=scan">Terminarz 14 dni</a></div>',1)
-    if page not in ("triangles.html","sports_coverage.html"):
+    if page not in ("index.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     return html
 
@@ -364,6 +367,8 @@ def build(root=ROOT):
     build_forecasts(output,root)
     from triangle_model import build as build_triangles
     build_triangles(root,output)
+    from match_calendar import calendar_build
+    calendar_build(root,output)
 
     if (root / "player_logs").is_dir():
         shutil.copytree(root / "player_logs", output / "player_logs")
@@ -383,13 +388,12 @@ def build(root=ROOT):
         (output / main).write_text(inject(sport_profile(template, sport), main), encoding="utf-8")
         (output / archive).write_text(inject(sport_archive(archive_template, sport), archive), encoding="utf-8")
         print("Gotowe profile i archiwum:", sport)
-    (output / "index.html").write_text(home_redirect(), encoding="utf-8")
     (output / "profiles.html").write_text(home_redirect(), encoding="utf-8")
     (output / "analysis.html").write_text(REDIRECT.replace("./index.html", "./match_center.html"), encoding="utf-8")
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.2: pakiet gotowy.")
+    print("Sport Analytics 3.3: pakiet gotowy.")
 
 
 if __name__ == "__main__":

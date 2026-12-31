@@ -47,4 +47,36 @@ class V32Tests(unittest.TestCase):
         game=dict(date="2023-10-10",league="NHL",home="Boston Bruins",away="Toronto Maple Leafs",score="3:1")
         rs=[dict(game_id=2023020001,game_date="2023-10-10",team_abbrev="BOS" if j<10 else "TOR",player_name=f"P{j}",player_id=j+1,position="C",toi="12:30",shots_on_goal=2,faceoff_winning_pctg=.5) for j in range(20)]
         self.assertEqual(len(player_boxes(parquet(rs),{"2023020001":game})),1)
+class Calendar33Tests(unittest.TestCase):
+    def test_calendar_date_accuracy_and_past_future(self):
+        from match_calendar import calendar_build,save,load,league_id
+        from pathlib import Path
+        from tempfile import TemporaryDirectory
+        with TemporaryDirectory() as tmp:
+            root=Path(tmp);out=root/"_site"
+            liga="Premier League";l="example"
+            save(out/"triangle_data/index.json",{"leagues":[{"id":l,"league":liga,"country":"England"}],"fixtures":[{"fixture":{"date":"2027-01-02","league":liga,"home":"A","away":"C","status":"NS"},"models":{"HTFT":{"probability":0.07}}}]})
+            save(out/f"triangle_data/{l}.json",{"match_files":{"2010":"s.json"}})
+            save(out/"triangle_data/s.json",{"matches":[{"date":"2010-09-10","home":"A","away":"B","score":"2:1","half_time":"0:1","stats_home":{"corners":4}}]})
+            save(root/"match_details.json",{"matches":{"football":[{"date":"2010-09-10","league":liga,"home":"A","away":"B","score":"2:1","status":"FT","stats_home":{"shots":10}}],"nba":[{"date":"2026-12-30","league":"NBA","home":"X","away":"Y","score":"100:90","status":"FT"}]}})
+            save(root/"archive_extra.json",{"matches":{"tennis":[{"date":"2026-12-31","league":"ATP","home":"X","away":"Y","score":"6-2 6-4","status":"FT","date_basis":"tournament start, not exact match date"}]}})
+            idx=calendar_build(root,out,date(2026,12,31))
+            self.assertEqual(idx["first"],"2010-09-10");self.assertEqual(idx["last"],"2027-01-02")
+            self.assertEqual(idx["counts"],{"football":2,"nba":1});self.assertEqual(idx["undated"]["tennis"],1)
+            r=load(out/"calendar_data/2010-09.json")[0]
+            self.assertEqual(r[6],"2010");self.assertEqual(r[-1]["stats_home"]["shots"],10);self.assertTrue(r[-1]["triangle"])
+            f=load(out/"calendar_data/2027-01.json")[0]
+            self.assertEqual(f[5],"NS");self.assertEqual(f[-1]["analysis"]["models"]["HTFT"]["probability"],0.07)
+            self.assertTrue((out/"calendar_data/history"/(league_id("nba","NBA")+".json")).is_file())
+    def test_calendar_score_conflict_and_stale_fixture(self):
+        from match_calendar import entry,merged
+        a={"date":"2026-12-30","league":"NBA","home":"X","away":"Y","score":"100:90","status":"FT"}
+        x=entry("nba",a,"2026-12-31");y=entry("nba",dict(a,score="101:90"),"2026-12-31")
+        self.assertEqual(merged(x,y)[5],"CONFLICT")
+        f=entry("nba",dict(a,status="NS",score=""),"2026-12-31")
+        self.assertEqual(f[5],"UNKNOWN");self.assertEqual(merged(x,f)[5],"FT")
+    def test_calendar_navigation_first(self):
+        from build_site import navigation,PAGES
+        self.assertEqual(PAGES[0][1],"index.html")
+        self.assertLess(navigation("index.html").index("Mecze"),navigation("index.html").index("Piłka nożna"))
 if __name__=="__main__":unittest.main()
