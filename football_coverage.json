@@ -1359,8 +1359,8 @@
       "table_state": "ok"
     },
     "Championship": {
-      "total": 3511,
-      "current": 299,
+      "total": 3512,
+      "current": 300,
       "ht": 3147,
       "minutes": 1077,
       "last_result": "2027-01-01",
@@ -1499,15 +1499,15 @@
         {
           "position": 11,
           "team": "Sheffield United",
-          "played": 24,
+          "played": 25,
           "wins": 9,
           "draws": 9,
-          "losses": 6,
-          "goals_for": 36,
-          "goals_against": 28,
+          "losses": 7,
+          "goals_for": 38,
+          "goals_against": 32,
           "points": 36,
-          "goals_avg": 1.5,
-          "against_avg": 1.17
+          "goals_avg": 1.52,
+          "against_avg": 1.28
         },
         {
           "position": 12,
@@ -1602,6 +1602,19 @@
         },
         {
           "position": 19,
+          "team": "Burnley",
+          "played": 25,
+          "wins": 4,
+          "draws": 11,
+          "losses": 10,
+          "goals_for": 36,
+          "goals_against": 47,
+          "points": 23,
+          "goals_avg": 1.44,
+          "against_avg": 1.88
+        },
+        {
+          "position": 20,
           "team": "Watford",
           "played": 25,
           "wins": 5,
@@ -1614,7 +1627,7 @@
           "against_avg": 1.72
         },
         {
-          "position": 20,
+          "position": 21,
           "team": "Derby County",
           "played": 25,
           "wins": 4,
@@ -1627,7 +1640,7 @@
           "against_avg": 1.64
         },
         {
-          "position": 21,
+          "position": 22,
           "team": "Lincoln City",
           "played": 25,
           "wins": 5,
@@ -1638,19 +1651,6 @@
           "points": 22,
           "goals_avg": 0.88,
           "against_avg": 1.64
-        },
-        {
-          "position": 22,
-          "team": "Burnley",
-          "played": 24,
-          "wins": 3,
-          "draws": 11,
-          "losses": 10,
-          "goals_for": 32,
-          "goals_against": 45,
-          "points": 20,
-          "goals_avg": 1.33,
-          "against_avg": 1.88
         },
         {
           "position": 23,
@@ -2034,6 +2034,12 @@
           "home": "Burnley",
           "away": "Preston North End",
           "score": "1:1",
+          "date": null
+        },
+        {
+          "home": "Burnley",
+          "away": "Sheffield United",
+          "score": "4:2",
           "date": null
         },
         {

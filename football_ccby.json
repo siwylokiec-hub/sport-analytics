@@ -374468,6 +374468,7 @@
       "half_time": "0:0"
     }
   ],
+  "checked": "2027-01-01",
   "source": "https://raw.githubusercontent.com/ddevetak/football-results-dataset/main/football_results.csv",
   "attribution": "Football Charts / Damir Devetak — https://github.com/ddevetak/football-results-dataset — CC BY 4.0",
   "license_url": "https://creativecommons.org/licenses/by/4.0/"
