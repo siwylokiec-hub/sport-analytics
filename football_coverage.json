@@ -1,11 +1,11 @@
 {
   "season": "2026-27",
-  "date": "2026-12-31",
+  "date": "2027-01-01",
   "leagues": {
     "Premier League": {
-      "total": 2700,
+      "total": 2691,
       "current": 258,
-      "ht": 2618,
+      "ht": 2609,
       "minutes": 1136,
       "last_result": "2026-12-30",
       "fixtures": 20,
@@ -271,7 +271,7 @@
           "against_avg": 2.17
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
       "undated_results": [
         {
@@ -1355,13 +1355,13 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "Championship": {
-      "total": 3512,
+      "total": 3500,
       "current": 288,
-      "ht": 3159,
+      "ht": 3147,
       "minutes": 1077,
       "last_result": "2026-12-29",
       "fixtures": 12,
@@ -1679,7 +1679,7 @@
           "against_avg": 1.62
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
       "undated_results": [
         {
@@ -3411,7 +3411,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "Bundesliga": {
@@ -3711,7 +3711,7 @@
           "against_avg": 1.88
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_A",
       "undated_results": [],
       "grid_checked": null,
@@ -3974,7 +3974,7 @@
           "against_avg": 2.65
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Eredivisie",
       "undated_results": [
         {
@@ -4782,7 +4782,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "Primeira Liga": {
@@ -5028,16 +5028,16 @@
           "against_avg": 1.8
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Primeira_Liga",
       "undated_results": [],
       "grid_checked": null,
       "table_state": "ok"
     },
     "League One": {
-      "total": 2156,
+      "total": 2145,
       "current": 0,
-      "ht": 2013,
+      "ht": 2004,
       "minutes": 659,
       "last_result": null,
       "fixtures": 0,
@@ -5355,7 +5355,7 @@
           "against_avg": 1.67
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_One",
       "undated_results": [
         {
@@ -6895,13 +6895,13 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "League Two": {
-      "total": 2141,
+      "total": 2129,
       "current": 0,
-      "ht": 2014,
+      "ht": 2004,
       "minutes": 654,
       "last_result": null,
       "fixtures": 0,
@@ -7219,7 +7219,7 @@
           "against_avg": 1.86
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_League_Two",
       "undated_results": [
         {
@@ -8795,7 +8795,7 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "2. Bundesliga": {
@@ -9107,16 +9107,16 @@
           "against_avg": 2.26
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Segunda_Divisi%C3%B3n",
       "undated_results": [],
       "grid_checked": null,
       "table_state": "ok"
     },
     "Serie B": {
-      "total": 1613,
+      "total": 1603,
       "current": 0,
-      "ht": 1521,
+      "ht": 1512,
       "minutes": 556,
       "last_result": null,
       "fixtures": 0,
@@ -9382,7 +9382,7 @@
           "against_avg": 1.95
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Serie_B",
       "undated_results": [],
       "grid_checked": null,
@@ -9631,7 +9631,7 @@
           "against_avg": 1.73
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Ligue_2",
       "undated_results": [],
       "grid_checked": null,
@@ -9802,7 +9802,7 @@
           "against_avg": 2.19
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Bundesliga",
       "undated_results": [],
       "grid_checked": null,
@@ -10025,16 +10025,16 @@
           "against_avg": 2.31
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Austrian_Football_Second_League",
       "undated_results": [],
       "grid_checked": null,
       "table_state": "ok"
     },
     "Belgian Pro League": {
-      "total": 872,
+      "total": 866,
       "current": 0,
-      "ht": 830,
+      "ht": 824,
       "minutes": 234,
       "last_result": null,
       "fixtures": 0,
@@ -10274,7 +10274,7 @@
           "against_avg": 2.06
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Belgian_Pro_League",
       "undated_results": [],
       "grid_checked": null,
@@ -10471,7 +10471,7 @@
           "against_avg": 1.87
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Super_League_Greece",
       "undated_results": [
         {
@@ -11045,13 +11045,13 @@
           "date": null
         }
       ],
-      "grid_checked": "2026-12-31",
+      "grid_checked": "2027-01-01",
       "table_state": "ok"
     },
     "Scottish Premiership": {
-      "total": 341,
+      "total": 335,
       "current": 0,
-      "ht": 324,
+      "ht": 318,
       "minutes": 118,
       "last_result": null,
       "fixtures": 0,
@@ -11213,7 +11213,7 @@
           "against_avg": 2.0
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Scottish_Premiership",
       "undated_results": [],
       "grid_checked": null,
@@ -11462,7 +11462,7 @@
           "against_avg": 2.56
         }
       ],
-      "table_checked": "2026-12-31",
+      "table_checked": "2027-01-01",
       "table_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_S%C3%BCper_Lig",
       "undated_results": [],
       "grid_checked": null,
