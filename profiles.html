@@ -1041,9 +1041,13 @@ function render(){
     );
 
 
-    root.append(E("h3","Najważniejsze statystyki"));
-
-    const g = grid(root);
+    const overview43=E("div",null,"profile43-overview");
+    const numbers43=E("section",null,"profile43-panel profile43-numbers");
+    const trend43=E("section",null,"profile43-panel profile43-trend");
+    const form43=E("section",null,"profile43-panel profile43-form");
+    numbers43.append(E("h3","Najważniejsze statystyki"));
+    overview43.append(numbers43,trend43,form43);root.append(overview43);
+    const g = grid(numbers43);
 
     metric(
         g,"Wygrane mecze",s.wins,"",
@@ -1105,33 +1109,36 @@ function render(){
 
     const trendRows=(r.recent||[]).filter(x=>venue==="all"||x.home===(venue==="home")).slice(0,Math.min(50,sample==="all"?50:Number(sample))).reverse();
     if(trendRows.length){
-        root.append(E("h3","Trend wyników · zdobyte i stracone"));
+        trend43.append(E("h3","Trend wyników · zdobyte i stracone"));
         const canvas=E("canvas");canvas.width=800;canvas.height=230;canvas.style.width="100%";canvas.style.height="auto";
         canvas.setAttribute("role","img");canvas.setAttribute("aria-label","Linie wyników, zdobyte i stracone od najstarszego meczu");
         const ctx=canvas.getContext("2d");if(ctx){
             const max=Math.max(1,...trendRows.flatMap(x=>[x.scored,x.conceded])),w=canvas.width-72,h=canvas.height-48;
-            ctx.fillStyle="#14171d";ctx.fillRect(0,0,800,230);ctx.font="17px system-ui";ctx.fillStyle="#a5b4c6";
-            for(let i=0;i<=4;i++){const y=12+h*i/4;ctx.strokeStyle="#303741";ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(784,y);ctx.stroke();ctx.fillText(String(Math.round(max*(1-i/4))),6,y+5)}
-            for(const [key,color] of [["scored","#53d8ac"],["conceded","#ff8889"]]){
+            ctx.fillStyle="#0d131e";ctx.fillRect(0,0,800,230);ctx.font="17px system-ui";ctx.fillStyle="#a5b4c6";
+            for(let i=0;i<=4;i++){const y=12+h*i/4;ctx.strokeStyle="#243249";ctx.beginPath();ctx.moveTo(48,y);ctx.lineTo(784,y);ctx.stroke();ctx.fillText(String(Math.round(max*(1-i/4))),6,y+5)}
+            for(const [key,color] of [["scored","#54d9c6"],["conceded","#ff8889"]]){
                 ctx.strokeStyle=color;ctx.lineWidth=3;ctx.beginPath();trendRows.forEach((g,i)=>{const x=48+w*(trendRows.length===1?.5:i/(trendRows.length-1)),y=12+h*(1-g[key]/max);if(i)ctx.lineTo(x,y);else ctx.moveTo(x,y)});ctx.stroke();
             }
             ctx.fillStyle="#a5b4c6";ctx.fillText(trendRows[0].date,48,222);ctx.textAlign="right";ctx.fillText(trendRows.at(-1).date,784,222);
-            root.append(canvas,E("small","Zielona linia — zdobyte · czerwona — stracone. Daty z dostępnego archiwum."));
+            trend43.append(canvas,E("small","Turkusowa linia — zdobyte · czerwona — stracone. Daty z dostępnego archiwum."));
         }
         let streak=0,kind=null;for(const x of trendRows.slice().reverse()){const k=x.scored>x.conceded?"wygrane":x.scored<x.conceded?"przegrane":"remisy";if(kind&&k!==kind)break;kind=k;streak++}
-        root.append(E("p","Aktualna seria w wybranym zakresie: "+streak+" · "+kind));
+        trend43.append(E("p","Aktualna seria w wybranym zakresie: "+streak+" · "+kind));
     }
+    if(!trendRows.length)trend43.append(E("h3","Trend wyników"),E("p","Brak zapisanej serii wyników w tym zakresie."));
+    form43.append(E("h3","Bilans występów"));
+    const split43=E("div",null,"profile43-split");
+    for(const [name,count,cls] of [["Wygrane",s.wins,"w"],["Remisy",s.draws,"r"],["Przegrane",s.losses,"p"]]){
+        const v=E("div",null,"profile43-legend");
+        v.append(E("span",name),E("strong",count==null?"—":fmt(count)));form43.append(v);
+        if(Number.isFinite(count)&&count>=0){const bar=E("i",null,cls);bar.style.width=(100*count/s.games)+"%";split43.append(bar)}
+    }
+    form43.append(split43,E("small","Próba: "+s.games+" meczów"));
     const yearly=Object.entries(r.years||{}).filter(([,v])=>v.games>0);
     if(yearly.length){root.append(E("h3",r.year_basis==="seasons"?"Porównanie okresów sezonowych (lipiec–czerwiec)":"Porównanie lat kalendarzowych (wszystkie miejsca)"));table(root,["Okres","Mecze","Wygrane","Śr. zdobyte","Śr. stracone"],yearly.map(([y,v])=>[y,v.games,v.wins,v.scored_avg,v.conceded_avg]));}
     if(s.form?.length){
 
-        root.append(
-
-            E(
-                "h3",
-                "Forma — od starszego do najnowszego meczu"
-            )
-        );
+        form43.append(E("h3","Ostatnia forma"));
 
         const form = E("div",null,"form");
 
@@ -1152,15 +1159,7 @@ function render(){
             form.append(e);
         }
 
-        root.append(
-
-            form,
-
-            E(
-                "small",
-                "W — wygrana · P — przegrana · R — remis"
-            )
-        );
+        form43.append(form,E("small","Od starszego do najnowszego · W / R / P"));
     }
 
 
@@ -1627,3 +1626,4 @@ fetch("./advanced_stats.json",{
 
 </body>
 </html>
+

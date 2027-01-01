@@ -57,9 +57,15 @@ if(process.env.SA_ANALYSIS_HOME==="1"){
  assert($("cal-results").textContent.includes("Brak potwierdzonych spotkań"));
  console.log("Automatic analysis cards: all sports default, data present without clicking, full sample, modal and empty date OK");return;
 }
-assert.equal($("cal-date").value,"2026-07-10");assert.equal($("cal-sports").childNodes.length,6);assert($("cal-sports").childNodes[0].attrs["aria-pressed"]==="true");assert(find($("cal-results"),x=>x.className==="league-flag"));let b=find($("cal-results"),x=>x.className==="match-open");assert(b);$("cal-prev").onclick();await pause();assert.equal($("cal-date").value,"2026-07-09");$("cal-next").onclick();await pause();assert.equal($("cal-date").value,"2026-07-10");
+assert.equal($("cal-date").value,"2026-07-10");
+assert.equal($("cal43-month").childNodes.filter(x=>x.tag==="button").length,31);
+assert($("cal43-month-label").textContent.includes("lipiec"));
+$("cal43-month-next").onclick();assert($("cal43-month-label").textContent.includes("sierpień"));$("cal43-month-prev").onclick();
+assert(find($("cal-results"),x=>x.className==="match43-extras"));
+assert.equal($("cal-sports").childNodes.length,6);assert($("cal-sports").childNodes[0].attrs["aria-pressed"]==="true");assert(find($("cal-results"),x=>x.className==="league-flag"));let b=find($("cal-results"),x=>x.className==="match-open");assert(b);$("cal-prev").onclick();await pause();assert.equal($("cal-date").value,"2026-07-09");$("cal-next").onclick();await pause();assert.equal($("cal-date").value,"2026-07-10");
 b=find($("cal-results"),x=>x.className==="match-open");b.onclick();await pause();assert($("cal-dialog").open);assert($("detail-body").textContent.includes("Do przerwy"));assert($("detail-body").textContent.includes("Porównanie przedmeczowe"));if(process.env.SA_NO_ARCHIVE==="1")assert($("detail-body").textContent.includes("dane zapisane w kalendarzu"));
 find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="Analiza").onclick();await pause();assert($("detail-body").textContent.includes("Porównanie przedmeczowe"));find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="Forma").onclick();await pause();assert($("detail-body").textContent.includes("wcześniejsze spotkania"));
 find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="H2H").onclick();await pause();assert($("detail-body").textContent.includes("Mecze bezpośrednie"));
 $("detail-close").onclick();assert(!$("cal-dialog").open);find($("cal-results"),x=>x.className==="match-star").onclick();$("cal-favonly").checked=true;$("cal-favonly").onchange();assert.equal($("cal-count").textContent,"1 spotkań");$("cal-favonly").checked=false;
 $("cal-date").onchange({target:{value:"2027-01-03"}});await pause();assert($("cal-results").textContent.includes("Brak potwierdzonych spotkań"));console.log("Calendar DOM simulation passed: historical/future dates, details, form, H2H, favorites, empty state");})().catch(e=>{console.error(e);process.exit(1)});
+

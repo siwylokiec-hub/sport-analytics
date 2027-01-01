@@ -1252,6 +1252,12 @@ function showComparison(){
             );
 
 
+            if(Number.isFinite(sa[key])&&Number.isFinite(sb[key])&&sa[key]>=0&&sb[key]>=0&&sa[key]+sb[key]>0){
+                const track=node("div",null,"profile43-compare-track");
+                const l=node("span",null,"profile43-compare-left"),rr=node("span",null,"profile43-compare-right");
+                l.style.width=(100*sa[key]/(sa[key]+sb[key]))+"%";rr.style.width=(100*sb[key]/(sa[key]+sb[key]))+"%";
+                track.setAttribute("aria-hidden","true");track.append(l,rr);row.append(track)
+            }
             grid.append(row);
         }
 
@@ -1535,3 +1541,4 @@ refresh();
 
 
 })();
+

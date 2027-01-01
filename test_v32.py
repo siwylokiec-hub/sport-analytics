@@ -150,7 +150,7 @@ class V35Tests(unittest.TestCase):
             self.assertIn('sport_dashboard.css?v=380',html)
             self.assertIn('analysis.html?sport='+sport,html)
             self.assertIn('id="player"' if sport=="tennis" else 'id="profile"',html)
-        self.assertIn('aria-current="page">📊 Analizy',navigation("analysis.html"))
+        self.assertIn('aria-current="page" title="Analizy"',navigation("analysis.html"))
     def test_embedded_lab(self):
         from build_site import inject
         from pathlib import Path
@@ -452,4 +452,5 @@ from test_v39 import V39Tests
 from test_v40 import V40Tests
 from test_v41 import V41Tests
 from test_v42 import V42Tests
+from test_v43 import V43Tests
 if __name__=="__main__":unittest.main()

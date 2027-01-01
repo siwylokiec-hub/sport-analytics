@@ -670,6 +670,9 @@ function renderPicks(){
         );
 
 
+        if(Number.isFinite(r.rate)&&r.rate>=0&&r.rate<=100){
+            const meter=E("div",null,"picks43-meter"),fill=E("span");fill.style.width=r.rate+"%";meter.setAttribute("aria-label","Częstość historyczna "+pct(r.rate));meter.append(fill);c.append(meter);
+        }
         if (!preview && r.pending_reason) c.append(E("p",r.pending_reason,"pending"));
         const d = E("details");
 

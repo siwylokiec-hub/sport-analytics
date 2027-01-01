@@ -50,6 +50,7 @@ ASSETS = [
     "studio40.css",
     "layout41.css",
     "layout42.css",
+    "layout43.css",
     "rules42_core.js",
     "rules42.js",
     "studio40.js",
@@ -189,7 +190,10 @@ def navigation(current):
         if url == current: attr += ' aria-current="page"'
         elif (sport and sport == current_sport) or parent_active: attr += ' aria-current="true"'
         if sport: attr += f' data-sport-nav="{sport}"'
-        return f'<a href="./{url}"{attr}>{label}</a>'
+        icons = {"index.html":"▦","analysis.html":"◫","studio40.html":"⌁","rules42.html":"⌘","daily_picks.html":"◎","risk_picks.html":"◇","lamaki.html":"⇄","lamaki_dnia.html":"△","data_quality.html":"▤"}
+        glyph = icons.get(url, label.split(" ",1)[0])
+        title = label.split(" ",1)[1] if label and not label[0].isascii() and " " in label else label
+        return f'<a href="./{url}"{attr} title="{title}" aria-label="{title}"><span class="rail43-icon" aria-hidden="true">{glyph}</span><span class="rail43-label">{title}</span></a>' 
     overview = item("index.html","📅 Mecze",section=True) + item("analysis.html","📊 Analizy",section=True)
     overview += item("studio40.html","🔬 Studio",section=True,parent_active=current=="trends.html")
     overview += item("rules42.html","🧩 Kreator",section=True)
@@ -203,7 +207,7 @@ def navigation(current):
     def group(title,contents):
         return f'<div class="nav-group"><span class="nav-caption">{title}</span><div class="nav-items">{contents}</div></div>'
     return ('<nav class="unified-nav workspace-nav" aria-label="Menu główne">'
-            '<a class="workspace-brand" href="./index.html" aria-label="Sport Analytics – Mecze">SPORT<span>ANALYTICS</span></a>'
+            '<a class="workspace-brand" href="./index.html" aria-label="Sport Analytics – Mecze"><span class="rail43-logo">SA<span>↗</span></span><span class="rail43-brandname">SPORT<br>ANALYTICS</span></a>'
             + group("Przegląd",overview) + group("Dyscypliny",sports)
             + group("Prognozy i łamaki",reports) + group("Baza",data) + '</nav>')
 
@@ -211,7 +215,7 @@ def navigation(current):
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
-    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.2"), (f"rules42.html?sport={sport}", "Kreator zależności")]
+    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.3"), (f"rules42.html?sport={sport}", "Kreator zależności")]
     if sport == "football":links.extend([("ekstraklasa.html","🇵🇱 Ekstraklasa"),("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
     if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
@@ -333,6 +337,11 @@ def inject(html, page):
         if n != 1:
             raise ValueError(f"Nie udało się dodać menu: {page}")
 
+    title = next((name for _, dest, name in PAGES if dest == page), None)
+    if not title:
+        title = next((label for main, archive, label, _ in SPORTS.values() if page in (main,archive)), "Sport Analytics")
+    topbar = f'<div class="top43"><div class="top43-brand"><span class="top43-mark">SA</span><strong>SPORT<span> ANALYTICS</span></strong><span class="top43-sep"></span><span class="top43-title">{title}</span></div><div class="top43-actions"><a href="./studio40.html" title="Szukaj drużyny, ligi lub zawodnika">⌕ <span>Szukaj globalnie</span></a><a href="./data_quality.html" class="top43-status"><span aria-hidden="true">●</span> Stan danych</a></div></div>'
+    header = header.replace("</header>",topbar+"</header>",1)
     html = html[:m.start()] + header + html[m.end():]
     html = re.sub(r"<body\b", '<body data-layout="41"', html, count=1)
 
@@ -378,8 +387,9 @@ def inject(html, page):
 
     if page not in ("index.html","analysis.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
+    html = html.replace("</head>",'<link rel="stylesheet" href="./layout43.css?v=430"></head>',1)
     for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
-        html=html.replace(f"./{asset}\"",f"./{asset}?v=380\"")
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=430\"")
     return html
 
 
@@ -487,7 +497,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 4.2: pakiet gotowy.")
+    print("Sport Analytics 4.3: pakiet gotowy.")
 
 
 if __name__ == "__main__":
