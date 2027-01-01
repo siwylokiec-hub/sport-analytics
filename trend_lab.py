@@ -69,14 +69,14 @@ def team_groups(sport,rows,today):
                     values.update(first_half_goals=ht[i],second_half_goals=own-ht[i],ht_total=sum(ht),second_half_total=sum(sc)-sum(ht),
                                   htft_reversal=int((ht[i]<ht[1-i] and own>other) or (ht[i]>ht[1-i] and own<other)),
                                   comeback=int(ht[i]<ht[1-i] and own>other),lost_lead=int(ht[i]>ht[1-i] and own<other))
-            sv=metric_map(r.get("stats_"+side,{}) or {},COUNTS.get(sport,()))
+            sv=metric_map(r.get("stats_"+side,{}) or {},[f for f in COUNTS.get(sport,()) if f not in r.get("stats_"+side+"_conflicts",[])])
             if sport=="football" and ht is None:
                 # Do not mark missing half-time as zero.
                 pass
             values.update(sv)
             for field in ("corners","yellow_cards","red_cards","shots","accurate_shots","foul_events"):
                 other_v=num((r.get("stats_"+opp,{}) or {}).get(field))
-                if field in sv and other_v is not None:values["total_"+field]=sv[field]+other_v
+                if field in sv and other_v is not None and field not in r.get("stats_"+opp+"_conflicts",[]):values["total_"+field]=sv[field]+other_v
             row={"date":r["date"],"opponent":r[opp],"opponent_id":di.club_id(sport,league,r[opp]),"venue":side,"score":f"{own}:{other}","v":values,"archive":bool(r.get("archive")),"game_type":game_type(sport,r)}
             entity(g,league,name,di.club_id(sport,league,name)).append(row)
     return g
@@ -240,3 +240,4 @@ def build(root=ROOT,output=None,today=None):
     save(out/"index.json",{"date":today.isoformat(),"sports":reports,"daily":daily_scan(grouped,h.load(root/"data.json"),today),"limit":LIMIT,"observed":observations})
     print("Trend Lab records:",reports)
 if __name__=="__main__":build()
+

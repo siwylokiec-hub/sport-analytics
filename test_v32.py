@@ -160,7 +160,6 @@ class V35Tests(unittest.TestCase):
         self.assertIn('id="triangle-frame"',html)
         self.assertIn('id="matches"',html)
         self.assertIn('triangle_embed.js',html)
-if __name__=="__main__":unittest.main()
 
 class Research36Tests(unittest.TestCase):
     def row(self,d,h="A",a="B",score="3:1",status="FT",info=None):
@@ -269,3 +268,183 @@ class Recent361Tests(unittest.TestCase):
                 current_txt(root,date(2026,12,31),DL())
             rs=load(root/"data.json")["football"];self.assertEqual(len(rs),2)
             self.assertEqual(rs[0]["status"],"FT");self.assertEqual(rs[1]["status"],"NS")
+
+
+class Research362Tests(unittest.TestCase):
+    def row(self,d="2027-01-01",status="FT",score="110:100",info=None):
+        return dict(date=d,lid="l",hid="a",aid="b",home="A",away="B",league="NBA",
+                    sport="nba",country="USA / Canada",status=status,score=score,info=info or {})
+    def pick(self,r,**kw):
+        return {**r,"market_code":"b_u239","status":"pending",**kw}
+    def test_same_day_final_settles_without_touching_future(self):
+        from research36 import settle,identity
+        r=self.row();future=self.row("2027-01-02");p=self.pick(r);q=self.pick(future)
+        settle({"x":[p,q]},{identity(r):r,identity(future):future},date(2027,1,1))
+        self.assertEqual(p["status"],"hit")
+        self.assertEqual(p["result"],"110:100")
+        self.assertEqual(q["status"],"pending")
+        self.assertNotIn("last_checked",q)
+    def test_missing_stat_explained_and_retried(self):
+        from research36 import settle,identity
+        r=self.row()
+        p=self.pick(r,scope="team",side="home",field="ast",line=20,direction="over")
+        settle({"x":[p]},{identity(r):r},date(2027,1,1))
+        self.assertEqual(p["status"],"pending")
+        self.assertIn("Asysty",p["pending_reason"])
+        self.assertEqual(p["result"],"110:100")
+        r["info"]["stats_home"]={"ast":22}
+        settle({"x":[p]},{identity(r):r},date(2027,1,2))
+        self.assertEqual(p["status"],"hit")
+        self.assertEqual(p["observed_value"],22)
+        self.assertNotIn("pending_reason",p)
+        r["info"]["stats_home"]={"ast":10}
+        settle({"x":[p]},{identity(r):r},date(2027,1,3))
+        self.assertEqual(p["observed_value"],22)
+    def test_no_result_conflict_or_missing_fixture(self):
+        from research36 import settle,identity
+        r=self.row(status="CONFLICT",score="")
+        p=self.pick(r);q=self.pick({**r,"hid":"another"})
+        settle({"x":[p,q]},{identity(r):r},date(2027,1,1))
+        self.assertIn("Sprzeczne",p["pending_reason"])
+        self.assertIn("Nie znaleziono",q["pending_reason"])
+        self.assertNotIn("result",p)
+        self.assertEqual(p["status"],"pending")
+    def test_verified_player_totals_and_conflicts(self):
+        from match_calendar import nba_player_totals
+        columns=["player","team","minutes","pts","fg3m","ast"]
+        rows=[[str(i),team,48,pts,2,4] for team,pts in (("A",22),("B",20)) for i in range(5)]
+        def match(info):return [1,"l","A","B","110:100","FT","","a","b","",info]
+        a=match({"stats_home":{"ast":21},"stats_away_conflicts":["fg3m"]})
+        nba_player_totals(a,columns,rows,"verified")
+        self.assertEqual(a[-1]["stats_home"],{"ast":21,"fg3m":10})
+        self.assertEqual(a[-1]["stats_away"],{"ast":20})
+        b=match({})
+        nba_player_totals(b,columns,rows[:-1],"verified")
+        self.assertEqual(b[-1],{})
+        c=match({})
+        rows[0][3]=21
+        nba_player_totals(c,columns,rows,"verified")
+        self.assertEqual(c[-1],{})
+    def test_preview_does_not_replace_journal(self):
+        from research36 import build
+        from match_calendar import save
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        from unittest.mock import patch
+        r=self.row();p=self.pick(r)
+        fixture={**r,"status":"NS","score":"","home":"C","hid":"c"}
+        new=self.pick(fixture,rank_score=75,rate=80,sample=20)
+        with TemporaryDirectory() as t:
+            root=Path(t);out=root/"out";out.mkdir()
+            save(root/"insights.json",{"research36_journal":{r["date"]:[p]}})
+            with patch("research36.read_rows",return_value=[r,fixture]),patch("research36.chronological",return_value=({},[])),patch("research36.choose",return_value=new),patch("research36.team_choose",return_value=[]):
+                db=build(root,out,{"checked":r["date"],"leagues":{}},date(2027,1,1))
+            self.assertEqual(db["today_picks"][0]["home"],"A")
+            self.assertEqual(db["today_picks"][0]["status"],"hit")
+            self.assertEqual(db["current_preview"]["match"][0]["home"],"C")
+            self.assertEqual(db["upcoming_rankings"][r["date"]]["match"][0]["home"],"A")
+
+class Research37Tests(unittest.TestCase):
+    def test_static_nhl_boxes_exact_match(self):
+        from match_details import nhl_static_boxes,key
+        d="2026-12-30"
+        g=dict(event_id="2026020001",date=d,league="NHL",home="Boston Bruins",away="Toronto Maple Leafs",score="3:1",status="FT")
+        rs=[dict(game_id=2026020001,game_date=d,home_away="home",team_abbrev="BOS",goals=3,shots_on_goal=31,hits=21),
+            dict(game_id=2026020001,game_date=d,home_away="away",team_abbrev="TOR",goals=1,shots_on_goal=28,hits=17)]
+        result=nhl_static_boxes(parquet(rs),{g["event_id"]:g},date(2027,1,1))
+        self.assertEqual(result[key(g)][0],{"shots":31,"hits":21})
+        self.assertFalse(nhl_static_boxes(parquet([rs[0],dict(rs[1],goals=2)]),{g["event_id"]:g},date(2027,1,1)))
+        self.assertFalse(nhl_static_boxes(parquet([rs[0],dict(rs[1],game_date="2026-12-29")]),{g["event_id"]:g},date(2027,1,1)))
+    def nba(self):
+        return dict(event_id="0022600001",date="2026-12-30",league="NBA",home="Los Angeles Lakers",away="Boston Celtics",score="110:100",status="FT")
+    def test_static_nba_boxes_exact_id_and_score(self):
+        from match_details import nba_static_boxes,nba_known,key
+        g=self.nba()
+        rs=[dict(game_id=g["event_id"],season=2027,side="home",team_tricode="LAL",points=110,assists=25,three_pointers_made=11),
+            dict(game_id=g["event_id"],season=2027,side="away",team_tricode="BOS",points=100,assists=22,three_pointers_made=8)]
+        r=nba_static_boxes(parquet(rs),nba_known([g]),date(2027,1,1))
+        self.assertEqual(r[key(g)][0],{"ast":25,"fg3m":11})
+        self.assertFalse(nba_static_boxes(parquet([rs[0],dict(rs[1],season=2026)]),nba_known([g]),date(2027,1,1)))
+        self.assertFalse(nba_static_boxes(parquet([rs[0],dict(rs[1],points=99)]),nba_known([g]),date(2027,1,1)))
+    def test_static_nba_players_validate_minutes_points_and_duplicate(self):
+        from player_match_logs import nba_static_players,NBA_FIELDS
+        from match_details import nba_known
+        g=self.nba();rs=[]
+        for i in range(10):
+            home=i<5
+            rs.append(dict(game_id=g["event_id"],season=2027,side="home" if home else "away",
+                team_tricode="LAL" if home else "BOS",person_id=i+1,first_name="Player",family_name=str(i),
+                minutes="48:00",points=22 if home else 20,assists=4))
+        out=nba_static_players(parquet(rs),nba_known([g]),date(2027,1,1))
+        self.assertEqual(len(next(iter(out.values()))),10)
+        self.assertEqual(next(iter(out.values()))[0][2+NBA_FIELDS.index("ast")],4)
+        self.assertFalse(nba_static_players(parquet(rs[:-1]),nba_known([g]),date(2027,1,1)))
+        self.assertFalse(nba_static_players(parquet(rs+[rs[0]]),nba_known([g]),date(2027,1,1)))
+    def test_static_conflicts_are_not_published_as_stats(self):
+        from match_details import add_static_stats
+        from match_calendar import entry
+        g={**self.nba(),"stats_home":{"ast":19}}
+        add_static_stats(g,[{"ast":20,"fg3m":12},{}],"source","credit")
+        self.assertEqual(g["stats_home_conflicts"],["ast"])
+        self.assertEqual(g["stats_home"]["ast"],19)
+        a=entry("nba",g,"2027-01-01")
+        self.assertNotIn("ast",a[-1]["stats_home"])
+        self.assertEqual(a[-1]["stats_home"]["fg3m"],12)
+        add_static_stats(g,[{"ast":19},{}],"source","credit")
+        self.assertNotIn("stats_home_conflicts",g)
+    def test_calibration_weight_cold_start(self):
+        from research37 import weight,calibration_losses,blend
+        self.assertEqual(weight(99,[100,80,40,20,0]),0.)
+        self.assertEqual(weight(100,[100,80,40,20,0]),1.)
+        self.assertEqual(weight(100,[1,1,1,1,1]),0.)
+        self.assertAlmostEqual(blend(.8,.4,.5),.6)
+        self.assertLess(calibration_losses(.8,.4,1)[-1],calibration_losses(.8,.4,1)[0])
+    def test_quality_missing_stats_not_zero(self):
+        from research37 import quality
+        r={"date":"2026-12-30","lid":"x","status":"FT","sport":"nba","info":{"stats_home":{"ast":0},"stats_away":{"ast":0},"stats_away_conflicts":["ast"]}}
+        idx={"leagues":{"x":{"name":"NBA","sport":"nba","coverage":{"last_result":"2026-12-30","year_counts":{"2010":12,"2012":7}}}}}
+        js=quality([r],idx,{"x":[{"date":"2026-12-31","status":"pending","pending_reason":"test"}]},date(2027,1,1),{"nba":["ast"]})
+        self.assertEqual(js["leagues"][0]["fields"]["ast"],0)
+        self.assertEqual(js["leagues"][0]["year_gaps"],["2011"])
+        self.assertEqual(js["overdue"],1)
+    def test_history_report_90_days_and_yesterday(self):
+        from research36 import report
+        data=[dict(date="2026-12-31",sport="nba",league="NBA",market_code="b_o219",status="hit",method="3.6"),
+              dict(date="2026-12-01",sport="nba",league="NBA",market_code="team_ast_over_20",status="miss",scope="team",method="3.7")]
+        x=report({"x":data},date(2027,1,1))
+        self.assertEqual(x["periods"]["90"]["n"],2)
+        self.assertEqual(x["yesterday"]["hit"],1)
+        self.assertEqual(x["periods"]["all"]["rate"],50)
+    def test_historical_gap_import(self):
+        from triangle_sources import collect,save
+        from football_deep import cache_write
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        def row(day,h,a):
+            return dict(date=day,league="Premier League",home=h,away=a,home_id=h.lower(),away_id=a.lower(),season="2026",score="2:1",half_time="0:1",source="test",status="FT")
+        with TemporaryDirectory() as t:
+            root=Path(t);out=root/"out";out.mkdir();(root/"football_deep").mkdir()
+            main=[row("2026-12-01","A","B"),row("2026-12-08","C","D"),row("2026-12-15","B","A")]
+            secondary=[row("2026-12-10","A","C"),row("2026-12-02","A","B")]
+            save(out/"htft_data.json",{"matches":{"football":main}})
+            cache_write(root/"football_deep/openfootball.json.gz",{"checked":"2026-12-31","rows":secondary})
+            rs,_,_=collect(root,out,date(2027,1,1))
+            self.assertIn("2026-12-10",[r["date"] for r in rs])
+            self.assertNotIn("2026-12-02",[r["date"] for r in rs])
+    def test_wfb_earliest_tie_between_teams_is_unknown(self):
+        from triangle_model import labels
+        r={"score":"2:1","scorer_list":[[{"minute":"4"},{"minute":"4"}],[{"minute":"4"}]]}
+        self.assertIsNone(labels(r)["WFB"])
+    def test_static_retry_no_retry_on_forbidden(self):
+        from update_stats import Downloader
+        from unittest.mock import patch
+        from urllib.error import HTTPError,URLError
+        d=Downloader()
+        with patch.object(d,"_raw_once",side_effect=[URLError("temporary"),b"ok"]) as call,patch("update_stats.time.sleep"):
+            self.assertEqual(d.raw("https://huggingface.co/test"),b"ok")
+            self.assertEqual(call.call_count,2)
+        with patch.object(d,"_raw_once",side_effect=HTTPError("https://huggingface.co",403,"forbidden",{},None)) as call:
+            with self.assertRaises(HTTPError):d.raw("https://huggingface.co/test")
+            self.assertEqual(call.call_count,1)
+
+if __name__=="__main__":unittest.main()

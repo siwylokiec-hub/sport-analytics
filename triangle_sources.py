@@ -142,14 +142,32 @@ def collect(root,output,today):
         base=unique(sources[prim])
         latest=max((r["date"] for r in base),default="")
         primary_ids={identity(r) for r in sources[prim]}
+        # A smaller trusted full archive can fill holes inside the main season.
+        # Require both clubs already known in that season, no same-day team clash
+        # and no close-date duplicate of the same home/away pairing.
+        primary_teams={t for r in base for t in (r["home_id"],r["away_id"])}
+        occupied={(r["date"],t) for r in base for t in (r["home_id"],r["away_id"])}
+        pair_dates=defaultdict(list)
+        for r in base:
+            pair_dates[(r["home_id"],r["away_id"])].append(day(r["date"]))
+        def historical_gap(r):
+            if r.get("season_known") is False or not {r["home_id"],r["away_id"]}<=primary_teams:return False
+            if any((r["date"],t) in occupied for t in (r["home_id"],r["away_id"])):return False
+            d=day(r["date"])
+            return bool(d and not any(x and abs((d-x).days)<=3 for x in pair_dates[(r["home_id"],r["away_id"])]))
         second=defaultdict(list);new=defaultdict(list)
         for k,rr in sources.items():
             if k!=prim:
                 for r in rr:
                     ix=identity(r)
                     second[ix].append(r)
-                    if k in full and not r.get("partial_goal_only") and r["date"]>latest and ix not in primary_ids:new[ix].append(r)
-        for r in base+unique([r for rr in new.values() for r in rr]):
+                    if k in full and not r.get("partial_goal_only") and (r["date"]>latest or historical_gap(r)) and ix not in primary_ids:new[ix].append(r)
+        extra=unique([r for rr in new.values() for r in rr])
+        extra_teams=defaultdict(set)
+        for r in extra:
+            for t in (r["home_id"],r["away_id"]):extra_teams[(r["date"],t)].add(identity(r))
+        extra=[r for r in extra if all(len(extra_teams[(r["date"],t)])==1 for t in (r["home_id"],r["away_id"]))]
+        for r in base+extra:
             exact=second.get(identity(r),[])
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
@@ -173,3 +191,4 @@ def collect(root,output,today):
         if k not in seen and k not in finished:
             seen.add(k);fixtures.append(f)
     return sorted(result,key=lambda r:(r["date"],identity(r))),sorted(fixtures,key=lambda r:(r["date"],r["league"],r["home"])),source_status
+

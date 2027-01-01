@@ -30,7 +30,8 @@ def labels(r):
         # Match halftime counts when available; reject contradictory logs.
         actual_ht=tuple(sum(i==j and t[0]<=45 for t,i in events) for j in (0,1))
         if events and (not valid_ht(ht,ft) or actual_ht==ht):
-            if len(events)==1 or events[0][0]!=events[1][0] or events[0][1]==events[1][1]:first=events[0][1]
+            earliest={side for tm,side in events if tm==events[0][0]}
+            if len(earliest)==1:first=next(iter(earliest))
     # OpenLigaDB records the running score, a stronger source than timestamps.
     events=r.get("goal_events")
     if r.get("goals_complete") is True and isinstance(events,list) and len(events)==sum(ft) and events:
@@ -272,8 +273,12 @@ def build(root,output,today=None):
             models[t]={"probability":prob(f,report["weights"],list(range(len(FEATURES)))) if active else f["base"],"baseline":f["base"],"active":active,"form":f["form"],"n":f["n"],"features":dict(zip(FEATURES,f["x"]))}
         p["models"]=models
     archive=journal(root,preds,rows,today)
+    # Counts of fixtures, not paths; one fixture may contain multiple path types.
+    tri_summary={"open_fixtures":sum(bool(p["paths"]) for p in preds),
+        "open_by_type":{t:sum(any(t in path["types"] for path in p["paths"]) for p in preds) for t in ("HTFT","WFB","MIXED")},
+        "closed_30":sum(str(today-timedelta(days=29))<=c["closed"]<=str(today) for c in cycles)}
     report_path=root/"triangle_backtests.json"; report_history=read(report_path)
-    report_history.setdefault(str(today)+" · 3.6.1",reports);save(report_path,report_history)
+    report_history.setdefault(str(today)+" · 3.7",reports);save(report_path,report_history)
     save(output/"recent_reversals.json",recent_reversals(rows,today))
     folder=output/"triangle_data";folder.mkdir()
     leagues=defaultdict(list);cl=defaultdict(list)
@@ -300,9 +305,10 @@ def build(root,output,today=None):
             save(folder/(key+"-"+hashlib.sha256(yr.encode()).hexdigest()[:10]+".json"),{"matches":[{**compact(r),"home_id":r["home_id"],"away_id":r["away_id"],"season":r["season"]} for r in rs]})
         # league metadata stays small; results are loaded on demand
         index.append({"league":league,"country":country_for(league),"id":key,"first":rr[0]["date"] if rr else None,"last":rr[-1]["date"] if rr else None,"counts":rates(rr),"cycles":len(cl[league]),"fixtures":sum(f["league"]==league for f in fixtures)})
-    save(folder/"index.json",{"checked":str(today),"counts":rates(rows),"leagues":index,"cycles":len(cycles),"source_status":sources,"credits":CREDITS+DEEP_CREDITS,"reports":reports,"report_history":report_history,"fixtures":preds,"journal":archive})
+    save(folder/"index.json",{"checked":str(today),"counts":rates(rows),"leagues":index,"cycles":len(cycles),"activity":tri_summary,"source_status":sources,"credits":CREDITS+DEEP_CREDITS,"reports":reports,"report_history":report_history,"fixtures":preds,"journal":archive})
     from sports_coverage import build as coverage_build
     coverage_build(root,output,today)
     print("Triangle lab:",len(rows),"matches",len(index),"leagues",len(cycles),"cycles",len(fixtures),"future fixtures")
 if __name__=="__main__":
     refresh(ROOT,datetime.now(ZoneInfo("Europe/Warsaw")).date())
+

@@ -24,8 +24,10 @@
 </div><p class="muted" id="status" role="status">Wczytywanie danych…</p>
 </section>
 <section class="lab-panel"><h2>Wyniki analizy</h2><div id="kpis" class="lab-grid"></div><p class="lab-note" id="sampleNote"></p></section>
+<section class="lab-panel"><h2>Forma: dom i wyjazd</h2><p class="muted">Dostępne odczyty wybranej statystyki. Okna 5, 10, 15 i 20 występów dla każdego miejsca niezależnie (pozostałe filtry zachowane).</p><div class="scroll"><table><thead><tr><th>Miejsce</th><th>Mecze</th><th>Znane</th><th>Średnia</th><th>Mediana</th><th>Min.</th><th>Maks.</th></tr></thead><tbody id="venueForm"></tbody></table></div></section>
 <section class="lab-panel"><h2>Ostatnie spotkania</h2><div class="scroll"><table><thead><tr><th>Data</th><th>Rywal</th><th>Miejsce</th><th>Wynik</th><th>Statystyka</th><th>Próg</th></tr></thead><tbody id="games"></tbody></table></div></section>
 <section class="lab-panel"><h2>Test na danych historycznych</h2><p class="muted">Dla każdego dnia test wykorzystuje wyłącznie wcześniej zapisane mecze. Minimum 15 rozstrzygnięć w próbce. Wynik Brier: mniejszy jest lepszy. W trybie automatycznym próg obliczany jest od nowa przed każdym testowanym dniem.</p><div id="backtest" class="lab-grid"></div><p id="backtestNote" class="muted"></p></section>
 <section class="lab-panel"><h2>Skaner aktualnych spotkań</h2><p class="muted">Do 10 obserwacji dziennie spośród zweryfikowanych terminarzy piłki nożnej, NBA i NHL. Próg statystyczny, nie oferta bukmachera. Do rankingu potrzeba co najmniej 15 dostępnych statystyk z 20 ostatnich meczów.</p><label>Dzień <select id="scanDate"></select></label><div class="scroll"><table><thead><tr><th>Sport / liga</th><th>Drużyna</th><th>Rywal</th><th>Statystyka</th><th>Próg</th><th>Historia</th></tr></thead><tbody id="scan"></tbody></table></div></section>
 <p class="muted">Źródła: zapisane i zweryfikowane archiwa Sport Analytics. Nieznane dane nie są zerami. Maksymalnie 250 ostatnich rekordów dla wybranej jednostki; pełne archiwa pozostają w poprzednich zakładkach.</p>
 </main><script src="trend_core.js"></script><script src="trends.js"></script></body></html>
+

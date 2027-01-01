@@ -322,8 +322,8 @@ def inject(html, page):
             )
 
     if page in ("daily_picks.html","analysis.html","data_quality.html","trends.html"):
-        html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=360"></head>',1)
-        html=html.replace("</body>",'<script src="./research36.js?v=360"></script></body>',1)
+        html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=370"></head>',1)
+        html=html.replace("</body>",'<script src="./research36.js?v=370"></script></body>',1)
     if page == "analysis.html":
         html = re.sub(
             r'<p>\s*<a\s+href="legacy\.html"[^>]*>.*?</a>\s*·\s*'
@@ -436,6 +436,10 @@ def build(root=ROOT):
         html = (root / src).read_text(encoding="utf-8")
         if src == "sports_coverage.html":
             html='<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Bazy NBA i NHL</title><script>location.replace(new URLSearchParams(location.search).get("sport")==="nhl"?"./nhl.html#baza":"./nba.html#baza")</script></head><body><header><nav></nav></header><main><p><a href="./nba.html#baza">Baza NBA</a> · <a href="./nhl.html#baza">Baza NHL</a></p></main></body></html>'
+        if src == "triangles.html":
+            html=html.replace('src="triangles.js"','src="triangles.js?v=370"')
+        if src == "trends.html":
+            html=html.replace('src="trends.js"','src="trends.js?v=370"')
         if src == "daily_picks.html":
             html=html.replace("<!-- VERIFIED_ODDS -->", '<section class="panel" style="padding:18px;margin:18px 0"><h2>Własne linie statystyczne</h2><p>Bez API i bez kluczy: analiza próby, skaner dzień po dniu i test historyczny. Linie nie są kursami bukmacherów.</p><a href="trends.html">Otwórz laboratorium statystyk</a></section>')
 
@@ -452,9 +456,10 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.6.1: pakiet gotowy.")
+    print("Sport Analytics 3.7: pakiet gotowy.")
 
 
 if __name__ == "__main__":
     build()
+
 

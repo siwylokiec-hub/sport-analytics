@@ -246,6 +246,7 @@ th{
     <h2 id="rankTitle">Ranking dnia</h2>
 <label>Dzień <select id="rankDate"></select></label>
 <label><input id="favOnly" type="checkbox"> Tylko ulubione</label>
+<label>Widok <select id="rankView"><option value="preview">Aktualny podgląd</option><option value="saved">Zapisany ranking</option></select></label>
 <label>Zakres <select id="scope"><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option></select></label>
 
     <label>
@@ -277,7 +278,7 @@ th{
 
 <section class="panel">
 
-<h2>Historia i rozliczenia rankingu</h2><label>Metoda <select id="journalVersion"><option value="current">3.6 · od wdrożenia</option><option value="legacy">Starsze migawki (inna metoda)</option></select></label>
+<h2>Historia i rozliczenia rankingu</h2><p>Dzisiejsze oczekujące mecze nie są zaległością. Wybierz wcześniejszą datę, aby sprawdzić nierozliczone zdarzenia.</p><label>Metoda <select id="journalVersion"><option value="current">3.6–3.7 · od wdrożenia</option><option value="legacy">Starsze migawki (inna metoda)</option></select></label>
 
 <div class="toolbar">
 
@@ -315,6 +316,7 @@ th{
 
 </div>
 
+<label>Zakres dziennika <select id="historyScope"><option value="">Wszystko</option><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option></select></label>
 <div class="metrics" id="metrics"></div>
 
 <p>
@@ -351,7 +353,7 @@ th{
 </p>
 
 <p>
-    Ranking dzisiejszy stanowi dzienną migawkę, nie dane na żywo. Kolejne dni i statystyki drużyn na kolejne dni są podglądem przeliczanym codziennie (tylko znany terminarz). Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Nowy dziennik rozlicza obie listy od wersji 3.6. Starszy dziennik pozostaje w archiwum danych.
+    Zapisany ranking jest pierwszą dzienną migawką. Aktualny podgląd jest przeliczany przy każdej aktualizacji, obejmuje tylko nadchodzące mecze i nie trafia do dziennika. Kolejne 14 dni (w tym dzisiaj) są wyłącznie podglądem poza zapisaną migawką dzisiejszą. Brak danych nie jest liczony jako niezgodność. Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Dziennik rozlicza obie listy od wersji 3.6; wyniki metod 3.6 i 3.7 zachowujemy oddzielnie. Starszy dziennik pozostaje w archiwum danych.
     Jeśli mniej niż 10 zdarzeń spełnia warunki,
     lista pozostaje krótsza.
     Nie uwzględnia kursów.
@@ -551,7 +553,11 @@ function renderPicks(){
     const selected = $("rankDate").value || db.date;
     const kind = $("scope").value;
     const group = db.upcoming_rankings?.[selected];
-    const list = kind === "match" && selected === db.date ? (db.today_picks || []) : (group?.[kind] || []);
+    const isToday = selected === db.date;
+    $("rankView").disabled = !isToday || !db.current_preview;
+    const preview = !isToday || ($("rankView").value === "preview" && !!db.current_preview);
+    const list = isToday && preview ? (db.current_preview?.[kind] || []) :
+        kind === "match" && isToday ? (db.today_picks || []) : (group?.[kind] || []);
 
 
     const rows = list.filter(r => (!$("sport").value || r.sport === $("sport").value) && (!$("favOnly").checked || favMatch(r))).slice(0,10).map((r,i)=>({r,i}));
@@ -564,7 +570,7 @@ function renderPicks(){
 
     $("note").textContent =
 
-        "Zdarzenia w dziennym rankingu: "
+        (preview ? "Podgląd — nie zapisano do dziennika · " : "Zapisana migawka · ") + "Zdarzenia: "
 
         +Math.min(list.length,10)+"/10"
 
@@ -648,13 +654,14 @@ function renderPicks(){
 
                 "p",
 
-                r.scope === "team" ? "Średnia drużyny: "+fmt(r.average)+" · "+label(r)+(r.result?" · "+r.result:"") : (label(r)+(r.result ? " · "+r.result : "")),
+                (r.scope === "team" ? "Średnia drużyny: "+fmt(r.average)+" · " : "") + (preview ? "Podgląd" : label(r)) + (r.result ? " · "+r.result : "") + (r.observed_value != null ? " · wartość: "+fmt(r.observed_value) : ""),
 
                 color(r)
             )
         );
 
 
+        if (!preview && r.pending_reason) c.append(E("p",r.pending_reason,"pending"));
         const d = E("details");
 
 
@@ -687,6 +694,8 @@ function renderPicks(){
         );
 
 
+        if (r.model_estimate != null) d.append(E("p","Model skalibrowany: "+pct(r.model_estimate)+" · średnia ligi: "+pct(r.league_baseline)+" · próba testowa: "+fmt(r.model_test_n)+". Szacunek retrospektywny, nie kurs bukmachera."));
+        else if(r.method==="3.7" && r.scope!=="team") d.append(E("p","Model kalibracji nieaktywny: niewystarczający test lub brak poprawy względem średniej ligowej."));
         c.append(d);
 
         $("picks").append(c);
@@ -740,6 +749,7 @@ function renderHistory(){
     const rows = snapshots().filter(r =>
 
         (!$("date").value || r.date === $("date").value)
+        && (!$("historyScope").value || (r.scope||"match")===$("historyScope").value)
 
         && (
 
@@ -892,7 +902,7 @@ function renderHistory(){
 
                 "td",
 
-                label(r),
+                label(r)+(r.pending_reason ? " · "+r.pending_reason : "")+(r.observed_value != null ? " · wartość: "+fmt(r.observed_value) : ""),
 
                 color(r)
             )
@@ -909,7 +919,7 @@ function renderHistory(){
 }
 
 
-$("rankDate").onchange = $("scope").onchange = $("favOnly").onchange = renderPicks;
+$("rankDate").onchange = $("scope").onchange = $("favOnly").onchange = $("rankView").onchange = renderPicks;
 
 $("sport").onchange = () => {
 
@@ -921,7 +931,7 @@ $("sport").onchange = () => {
 };
 
 
-$("date").onchange = $("filter").onchange = () => {
+$("date").onchange = $("filter").onchange = $("historyScope").onchange = () => {
 
     limit = 50;
 
@@ -967,7 +977,7 @@ fetch("./insights.json",{
 
         +" · terminarz: "
 
-        +fmt(db.fixture_updated_at);
+        +fmt(db.fixture_updated_at) + (db.settlements_checked_at ? " · rozliczenia sprawdzono: "+new Date(db.settlements_checked_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}) : "");
 
 
     refreshHistoryDates();
@@ -994,4 +1004,5 @@ fetch("./insights.json",{
 
 </body>
 </html>
+
 

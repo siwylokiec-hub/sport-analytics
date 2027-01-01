@@ -159,6 +159,20 @@ class Downloader:
         self.wiki_failures = 0
 
     def raw(self, url, max_bytes=25_000_000):
+        # One bounded retry for transient failures from static-file hosts.
+        # Never retry permission/rate-limit failures, or scrape an alternative endpoint.
+        from urllib.parse import urlsplit
+        host=urlsplit(url).hostname
+        static=host in {"raw.githubusercontent.com","codeload.github.com","github.com","huggingface.co"}
+        try:return self._raw_once(url,max_bytes)
+        except urllib.error.HTTPError as e:
+            if not static or e.code not in (502,503,504):raise
+        except (urllib.error.URLError,TimeoutError,ConnectionError):
+            if not static:raise
+        time.sleep(2)
+        return self._raw_once(url,max_bytes)
+
+    def _raw_once(self, url, max_bytes=25_000_000):
         if __import__("os").environ.get("SPORT_STATIC_ONLY")=="1" and __import__("urllib.parse",fromlist=["urlsplit"]).urlsplit(url).hostname=="api.openligadb.de":
             raise ValueError("Static-only mode: retained historical OpenLigaDB cache, no API requests")
         req = urllib.request.Request(
@@ -1347,4 +1361,5 @@ if __name__ == "__main__":
         args.today,
         Downloader()
     )
+
 

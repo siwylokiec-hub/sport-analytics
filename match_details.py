@@ -15,6 +15,12 @@ ROOT=Path(__file__).resolve().parent
 NHL_BOX="https://huggingface.co/datasets/jjerlee/nhl-analytics/resolve/main/data/team_box.parquet"
 NBA_FIELDS=("reb","oreb","dreb","ast","stl","blk","tov","pf","fgm","fga","fg3m","fg3a","ftm","fta")
 NHL_FIELDS=("shots","hits","shots_blocked","goals_pp","pim","takeaways","giveaways","faceoff_win_pct")
+NHL_STATIC="https://github.com/sportsdataverse/sportsdataverse-data/releases/download/nhl_team_boxscores/"
+NHL_STATIC_CREDIT="Data: SportsDataverse (sportsdataverse.org), CC BY 4.0, filtered and normalized; underlying NHL rights retained. https://creativecommons.org/licenses/by/4.0/"
+NHL_MAP={"shots":"shots_on_goal","hits":"hits","shots_blocked":"blocked_shots","goals_pp":"power_play_goals","pim":"pim","takeaways":"takeaways","giveaways":"giveaways"}
+NBA_STATIC_BASE="https://github.com/sportsdataverse/sportsdataverse-data/releases/download/"
+NBA_STATIC_CREDIT="Data: SportsDataverse (sportsdataverse.org), CC BY 4.0, filtered and normalized; underlying NBA rights retained. https://creativecommons.org/licenses/by/4.0/"
+NBA_STATIC_MAP={"fgm":"field_goals_made","fga":"field_goals_attempted","fg3m":"three_pointers_made","fg3a":"three_pointers_attempted","ftm":"free_throws_made","fta":"free_throws_attempted","oreb":"rebounds_offensive","dreb":"rebounds_defensive","reb":"rebounds_total","ast":"assists","stl":"steals","blk":"blocks","tov":"turnovers","pf":"fouls_personal","pts":"points","plus_minus":"plus_minus_points"}
 FOOT_FIELDS=("corners","foul_events","yellow_cards","second_yellows","red_cards","shots","accurate_shots","passes","accurate_passes")
 
 def number(x):
@@ -123,6 +129,133 @@ def nhl_boxes(blob,known,today):
         out[key(r)]=tuple({f:v for f in NHL_FIELDS if (v:=number(x.get(f))) is not None} for x in (home,away))
     return out
 
+def nba_id(v):
+    x=str(v or "")
+    if not x.isdigit() or not 8<=len(x)<=10:return ""
+    x=x.zfill(10)
+    return x if x[:3] in ("002","004","005") else ""
+
+def nba_known(data):
+    known={};bad=set()
+    for r in data:
+        gid=nba_id(r.get("event_id"))
+        if not gid or not di.score(r):continue
+        if gid in known and key(known[gid])!=key(r):bad.add(gid)
+        known[gid]=r
+    return {k:v for k,v in known.items() if k not in bad}
+
+def nba_static_boxes(blob,known,today):
+    """The source has no date column: require unique official game ID, season, side, teams and exact score."""
+    required={"game_id","season","side","team_tricode","points"}
+    pf=pq.ParquetFile(io.BytesIO(blob));cols=set(pf.schema_arrow.names)
+    if not required<=cols:raise ValueError("Unexpected NBA static box schema")
+    groups=defaultdict(list)
+    for batch in pf.iter_batches(batch_size=8192,columns=sorted(required|(set(NBA_STATIC_MAP.values())&cols))):
+        for r in batch.to_pylist():
+            gid=nba_id(r["game_id"])
+            if gid in known:groups[gid].append(r)
+    result={}
+    for gid,rr in groups.items():
+        g=known[gid]
+        if len(rr)!=2 or {r["side"] for r in rr}!={"home","away"} or g["date"]>str(today):continue
+        sides=sorted(rr,key=lambda r:r["side"]!="home")
+        if any(r["season"]!=b.season_start(b.iso_day(g["date"]))+1 for r in sides):continue
+        if [b.team_name(r["team_tricode"],b.NBA_TEAMS) for r in sides]!=[g["home"],g["away"]]:continue
+        if tuple(number(r.get("points")) for r in sides)!=di.score(g):continue
+        result[key(g)]=[{field:v for field,src in NBA_STATIC_MAP.items() if field in NBA_FIELDS and (v:=number(r.get(src))) is not None and type(v) is int} for r in sides]
+    return result
+
+def supplement_nba(data,years,dl,today,warnings):
+    known=nba_known(data);by_key={key(r):r for r in known.values()}
+    current=b.season_start(today)+1;counts=defaultdict(lambda:[0,0])
+    for r in known.values():
+        yr=b.season_start(b.iso_day(r["date"]))+1
+        counts[yr][0]+=1
+        counts[yr][1]+=all(all(r.get("stats_"+side,{}).get(f) is not None and f not in r.get("stats_"+side+"_conflicts",[]) for f in ("reb","ast","fg3m")) for side in ("home","away"))
+    candidates=[yr for yr,(n,k) in counts.items() if 2011<=yr<current and n>=50 and k/n<.95 and years.get(str(yr),"")<str(today-h.timedelta(days=14))]
+    dates=([current] if counts[current][0] and counts[current][1]<counts[current][0] else [])+sorted(candidates,key=lambda yr:(counts[yr][1]/counts[yr][0],-yr))[:2]
+    for yr in dates:
+        url=NBA_STATIC_BASE+f"nba_stats_team_boxscores/team_boxscores_{yr}.parquet"
+        try:
+            matched=nba_static_boxes(dl.raw(url,max_bytes=12_000_000),known,today)
+            if not matched:raise ValueError("no exact matching NBA rows")
+            for k,stats in matched.items():
+                target=by_key[k]
+                add_static_stats(target,stats,url,NBA_STATIC_CREDIT)
+            years[str(yr)]=str(today)
+            print("NBA verified static team boxes",yr,len(matched))
+        except Exception as e:warnings.append("NBA static team box "+str(yr)+": "+str(e)[:140])
+    return years
+
+def add_static_stats(target,stats,url,credit):
+    for side,values in zip(("home","away"),stats):
+        dest=target.setdefault("stats_"+side,{})
+        added=target.setdefault("stat_sources_"+side,{})
+        conflicts=set(target.get("stats_"+side+"_conflicts",[]))
+        for field,value in values.items():
+            previous=dest.get(field)
+            if previous is None and field not in conflicts:
+                dest[field]=value;added[field]=url
+            elif previous is not None and field in ("ast","fg3m","shots","hits"):
+                if previous!=value:
+                    conflicts.add(field)
+                elif added.get(field)!=url:
+                    conflicts.discard(field)
+        if conflicts:target["stats_"+side+"_conflicts"]=sorted(conflicts)
+        else:target.pop("stats_"+side+"_conflicts",None)
+        if added:
+            target["supplement_source"]=url;target["supplement_license"]=credit
+
+def nhl_static_boxes(blob,known,today):
+    """Use published team-box season files only; exact confirmed date, teams, ID and score."""
+    groups=defaultdict(list)
+    pf=pq.ParquetFile(io.BytesIO(blob))
+    required={"game_id","game_date","home_away","team_abbrev","goals"}
+    cols=set(pf.schema_arrow.names)
+    if not required<=cols:raise ValueError("Unexpected NHL static box schema")
+    for batch in pf.iter_batches(batch_size=8192,columns=sorted(required|(set(NHL_MAP.values())&cols))):
+        for r in batch.to_pylist():
+            g=str(r["game_id"])
+            if g in known:groups[g].append(r)
+    result={}
+    for gid,rr in groups.items():
+        game=known[gid]
+        if len(rr)!=2 or {r["home_away"] for r in rr}!={"home","away"}:continue
+        sides=sorted(rr,key=lambda r:r["home_away"]!="home")
+        try:
+            if game["date"]>str(today) or any(b.iso_day(r["game_date"]).isoformat()!=game["date"] for r in sides):continue
+            if [b.team_name(r["team_abbrev"],b.NHL_TEAMS) for r in sides]!=[game["home"],game["away"]]:continue
+            if tuple(number(r.get("goals")) for r in sides)!=di.score(game):continue
+        except (ValueError,TypeError,KeyError):continue
+        stats=[]
+        for r in sides:
+            stats.append({field:v for field,src in NHL_MAP.items() if (v:=number(r.get(src))) is not None and type(v) is int})
+        result[key(game)]=stats
+    return result
+
+def supplement_nhl(data,years,dl,today,warnings):
+    known={str(r["event_id"]):r for r in data if r.get("event_id") and r["status"] in ("FT","AOT","AP")}
+    by_key={key(r):r for r in known.values()}
+    current=b.season_start(today)+1;counts=defaultdict(lambda:[0,0])
+    for r in known.values():
+        yr=b.season_start(b.iso_day(r["date"]))+1
+        counts[yr][0]+=1
+        counts[yr][1]+=all(all(r.get("stats_"+side,{}).get(f) is not None and f not in r.get("stats_"+side+"_conflicts",[]) for f in ("shots","hits")) for side in ("home","away"))
+    candidates=[yr for yr,(n,k) in counts.items() if 2011<=yr<current and n>=50 and k/n<.95 and years.get(str(yr),"")<str(today-h.timedelta(days=14))]
+    dates=([current] if counts[current][0] and counts[current][1]<counts[current][0] else [])+sorted(candidates,key=lambda yr:(counts[yr][1]/counts[yr][0],-yr))[:2]
+    for yr in dates:
+        url=NHL_STATIC+f"team_box_{yr}.parquet"
+        try:
+            matched=nhl_static_boxes(dl.raw(url,max_bytes=12_000_000),known,today)
+            if not matched:raise ValueError("no exact matching NHL rows")
+            for k,stats in matched.items():
+                target=by_key[k]
+                add_static_stats(target,stats,url,NHL_STATIC_CREDIT)
+            years[str(yr)]=str(today)
+            print("NHL verified static team boxes",yr,len(matched))
+        except Exception as e:warnings.append("NHL static team box "+str(yr)+": "+str(e)[:140])
+    return years
+
 def historical_football(root):
     # Separate historical 2017/18 event material, never mixed with current averages.
     source=h.load(root/"football_events.json");out=[]
@@ -225,9 +358,11 @@ def run(root=ROOT,today=None,dl=None):
         previous={key(x):x for x in old.get("matches",{}).get(sport,[])}
         for r in data[sport]:
             p=previous.get(key(r))
-            if p and p.get("detail_source"):
+            if p and (p.get("detail_source") or p.get("supplement_source")):
                 for side in ("home","away"):r["stats_"+side]={**p["stats_"+side],**r["stats_"+side]}
-                r["detail_source"]=p["detail_source"]
+                r["detail_source"]=p.get("detail_source") or p.get("supplement_source")
+                for f in ("supplement_source","supplement_license","stat_sources_home","stat_sources_away","stats_home_conflicts","stats_away_conflicts"):
+                    if p.get(f):r[f]=p[f]
     lookup={s:{key(r):r for r in data[s]} for s in ("nba","nhl")}
     season=b.season_start(today)
     checked=old.get("nba_checked",{})
@@ -239,7 +374,11 @@ def run(root=ROOT,today=None,dl=None):
             matched=0
             for k,(a,c) in boxes.items():
                 if k in lookup["nba"]:
-                    lookup["nba"][k].update(stats_home=a,stats_away=c,detail_source=url);matched+=1
+                    r=lookup["nba"][k]
+                    for side,values in (("home",a),("away",c)):
+                        r["stats_"+side].update(values)
+                        for field in values:r.get("stat_sources_"+side,{}).pop(field,None)
+                    r["detail_source"]=url;matched+=1
                 else:
                     # The verified player-point sum can fill otherwise absent games,
                     # but must not overwrite a conflicting score from existing sources.
@@ -250,13 +389,19 @@ def run(root=ROOT,today=None,dl=None):
     try:
         boxes=nhl_boxes(dl.raw(NHL_BOX),hist["nhl"],today)
         for k,(a,c) in boxes.items():
-            lookup["nhl"][k].update(stats_home=a,stats_away=c,detail_source=NHL_BOX)
+            r=lookup["nhl"][k]
+            for side,values in (("home",a),("away",c)):
+                r["stats_"+side].update(values)
+                for field in values:r.get("stat_sources_"+side,{}).pop(field,None)
+            r["detail_source"]=NHL_BOX
         if not boxes:warnings.append("NHL: no matching validated team boxes")
     except Exception as e:warnings.append("NHL: "+str(e)[:160])
+    nba_static_checked=supplement_nba(data["nba"],old.get("nba_static_checked",{}),dl,today,warnings)
+    nhl_static_checked=supplement_nhl(data["nhl"],old.get("nhl_static_checked",{}),dl,today,warnings)
     football_full(data["football"],old,dl,warnings,today)
     data["football"].extend(historical_football(root))
     for rows in data.values():rows.sort(key=lambda r:r["date"],reverse=True)
-    payload={"checked_at":today.isoformat(),"matches":data,"warnings":warnings,
+    payload={"checked_at":today.isoformat(),"matches":data,"warnings":warnings,"nhl_static_checked":nhl_static_checked,"nba_static_checked":nba_static_checked,"nba_checked":checked,
              "sources":{"football":"OpenFootball / OpenLigaDB / Wikipedia, plus historical Wyscout CC BY 4.0","nba":"cbratkovics NBA Game Logs; CC0 packaging, underlying league rights reserved","nhl":"jjerlee NHL Analytics; publisher MIT, underlying league rights reserved","dart":"Existing validated sources"}}
     # Compact JSON, atomic persistence.
     import json
@@ -267,3 +412,4 @@ def run(root=ROOT,today=None,dl=None):
     for w in warnings:print("::warning::"+w)
 
 if __name__=="__main__":run()
+

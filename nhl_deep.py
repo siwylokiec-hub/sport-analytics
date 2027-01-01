@@ -89,18 +89,29 @@ def players(root=ROOT,today=None,dl=None):
     records=h.load(root/"match_details.json").get("matches",{}).get("nhl",[])
     known={str(r["event_id"]):r for r in records if r.get("event_id") and r.get("status") in ("FT","AOT","AP")}
     idx=h.load(folder/"index.json");files=idx.setdefault("files",{})
-    for yr in (2011,2012,2013,2024):
+    current=b.season_start(today)+1
+    counts=defaultdict(int)
+    for r in known.values():counts[b.season_start(b.iso_day(r["date"]))+1]+=1
+    candidates=[]
+    for yr,n in counts.items():
+        if not 2011<=yr<current or n<50:continue
+        old=h.load(folder/f"nhl-{yr-1}.json")
+        if len(old.get("games",{}))/n<.95 and old.get("static_checked","")<str(today-timedelta(days=14)):
+            candidates.append((len(old.get("games",{}))/n,-yr,yr))
+    for yr in [current]+[v[2] for v in sorted(candidates)[:2]]:
         p=folder/f"nhl-{yr-1}.json";old=h.load(p)
-        if old.get("additional_source")==CREDIT and len(old.get("games",{}))>=500:continue
+        if yr!=current and old.get("static_checked","")>=str(today-timedelta(days=14)):continue
         try:
             url=BASE+f"nhl_player_boxscores/player_box_{yr}.parquet"
             rr=player_boxes(dl.raw(url,max_bytes=35_000_000),known);games=old.get("games",{})
             columns=["player","team","position",*NHL_FIELDS]
             if old and old.get("columns")!=columns:continue
             rr={k:v for k,v in rr.items() if b.season_start(b.iso_day(json.loads(k)[0]))==yr-1}
-            if len(rr)<100:raise ValueError("too few matched games")
-            for k,v in rr.items():games.setdefault(k,v)
-            save(p,{**old,"source":old.get("source") or CREDIT,"additional_source":CREDIT,"columns":columns,"games":games,"checked_at":str(today)})
+            if len(rr)<(1 if yr==current else 50):raise ValueError("too few matched games")
+            for k,v in rr.items():
+                # Keep the existing validated box unless new data has more participants.
+                if len(v)>len(games.get(k,[])):games[k]=v
+            save(p,{**old,"source":old.get("source") or CREDIT,"additional_source":CREDIT,"columns":columns,"games":games,"checked_at":str(today),"static_checked":str(today)})
             files[p.stem]={"file":p.name,"matches":len(games),"checked_at":str(today)}
             print("NHL static players",yr,len(rr))
         except Exception as e:print("::warning::NHL static players",yr,str(e)[:160])
@@ -108,3 +119,4 @@ def players(root=ROOT,today=None,dl=None):
 if __name__=="__main__":
     import sys
     players() if "--players" in sys.argv else archive()
+

@@ -12,13 +12,27 @@ const headers=["Dyscyplina / liga","Wyniki","Ostatni wynik","Szczegóły","Ostat
 const coverage=(name,v)=>[name,v.finished,v.last_result||"brak",percent(v.detailed,v.finished),v.last_detail||"brak",v.upcoming,v.last_fixture||"brak",v.conflicts,v.undated??"—"];
 table(panel,headers,Object.entries(db.sports).map(([s,v])=>coverage(names[s]||s,v)));
 const d=detail("Pokrycie każdej ligi");table(d,headers,db.leagues.map(v=>coverage((names[v.sport]||v.sport)+" · "+v.name,v)));
+if(db.diagnostics){
+const q=db.diagnostics;const d=detail("Centrum aktualizacji · ostatnie 30 dni");
+d.append(el("p","Stan "+q.from+" – "+q.to+". Starsza data nie musi oznaczać awarii: liga może mieć przerwę. Szczegóły = odczyty obu drużyn, bez konfliktów."));
+table(d,["Źródło","Data sprawdzenia","Ostrzeżenia"],(q.sources||[]).map(v=>[v.label,v.checked||"brak osobnej daty",v.available?v.warnings:"brak pliku"]));
+d.append(el("h3","Nierozliczone wcześniejsze zdarzenia: "+q.overdue));
+table(d,["Powód","Liczba"],q.pending_reasons.map(v=>[v.reason,v.count]));
+const query=el("input");query.type="search";query.placeholder="Szukaj kraju, ligi lub sportu";query.setAttribute("aria-label","Szukaj w raporcie lig");query.className="r37-search";
+const dest=el("div");d.append(query,dest);
+const aliases={corners:"Rożne",shots:"Strzały",accurate_shots:"Celne",yellow_cards:"Żółte kartki",foul_events:"Faule",fg3m:"Trójki",reb:"Zbiórki",ast:"Asysty",hits:"Uderzenia ciałem"};
+function filterQuality(){const term=query.value.trim().toLocaleLowerCase("pl");const rows=q.leagues.filter(v=>((names[v.sport]||v.sport)+" "+v.country+" "+v.name).toLocaleLowerCase("pl").includes(term));dest.replaceChildren();
+table(dest,["Sport / kraj / liga","Najstarszy wynik","Lata z wynikami / luki","Wynik (dni temu)","Statystyki (dni temu)","Wyniki 30 dni","Statystyki obu stron","Konflikty / nieznane","Terminarz +14","Uwagi"],rows.map(v=>[(names[v.sport]||v.sport)+" · "+v.country+" · "+v.name,v.first_result,Object.keys(v.year_counts||{}).length+" / "+(v.year_gaps||[]).join(", "),v.result_age,v.detail_age,v.finished,Object.entries(v.fields).map(([k,n])=>(aliases[k]||k)+": "+n+"/"+v.finished).join(" · ")||"—",v.conflicts+" / "+v.unknown,v.upcoming,v.flags.join(" · ")||"Brak wykrytych opóźnień"]));}
+query.addEventListener("input",filterQuality);filterQuality();
+}
 if(document.querySelector("#rankTitle")){
-panel.append(el("h2","Skuteczność zapisanego rankingu 3.6"),el("p","Dziennik utrwala pierwszą listę w dniu publikacji. Nie uzupełniamy prognoz wstecz. Wyniki bez danych pozostają nierozliczone."));
+panel.append(el("h2","Skuteczność zapisanego rankingu 3.7"),el("p","Dziennik utrwala pierwszą listę w dniu publikacji. Nie uzupełniamy prognoz wstecz. Wyniki bez danych pozostają nierozliczone."));
 const hdr=["Okres / kategoria","Zgodne","Niezgodne","Nierozliczone","Anulowane","Odsetek"], row=(label,v)=>[label,v.hit,v.miss,v.pending,v.void,v.rate==null?"—":v.rate+"%"];
-table(panel,hdr,Object.entries(db.journal.periods).map(([k,v])=>row(k==="3650"?"Cały dziennik":k+" dni",v)));
-for(const [key,label] of [["sports","Według sportu"],["leagues","Według ligi"],["markets","Według zdarzenia"]]){const d=detail(label);table(d,hdr,db.journal[key].map(v=>row(names[v.label]||v.label,v)))}
-const d=detail("Test historyczny · wcześniejsze dni → późniejsze dni");d.append(el("p","Brier: mniej = lepiej. Porównanie estymatora częstości ze średnią ligi dla tych samych meczów. To nie oznacza potwierdzonej przewagi ani zysku."));
-table(d,["Sport","Zdarzenie","Próba","Brier próby","Brier ligi","Zgodne / zakwalifikowane"],db.backtest.map(v=>[names[v.sport]||v.sport,v.market,v.n,v.brier,v.baseline,v.hits+" / "+v.qualified]));
+table(panel,hdr,Object.entries(db.journal.periods).map(([k,v])=>row(k==="3650"||k==="all"?"Cały dziennik":k+" dni",v)));
+for(const [key,label] of [["sports","Według sportu"],["leagues","Według ligi"],["markets","Według zdarzenia"],["scopes","Cały mecz / pojedyncza drużyna"],["methods","Wersje metod"]]){const d=detail(label);table(d,hdr,(db.journal[key]||[]).map(v=>row(({team:"Pojedyncza drużyna",match:"Cały mecz"})[v.label]||names[v.label]||v.label,v)))}
+if(db.journal.yesterday){const y=db.journal.yesterday;panel.append(el("h3","Wczoraj · "+y.date));table(panel,hdr,[row("Wyniki",y)]);}
+const d=detail("Test historyczny · wcześniejsze dni → późniejsze dni");d.append(el("p","Brier: mniej = lepiej. Porównanie estymatora częstości ze średnią ligi dla tych samych meczów. Kalibracja wybiera udział średniej ligi i częstości próbki wyłącznie na podstawie wcześniejszych dni. Aktywacja wymaga min. 100 zweryfikowanych obserwacji i niższego Brier niż baza. To retrospekcja na obecnej bazie, nie dowód zysku."));
+table(d,["Sport","Zdarzenie","Próba","Brier próby","Brier ligi","Brier kalibracji","Próba z kalibracją","Model aktywny","Zgodne / zakwalifikowane"],db.backtest.map(v=>[names[v.sport]||v.sport,v.market,v.n,v.brier,v.baseline,v.calibrated_brier??"—",v.calibrated_n??"—",v.active?"Tak":"Nie",v.hits+" / "+v.qualified]));
 }
 }catch(e){panel.append(el("p","Raport jakości jest jeszcze niedostępny. Poczekaj na publikację danych."))}
 if(location.pathname.endsWith("trends.html")){
@@ -30,3 +44,4 @@ for(const [sport,rows] of Object.entries(v.observed||{})){d.append(el("h3",names
 }
 main.append(panel);
 })();
+

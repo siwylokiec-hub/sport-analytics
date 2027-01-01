@@ -5,14 +5,14 @@ from collections import defaultdict, Counter
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from zoneinfo import ZoneInfo
-import hashlib, json, re
+import hashlib, json, re, math
 from football_expand import clubkey
 from league_catalog import country_for
 from triangle_sources import merge_stats
 
 SPORTS=("football","nba","nhl","dart","volleyball","tennis")
 FINISHED={"FT","AOT","AP"}
-DETAIL_FIELDS=("source","detail_source","detail_license","license","half_time","stats_home","stats_away","scorer_list","goal_events","goal_minutes","goals_complete","lineups","referee","round","venue","city","attendance","date_basis","kickoff_utc","event_id","surface","tournament","best_of","supplement_source","supplement_license","attribution","labels","season_known")
+DETAIL_FIELDS=("stat_sources_home","stat_sources_away","stats_home_conflicts","stats_away_conflicts","source","detail_source","detail_license","license","half_time","stats_home","stats_away","scorer_list","goal_events","goal_minutes","goals_complete","lineups","referee","round","venue","city","attendance","date_basis","kickoff_utc","event_id","surface","tournament","best_of","supplement_source","supplement_license","attribution","labels","season_known")
 # Array shape versioned in the index, reconstructed by calendar.js.
 FIELDS=("day","league_id","home","away","score","status","season","home_id","away_id","time","detail")
 def load(p):
@@ -51,7 +51,7 @@ def entry(sport,r,today,archive_season=None):
         # and reference; richer results will be merged on exact agreement below.
         # Small verified snapshot survives an unavailable season shard.
         rich=bool(r.get("stats_home") or r.get("stats_away") or r.get("half_time") or r.get("goal_events"))
-        core=("stats_home","stats_away","half_time","labels")
+        core=("stats_home","stats_away","stats_home_conflicts","stats_away_conflicts","half_time","labels")
         keys=core+("source","detail_source","detail_license","license") if rich else core
         info={k:info[k] for k in keys if k in info}
         info.update(triangle=True,rich=rich)
@@ -59,6 +59,9 @@ def entry(sport,r,today,archive_season=None):
             info["archive_ids"]=[r["home_id"],r["away_id"]]
         if r.get("partial_goal_only"):info["partial_goal_only"]=True
     if r.get("partial_goal_only"):info["partial_goal_only"]=True
+    for key in ("stats_home","stats_away"):
+        if info.get(key+"_conflicts") and info.get(key):
+            info[key]={f:v for f,v in info[key].items() if f not in info[key+"_conflicts"]}
     if r.get("kickoff_utc"):info["kickoff_utc"]=str(r["kickoff_utc"])
     return [int(d[-2:]),league_id(sport,r["league"]),r["home"],r["away"],str(r.get("score","")) if status in FINISHED else "",status,archive_season or "",h,a,str(r.get("time") or ""),info]
 def merged(old,new):
@@ -98,6 +101,58 @@ def merged(old,new):
     a[-1]=c
     if not a[9]:a[9]=b[9]
     return a
+def nba_player_totals(a,columns,rows,source):
+    """Fill unavailable additive stats only from a complete, exact-score NBA box.
+    Never override an existing team total or resolve a recorded conflict.
+    """
+    if a[5] not in FINISHED or a[-1].get("partial_goal_only") or not source:return
+    if not isinstance(columns,list) or len(set(columns))!=len(columns):return
+    if not {"player","team","pts","minutes"}<=set(columns):return
+    if not isinstance(rows,list) or not rows or any(not isinstance(r,list) or len(r)!=len(columns) for r in rows):return
+    records=[dict(zip(columns,r)) for r in rows]
+    if any(not isinstance(r["player"],str) or not r["player"] or r["team"] not in (a[2],a[3]) for r in records):return
+    if len({(r["team"],r["player"]) for r in records})!=len(records):return
+    sides=[[r for r in records if r["team"]==team] for team in (a[2],a[3])]
+    def valid(v):return type(v) in (int,float) and math.isfinite(v) and v>=0
+    def total(rs,field):
+        vs=[r.get(field) for r in rs]
+        return sum(vs) if vs and all(valid(v) for v in vs) else None
+    if not re.fullmatch(r"\d+:\d+",a[4]):return
+    scores=list(map(int,a[4].split(":")))
+    minutes=[total(rs,"minutes") for rs in sides]
+    if any(m is None or m<238 or abs(m-240-25*round((m-240)/25))>2 for m in minutes):return
+    if abs(minutes[0]-minutes[1])>2 or any(total(rs,"pts")!=score for rs,score in zip(sides,scores)):return
+    for side,rs in zip(("home","away"),sides):
+        key="stats_"+side
+        stats=a[-1].get(key,{}) or {};added=[]
+        for field in ("fg3m","ast"):
+            v=total(rs,field)
+            if field not in a[-1].get(key+"_conflicts",[]) and stats.get(field) is None and v is not None and v==int(v):
+                stats[field]=int(v);added.append(field)
+        if added:
+            a[-1][key]=stats
+            a[-1]["player_totals_fields_"+side]=added
+            a[-1]["player_totals_source"]=source
+
+def enrich_nba_logs(root,month,leagues,today):
+    folder=root/"player_logs"
+    if not folder.is_dir():return
+    # Only current and recent months; historic coverage is otherwise unchanged.
+    cutoff=(date.fromisoformat(today)-timedelta(days=240)).isoformat()
+    for path in sorted(folder.glob("nba-*.json")):
+        try:year=int(path.stem.split("-")[-1])
+        except ValueError:continue
+        if year<int(cutoff[:4])-1:continue
+        data=load(path)
+        for key,rows in data.get("games",{}).items():
+            try:d,league,h,a,score=json.loads(key)
+            except (ValueError,TypeError):continue
+            if not isinstance(d,str) or not cutoff<=d<=today or not date_of(d) or league!="NBA":continue
+            lid=league_id("nba",league)
+            match=month.get(d[:7],{}).get((int(d[-2:]),lid,team_id("nba",h),team_id("nba",a)))
+            if match and (match[2],match[3],match[4])==(h,a,score):
+                nba_player_totals(match,data.get("columns"),rows,data.get("source"))
+
 def calendar_build(root,output,today=None):
     today=str(today or datetime.now(ZoneInfo("Europe/Warsaw")).date())
     dest=output/"calendar_data"
@@ -157,9 +212,10 @@ def calendar_build(root,output,today=None):
     # Explicit, source-verified tennis matches are separate from approximate tournament dates.
     for r in load(root/"tennis_stats.json").get("exact_matches",[]):
         add("tennis",r)
+    enrich_nba_logs(root,month,leagues,today)
     months={};hist=defaultdict(list);first=None;last=None
-    coverage=defaultdict(lambda:{"finished":0,"detailed":0,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
-    league_coverage=defaultdict(lambda:{"finished":0,"detailed":0,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
+    coverage=defaultdict(lambda:{"finished":0,"detailed":0,"first_result":None,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
+    league_coverage=defaultdict(lambda:{"finished":0,"detailed":0,"first_result":None,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})
     horizon=(date.fromisoformat(today)+timedelta(days=14)).isoformat()
     recent=(date.fromisoformat(today)-timedelta(days=45)).isoformat()
     for m,rr in sorted(month.items()):
@@ -171,6 +227,8 @@ def calendar_build(root,output,today=None):
             for record in (coverage[s],league_coverage[a[1]]):
                 if a[5] in FINISHED and not a[-1].get("partial_goal_only"):
                     record["finished"]+=1;record["last_result"]=d
+                    record["first_result"]=record["first_result"] or d
+                    ys=record.setdefault("year_counts",{});ys[d[:4]]=ys.get(d[:4],0)+1
                     if a[-1].get("stats_home") or a[-1].get("stats_away"):
                         record["detailed"]+=1;record["last_detail"]=d
                 elif a[5]=="NS" and today<=d<=horizon:
@@ -193,3 +251,4 @@ def calendar_build(root,output,today=None):
     save(dest/"index.json",idx)
     print("Match calendar:",sum(counts.values()),"dated records",len(months),"months",dict(counts),"undated excluded",dict(undated))
     return idx
+
