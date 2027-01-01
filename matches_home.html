@@ -11,7 +11,7 @@
 <header><div><strong class="brand">SPORT ANALYTICS</strong><nav></nav></div></header>
 <main>
 <section class="calendar-heading"><div><h1>Mecze</h1><p id="cal-status" role="status">Wczytywanie kalendarza…</p></div><button id="cal-today" type="button">Dzisiaj</button></section>
-<section class="cal-box cal-controls" aria-label="Wybór dnia i dyscypliny">
+<div class="calendar-workspace"><section class="cal-box cal-controls" aria-label="Wybór dnia i dyscypliny">
 <div class="date-line"><button id="cal-prev" type="button" aria-label="Poprzedni dzień">‹</button><div class="date-center"><label for="cal-date">Data spotkań</label><input id="cal-date" type="date"></div><button id="cal-next" type="button" aria-label="Następny dzień">›</button></div>
 <div class="date-strip" id="cal-days" aria-label="Sąsiednie dni"></div>
 <div id="cal-sports" class="sport-strip" aria-label="Dyscypliny"></div>
@@ -23,10 +23,10 @@
 </div>
 <div class="cal-options"><label><input id="cal-favonly" type="checkbox"> Tylko ulubione</label><label><input id="cal-rich" type="checkbox"> Mecze ze statystykami</label></div>
 </section>
-<div class="cal-list-head"><h2 id="cal-title">Spotkania</h2><span id="cal-count"></span></div>
+<section class="calendar-results-pane"><div class="cal-list-head"><h2 id="cal-title">Spotkania</h2><span id="cal-count"></span></div>
 <div id="cal-results" aria-live="polite"></div>
 <button id="cal-more" type="button" hidden>Wczytaj więcej spotkań</button>
-<aside class="cal-note"><p>Daty zgodne z kalendarzem źródła, najczęściej lokalne dla rozgrywek. Zaktualizowane dane nie są transmisją na żywo. Brak wyniku albo statystyk nie oznacza zera.</p><p id="cal-coverage"></p><p><a href="./triangles.html?tab=coverage">Pełna kontrola źródeł piłkarskich</a> · <a href="./data_quality.html">Jakość danych</a> · <a href="./football_events.html">Archiwum wszystkich sportów</a> · <a href="./tennis_archive.html">Archiwum tenisa (daty turniejów)</a> · <a href="./volleyball.html">PlusLiga (także wyniki bez dat)</a></p></aside>
+</section></div><aside class="cal-note"><p>Daty zgodne z kalendarzem źródła, najczęściej lokalne dla rozgrywek. Zaktualizowane dane nie są transmisją na żywo. Brak wyniku albo statystyk nie oznacza zera.</p><p id="cal-coverage"></p><p><a href="./triangles.html?tab=coverage">Pełna kontrola źródeł piłkarskich</a> · <a href="./data_quality.html">Jakość danych</a> · <a href="./football_events.html">Archiwum wszystkich sportów</a> · <a href="./tennis_archive.html">Archiwum tenisa (daty turniejów)</a> · <a href="./volleyball.html">PlusLiga (także wyniki bez dat)</a></p></aside>
 </main>
 <dialog id="cal-dialog" aria-label="Szczegóły spotkania">
 <div class="detail-top"><span id="detail-context"></span><button id="detail-close" aria-label="Zamknij szczegóły" type="button">✕</button></div>
@@ -36,3 +36,4 @@
 </dialog>
 </body>
 </html>
+

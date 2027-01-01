@@ -1,0 +1,72 @@
+/* 4.1 layout only: keep established black, navy and sport accents. */
+body[data-layout="41"]{--workspace-width:224px}
+body[data-layout="41"] .workspace-nav{display:flex;flex-direction:column;align-items:stretch;gap:14px!important;padding:18px 12px!important;background:#0b0d12;border-right:1px solid #29313e;min-width:0}
+.workspace-nav .workspace-brand{display:block;text-align:left!important;font-size:17px!important;font-weight:850!important;letter-spacing:-.7px;line-height:1.28;padding:9px 10px!important;border:0!important;background:transparent!important;color:#f1f7ff!important;flex:none!important}
+.workspace-brand span{display:block;font-size:13px;font-weight:650;letter-spacing:.13em;color:#a3b0c2}
+.workspace-nav .nav-group{display:flex;flex-direction:column;gap:5px}
+.workspace-nav .nav-caption{font-size:11px;color:#a3b0c2;padding:0 10px;font-weight:650;letter-spacing:.025em}
+.workspace-nav .nav-items{display:flex;flex-direction:column;gap:4px}
+body[data-layout="41"] .workspace-nav .nav-items a{display:block;text-align:left!important;padding:9px 10px!important;min-height:40px;font-size:13px!important;font-weight:600;white-space:normal!important;border:1px solid transparent!important;background:transparent!important;border-radius:7px!important;box-shadow:none!important}
+body[data-layout="41"] .workspace-nav .nav-items a:hover,body[data-layout="41"] .workspace-nav .nav-items a:focus-visible{background:#1b2535!important;border-color:#435571!important}
+body[data-layout="41"] .workspace-nav .nav-items a.active{background:#253149!important;border-color:#8199ca!important;color:#e0e9fa!important}
+body[data-layout="41"] .workspace-nav .nav-items a[data-sport-nav].active{color:var(--sport-nav-color,#d4d4d4)!important;border-color:var(--sport-nav-color,#8199ca)!important}
+.workspace-nav a[data-sport-nav="volleyball"]{--sport-nav-color:#b9a2dd}
+body[data-layout="41"] .workspace-nav .nav-items a[data-sport-nav]{border-left:2px solid var(--sport-nav-color,#494949)!important}
+body[data-layout="41"] .sport-links{display:flex!important;overflow-x:auto;flex-wrap:nowrap!important;padding:2px 0 9px;gap:7px!important;border-bottom:1px solid #29313e}
+body[data-layout="41"] .sport-links a{flex:0 0 auto;min-height:38px!important;white-space:nowrap!important;padding:9px 13px!important}
+.calendar-workspace,.calendar-results-pane,.studio-view-pane{min-width:0}
+.calendar-results-pane .cal-list-head{margin-top:0}
+body[data-layout="41"] .calendar-workspace .calendar-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.studio-workspace{min-width:0}
+body[data-layout="41"] .studio-selectors{grid-template-columns:repeat(3,minmax(0,1fr))}
+body[data-layout="41"] .studio-selectors label:nth-child(4),body[data-layout="41"] .studio-selectors label:nth-child(5){grid-column:auto}
+body[data-layout="41"] .studio-tabs button{text-align:left;white-space:normal;min-height:43px}
+@media(min-width:1050px){
+ body[data-layout="41"]{padding-left:var(--workspace-width)!important}
+ body[data-layout="41"] > header{min-height:52px}
+ body[data-layout="41"] .workspace-nav{position:fixed;top:0;bottom:0;left:0;width:var(--workspace-width)!important;overflow-y:auto;overscroll-behavior:contain;z-index:20;flex:none}
+ body[data-layout="41"] main{padding:26px 30px!important}
+ .calendar-workspace{display:grid;grid-template-columns:248px minmax(0,1fr);align-items:start;gap:20px}
+ .calendar-workspace .cal-controls{position:sticky;top:14px;margin:0!important;min-width:0;max-height:calc(100vh - 28px);overflow-y:auto}
+ body[data-layout="41"] .calendar-workspace .calendar-filters{grid-template-columns:minmax(0,1fr)}
+ .calendar-workspace .sport-strip{display:grid;grid-template-columns:minmax(0,1fr)}
+ .calendar-workspace .date-strip{display:flex;overflow-x:auto}
+ .calendar-workspace .date-line{gap:4px}
+ .calendar-workspace .date-center{min-width:0}
+ .calendar-workspace .date-center input{min-width:0;width:100%}
+ .calendar-workspace .cal-options{display:grid;gap:8px}
+}
+@media(min-width:1360px){
+ .studio-workspace{display:grid;grid-template-columns:174px minmax(0,1fr);align-items:start;gap:16px}
+ body[data-layout="41"] .studio-tabs{display:flex;flex-direction:column;position:sticky;top:16px;overflow:visible;padding:0;background:transparent}
+ .studio-view-pane>section>.studio-panel:first-child{margin-top:0}
+}
+@media(max-width:1049px){
+ body[data-layout="41"] .workspace-nav{position:static;border:0;overflow:auto;display:flex;flex-direction:row;align-items:stretch;gap:12px!important;padding:6px 0!important;scrollbar-width:thin}
+ .workspace-nav .workspace-brand{display:none}
+ .workspace-nav .nav-group{flex:none}
+ .workspace-nav .nav-items{flex-direction:row;gap:4px}
+ body[data-layout="41"] .workspace-nav .nav-items a{white-space:nowrap!important;min-height:40px}
+ body[data-layout="41"] .workspace-nav .nav-caption{padding-left:8px}
+}
+@media(max-width:620px){
+ body[data-layout="41"] .studio-selectors{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-layout="41"] .calendar-workspace .calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+ body[data-layout="41"] .studio-panel{padding:13px}
+}
+@media(min-width:1050px){
+ .calendar-workspace .date-line button{width:32px;height:40px;flex:0 0 32px;padding:0!important}
+ .calendar-workspace .date-center{flex:1;display:flex;flex-direction:column;gap:3px}
+ .calendar-workspace .date-strip>*{flex-shrink:0}
+}
+/* Embedded triangle lab owns only its content; don't reserve global navigation. */
+html.triangle-embedded body[data-layout="41"]{padding-left:0!important}
+@media(min-width:1050px) and (max-width:1220px){
+ body[data-layout="41"][data-profile-sport] .dashboard-workspace{grid-template-columns: minmax(0,1fr)}
+ body[data-layout="41"][data-profile-sport] .dashboard-select{position:static;min-height:0;border-right:0;border-bottom:1px solid #30343b}
+ body[data-layout="41"][data-profile-sport] .dashboard-select .filters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+.studio-country-title{display:flex;align-items:center;gap:7px;min-height:22px}
+#studio-country-flag{display:inline-flex;gap:4px;align-items:center}
+#studio-country-flag img{border-radius:50%;object-fit:cover;width:22px;height:22px;border:1px solid #434c5e}
+.studio-selectors label{align-self:start}

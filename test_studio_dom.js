@@ -14,8 +14,9 @@ $("window").value="20";$("line").value="5";$("direction").value="over";$("model-
 const site=process.argv[2];const games=Array.from({length:20},(_,i)=>({date:"2026-12-"+String(30-i).padStart(2,"0"),opponent:i%2?"B":"A",opponent_id:i%2?"b":"a",venue:i%2?"home":"away",score:"2:1",v:{corners:i,shots:i+10}}));
 const data={
  "studio_data/index.json":{date:"2027-01-01",leagues:[{id:"l",name:"L",sport:"football"}],profiles:2,coverage:{football:{finished:20}},journal:{periods:{}},sources:[]},
- "trend_data/football.json":{files:[{league:"L",file:"football-000.json"}]},
+ "trend_data/football.json":{files:[{league:"L",country:"England",file:"football-000.json"},{league:"La Liga",country:"Spain",file:"football-001.json"}]},
  "trend_data/football-000.json":{entities:[{id:"a",name:"A",league:"L",games},{id:"b",name:"B",league:"L",games}]},
+ "trend_data/football-001.json":{entities:[{id:"s",name:"Spanish",league:"La Liga",games}]},
  "studio_data/search.json":[{id:"a",name:"Alicja",sport:"football",league:"L",n:20}],
  "studio_data/l.json":[{name:"A",rating:1600,games:20,trend:[["2026-12",1600]],last:"2026-12-30"}],
  "studio_data/models.json":["history","weighted","context"].map(model=>({sport:"football",scope:"mecz",field:"f_o25",n:100,model,brier:.24,bins:[{bin:5,n:100,predicted:.5,actual:.5}]})),
@@ -28,7 +29,7 @@ ctx.window=ctx;ctx.self=ctx;vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,"studio_core.js"),"utf8"),ctx);
 vm.runInContext(fs.readFileSync(path.join(__dirname,"studio40.js"),"utf8"),ctx);
 const pause=(n=50)=>new Promise(r=>setTimeout(r,n));
-(async()=>{await pause();assert($("profile-cards").textContent.includes("Średnia"));$("metric").value="corners";$("metric").onchange();$("advanced").checked=true;$("advanced").onchange();$("metric2").value="shots";$("metric2").onchange();assert($("charts").textContent.includes("Korelacja Pearsona"));assert(!$("export").disabled);
+(async()=>{await pause();assert($("profile-cards").textContent.includes("Średnia"));if(!site){assert.equal($("country-studio").childNodes.length,2);$("country-studio").value="Spain";$("country-studio").onchange();await pause();assert.equal($("lg").value,"La Liga");assert($("profile-cards").textContent.includes("Spanish"));$("country-studio").value="England";$("country-studio").onchange();await pause();assert.equal($("lg").value,"L");}$("metric").value="corners";$("metric").onchange();$("advanced").checked=true;$("advanced").onchange();$("metric2").value="shots";$("metric2").onchange();assert($("charts").textContent.includes("Korelacja Pearsona"));assert(!$("export").disabled);
 $("global-search").value="Alicja";$("global-search").oninput();await pause(250);assert($("search-out").textContent.includes("Alicja"));
 views.find(b=>b.dataset.view==="ratings").click();await pause();assert($("elo-table").textContent.includes("ELO"));
 views.find(b=>b.dataset.view==="models").click();await pause();assert($("models-table").textContent.includes("Brier")||$("models-table").textContent.includes("Kontekst"));assert($("model-cal").textContent.includes("Śr. szacunek"));

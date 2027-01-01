@@ -35,9 +35,24 @@ def archive(root=ROOT,today=None,dl=None):
     hp=root/"history.json";dp=root/"data.json";hist=h.load(hp);data=h.load(dp)
     current=b.season_start(today)+1;state=h.load(root/"nhl_deep_state.json")
     old=hist.setdefault("matches",{}).setdefault("nhl",[]);index={b.key(r):r for r in old};added=0
-    # Fill explicitly missing 2023/24 and older seasons available from this source, plus daily fixtures.
-    for yr in [2011,2012,2013,2024,current]:
-        if yr!=current and state.get(str(yr),{}).get("results") and any(str(r.get("event_id","")).startswith(str(yr-1)) for r in old):continue
+    # Current season always; rotate two historically incomplete seasons daily.
+    # A failed or partial season is retried later, not treated as complete.
+    season_counts=defaultdict(int)
+    for r in old:
+        if r.get("event_id") and r.get("status") in ("FT","AOT","AP"):
+            try:season_counts[b.season_start(b.iso_day(r["date"]))+1]+=1
+            except (ValueError,KeyError,TypeError):pass
+    candidates=[]
+    for yr in range(2011,current):
+        status=state.get(str(yr),{})
+        count=season_counts[yr]
+        if status.get("results",0)>=100 and count>=status["results"]*.97 and status.get("checked","")>=str(today-timedelta(days=90)):continue
+        attempt=status.get("attempted","")
+        if attempt>=str(today-timedelta(days=7)):continue
+        # Unchecked seasons first; then oldest attempts. Prioritize smaller coverage as a tiebreaker.
+        candidates.append((attempt,count,-yr,yr))
+    for yr in [current]+[v[3] for v in sorted(candidates)[:2]]:
+        state.setdefault(str(yr),{})["attempted"]=str(today)
         url=BASE+f"nhl_schedules/nhl_schedule_{yr}.parquet"
         try:
             rr=schedule(dl.raw(url,max_bytes=30_000_000),today,url)
@@ -57,7 +72,7 @@ def archive(root=ROOT,today=None,dl=None):
                     known={b.key(r) for r in existing}
                     existing.extend(r for r in rr if r["status"]=="NS" and b.key(r) not in known)
                     games["nhl"]=existing
-            if sum(r["status"]=="FT" for r in rr)>=100:state[str(yr)]={"results":sum(r["status"]=="FT" for r in rr),"checked":str(today)}
+            if sum(r["status"]=="FT" for r in rr)>=100:state[str(yr)]={"results":sum(r["status"]=="FT" for r in rr),"checked":str(today),"attempted":str(today)}
             print("NHL static season",yr,count,"new",len(rr),"records")
         except Exception as e:print("::warning::NHL static season",yr,str(e)[:160])
     hist["matches"]["nhl"]=sorted(index.values(),key=lambda x:x["date"]);hist.setdefault("team_stats",{})["nhl"]=h.team_stats(hist["matches"]["nhl"])
@@ -119,4 +134,5 @@ def players(root=ROOT,today=None,dl=None):
 if __name__=="__main__":
     import sys
     players() if "--players" in sys.argv else archive()
+
 

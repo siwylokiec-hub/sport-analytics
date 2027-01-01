@@ -35,7 +35,7 @@ def parse_csv(blob,today):
                 utc=datetime.fromisoformat(kickoff.replace("Z","+00:00"))
                 if not utc.tzinfo:continue
                 d=utc.astimezone(ZoneInfo(TZ[code.split(".")[0]])).date()
-            if b.season_start(d)!=yr or d>=today or not 2023<=yr<=2025:continue
+            if b.season_start(d)!=yr or d>=today or not 2023<=yr<=b.season_start(today):continue
             ft=pair(r["ft_result"]);ht=pair(r.get("ht_result"))
             if not ft or ft!=(int(r["home_goals"]),int(r["away_goals"])):continue
             if ht and any(x>y for x,y in zip(ht,ft)):ht=None
@@ -205,11 +205,11 @@ def current_txt(root=ROOT,today=None,dl=None):
 def history(root=ROOT,today=None,dl=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
     dl=dl or b.Downloader();p=root/"football_ccby.json";cached=h.load(p)
-    if not cached.get("matches"):
+    if not cached.get("matches") or cached.get("checked","")<str(today-timedelta(days=7)):
         try:
             rows=parse_csv(dl.raw(DATASET,max_bytes=20_000_000),today)
-            if len(rows)<1000 or len({r["league"] for r in rows})<15:raise ValueError("Incomplete CC BY source")
-            cached={"matches":rows,"source":DATASET,"attribution":CREDIT,"license_url":"https://creativecommons.org/licenses/by/4.0/"}
+            if len(rows)<max(1000,len(cached.get("matches",[]))*.90) or len({r["league"] for r in rows})<15:raise ValueError("Incomplete CC BY source")
+            cached={"matches":rows,"checked":str(today),"source":DATASET,"attribution":CREDIT,"license_url":"https://creativecommons.org/licenses/by/4.0/"}
             h.save(p,cached)
         except Exception as e:
             print("::warning::CC BY archive unavailable:",str(e)[:160])

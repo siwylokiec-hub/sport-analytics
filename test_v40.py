@@ -67,4 +67,4 @@ class V40Tests(unittest.TestCase):
         self.assertIn('href="./studio40.html"',navigation("index.html"))
         result=inject(Path("studio40.html").read_text(),"studio40.html")
         self.assertIn('aria-current="page"',result)
-        self.assertIn('studio40.js?v=400',result)
+        self.assertIn('studio40.js?v=410',result)

@@ -47,6 +47,7 @@ ASSETS = [
     "ekstraklasa.js",
     "risk39.js",
     "studio40.css",
+    "layout41.css",
     "studio40.js",
     "studio_core.js",
     "studio_worker.js",
@@ -185,23 +186,27 @@ def navigation(current):
         elif (sport and sport == current_sport) or parent_active: attr += ' aria-current="true"'
         if sport: attr += f' data-sport-nav="{sport}"'
         return f'<a href="./{url}"{attr}>{label}</a>'
-    primary = item("index.html","📅 Mecze",section=True) + "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
-    primary += item("volleyball.html","🏐 Siatkówka",section=True)
-    primary += item("analysis.html","📊 Analizy",section=True)
-    primary += item("studio40.html","🔬 Studio",section=True)
-    primary += item("daily_picks.html","🎯 Typy dnia",section=True)
-    primary += item("risk_picks.html","🎲 Typy ryzykowne",section=True)
-    primary += item("lamaki.html","🔄 Łamaki",section=True,parent_active=current in ("lamaki_dziennik.html","triangles.html"))
-    primary += item("lamaki_dnia.html","📊 Łamaki dnia",section=True)
-    tools = ""
-    return ('<nav class="unified-nav" aria-label="Menu główne">'
-            '<div class="sports-nav">' + primary + '</div>' +
-            (('<div class="tools-nav">' + tools + '</div>') if tools else '') + '</nav>')
+    overview = item("index.html","📅 Mecze",section=True) + item("analysis.html","📊 Analizy",section=True)
+    overview += item("studio40.html","🔬 Studio",section=True,parent_active=current=="trends.html")
+    sports = "".join(item(main,label,sport) for sport,(main,_,label,_) in SPORTS.items())
+    sports += item("volleyball.html","🏐 Siatkówka",sport="volleyball")
+    reports = item("daily_picks.html","🎯 Typy dnia",section=True)
+    reports += item("risk_picks.html","🎲 Typy ryzykowne",section=True)
+    reports += item("lamaki.html","🔄 Łamaki",section=True,parent_active=current in ("lamaki_dziennik.html","triangles.html"))
+    reports += item("lamaki_dnia.html","📊 Łamaki dnia",section=True)
+    data = item("data_quality.html","Jakość danych",section=True)
+    def group(title,contents):
+        return f'<div class="nav-group"><span class="nav-caption">{title}</span><div class="nav-items">{contents}</div></div>'
+    return ('<nav class="unified-nav workspace-nav" aria-label="Menu główne">'
+            '<a class="workspace-brand" href="./index.html" aria-label="Sport Analytics – Mecze">SPORT<span>ANALYTICS</span></a>'
+            + group("Przegląd",overview) + group("Dyscypliny",sports)
+            + group("Prognozy i łamaki",reports) + group("Baza",data) + '</nav>')
+
 
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
-    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.0")]
+    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.1")]
     if sport == "football":links.extend([("ekstraklasa.html","🇵🇱 Ekstraklasa"),("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
     if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
@@ -290,7 +295,7 @@ def inject(html, page):
                 1
             )
 
-    html = html.replace("</head>", CSS + '\n<link rel="stylesheet" href="./dashboard26.css">\n</head>', 1)
+    html = html.replace("</head>", CSS + '\n<link rel="stylesheet" href="./dashboard26.css">\n<link rel="stylesheet" href="./layout41.css?v=410">\n</head>', 1)
 
     m = re.search(
         r"<header\b[^>]*>.*?</header>",
@@ -324,6 +329,7 @@ def inject(html, page):
             raise ValueError(f"Nie udało się dodać menu: {page}")
 
     html = html[:m.start()] + header + html[m.end():]
+    html = re.sub(r"<body\b", '<body data-layout="41"', html, count=1)
 
     if page in PROFILE_PAGES or page in ("tennis.html","lamaki.html","triangles.html"):
         html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=380"></head>',1)
@@ -476,7 +482,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 4.0: pakiet gotowy.")
+    print("Sport Analytics 4.1: pakiet gotowy.")
 
 
 if __name__ == "__main__":

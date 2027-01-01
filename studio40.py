@@ -158,7 +158,7 @@ def search_index(out,today=None):
         idx=load(out/"trend_data"/(sp+".json"))
         for f in idx.get("files",[]):
             for e in load(out/"trend_data"/f["file"]).get("entities",[]):
-                data.append({"sport":sp,"league":e["league"],"name":e["name"],"id":e["id"],"n":e["total"],"last":e["games"][0]["date"]})
+                data.append({"sport":sp,"country":f.get("country","Other"),"league":e["league"],"name":e["name"],"id":e["id"],"n":e["total"],"last":e["games"][0]["date"]})
                 rs=e["games"][:20]
                 if today is None or len(rs)<20 or rs[0]["date"]<str(today-timedelta(days=45)) or any(r.get("date_basis") for r in rs):continue
                 for field in set.intersection(*(set(r["v"]) for r in rs)):
@@ -166,7 +166,7 @@ def search_index(out,today=None):
                     if any(type(v) not in (int,float) or not math.isfinite(v) for v in values):continue
                     a=statistics.mean(values[:5]);b=statistics.mean(values[5:]);sd=statistics.pstdev(values[5:])
                     if sd<=0 or abs(a-b)<sd:continue
-                    anomalies[sp].append({"sport":sp,"league":e["league"],"name":e["name"],"id":e["id"],"field":field,"recent5":round(a,2),"prior15":round(b,2),"delta":round(a-b,2),"score":round(abs(a-b)/sd,2),"last":rs[0]["date"]})
+                    anomalies[sp].append({"sport":sp,"country":f.get("country","Other"),"league":e["league"],"name":e["name"],"id":e["id"],"field":field,"recent5":round(a,2),"prior15":round(b,2),"delta":round(a-b,2),"score":round(abs(a-b)/sd,2),"last":rs[0]["date"]})
     return data,{s:sorted(rs,key=lambda r:-r["score"])[:30] for s,rs in anomalies.items()}
 
 def build(root,out,idx,today=None):
@@ -176,7 +176,7 @@ def build(root,out,idx,today=None):
     ratings=elo(calendar_rows(out,idx,start,str(today)),today)
     leagues=[]
     for lid,rs in ratings.items():
-        l=idx["leagues"][lid];save(folder/(lid+".json"),rs);leagues.append({"id":lid,"name":l["name"],"sport":l["sport"],"n":len(rs)})
+        l=idx["leagues"][lid];save(folder/(lid+".json"),rs);leagues.append({"id":lid,"name":l["name"],"sport":l["sport"],"country":l.get("country","Other"),"n":len(rs)})
     recent=list(calendar_rows(out,idx,str(today-timedelta(days=240)),end))
     boxes=player_boxes(root,recent,today)
     benchmarks=test_models(recent,today,boxes)
@@ -190,8 +190,9 @@ def build(root,out,idx,today=None):
     for days in (7,30,90):
         days_rows=[p for d,ps in risk.get("journal",{}).items() if str(today-timedelta(days=days-1))<=d<=str(today) for p in ps]
         risk_periods[str(days)]=dict(Counter(p.get("status","pending") for p in days_rows))
+    quality=[{"name":l["name"],"sport":l["sport"],"country":l.get("country","Other"),**{k:l.get("coverage",{}).get(k) for k in ("finished","detailed","upcoming","first_result","last_result","last_detail","last_fixture","conflicts")}} for l in idx["leagues"].values()]
     save(folder/"index.json",{"date":str(today),"elo_from":start,"leagues":sorted(leagues,key=lambda v:(v["sport"],v["name"])),
-        "profiles":len(search),"coverage":idx.get("coverage",{}),"models":len(benchmarks),"test_from":str(today-timedelta(days=90)),
+        "profiles":len(search),"coverage":idx.get("coverage",{}),"league_quality":quality,"models":len(benchmarks),"test_from":str(today-timedelta(days=90)),
         "risk_summary":risk.get("summary",{}),"risk_periods":risk_periods,"journal":research.get("journal",{}),"triangle_reports":tri.get("reports",{}),
         "sources":research.get("diagnostics",{}).get("sources",[]),"pending":research.get("diagnostics",{}).get("overdue",0)})
     print("Studio 4.0:",len(search),"profiles,",len(leagues),"rating leagues,",len(benchmarks),"model comparisons")

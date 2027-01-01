@@ -1,8 +1,9 @@
 """Stable competition labels for merging explicitly identified domestic leagues."""
 from update_stats import FOOT_LEAGUES
 from football_expand import LEAGUES
-COUNTRIES={"en":"England","de":"Germany","es":"Spain","it":"Italy","fr":"France","nl":"Netherlands","pt":"Portugal","at":"Austria","be":"Belgium","gr":"Greece","sco":"Scotland","tr":"Turkey","pl":"Poland","ch":"Switzerland","cz":"Czech Republic","dk":"Denmark","se":"Sweden","no":"Norway","fi":"Finland","ie":"Ireland","is":"Iceland","hu":"Hungary","ro":"Romania","bg":"Bulgaria","rs":"Serbia","si":"Slovenia","hr":"Croatia","sk":"Slovakia","ua":"Ukraine","ru":"Russia","br":"Brazil","ar":"Argentina","cl":"Chile","bo":"Bolivia","py":"Paraguay","uy":"Uruguay","ec":"Ecuador","pe":"Peru","ve":"Venezuela","co":"Colombia","cr":"Costa Rica","mx":"Mexico","jp":"Japan","kr":"South Korea","ee":"Estonia","lv":"Latvia","lt":"Lithuania","au":"Australia","cn":"China","sa":"Saudi Arabia"}
+COUNTRIES={"en":"England","de":"Germany","es":"Spain","it":"Italy","fr":"France","nl":"Netherlands","pt":"Portugal","at":"Austria","be":"Belgium","gr":"Greece","sco":"Scotland","tr":"Turkey","pl":"Poland","ch":"Switzerland","cz":"Czech Republic","dk":"Denmark","se":"Sweden","no":"Norway","fi":"Finland","ie":"Ireland","is":"Iceland","hu":"Hungary","ro":"Romania","bg":"Bulgaria","rs":"Serbia","si":"Slovenia","hr":"Croatia","sk":"Slovakia","ua":"Ukraine","ru":"Russia","br":"Brazil","ar":"Argentina","cl":"Chile","bo":"Bolivia","py":"Paraguay","uy":"Uruguay","ec":"Ecuador","pe":"Peru","ve":"Venezuela","co":"Colombia","cr":"Costa Rica","mx":"Mexico","jp":"Japan","kr":"South Korea","ee":"Estonia","lv":"Latvia","lt":"Lithuania","au":"Australia","cn":"China","sa":"Saudi Arabia","eg":"Egypt","ma":"Morocco","dz":"Algeria","il":"Israel","ng":"Nigeria","tn":"Tunisia"}
 EXTRA={
+"eg.1":("Premier League","egypt"),"ma.1":("Botola Pro","morocco"),"dz.1":("Ligue 1","algir1"),"il.1":("Premier League","israel1"),"ng.1":("Premier Football League","nigeria1"),"tn.1":("Ligue Professionnelle 1","tunisia1"),
 "en.5":("National League","national"),"en.6.north":("National League North","north"),"en.6.south":("National League South","south"),
 "de.3":("3. Liga","germany3"),"fr.3":("National","france3"),"nl.2":("Eerste Divisie","holland2"),"nl.3":("Tweede Divisie","holland3"),
 "pl.1":("Ekstraklasa","poland1"),"pl.2":("Division 1","poland2"),"ch.1":("Super League","swiss1"),"ch.2":("Challenge League","swiss2"),
@@ -36,3 +37,4 @@ def country_top(country):
     for code,c in COUNTRIES.items():
         if c==country:return league_for(code+".1")
     return f"{country} · Najwyższa liga [ODC]"
+

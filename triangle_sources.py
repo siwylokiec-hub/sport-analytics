@@ -12,6 +12,7 @@ from htft_data import pair, day, valid_ht
 WFD="https://huggingface.co/datasets/mattcrawford/world-football-match-results/resolve/main/data/matches.csv"
 WFD_CREDIT="Matt Crawford, World Football Database v1.0.0, https://doi.org/10.5281/zenodo.24420784 — CC BY 4.0; upstream CC0"
 CREDITS=[CREDIT,WFD_CREDIT,"OpenFootball / existing Sport Analytics reconciled public archives"]
+COUNTRY_TZ={"Algeria":"Africa/Algiers","Morocco":"Africa/Casablanca","Egypt":"Africa/Cairo","Tunisia":"Africa/Tunis","Israel":"Asia/Jerusalem","Poland":"Europe/Warsaw","Germany":"Europe/Berlin","Spain":"Europe/Madrid","Italy":"Europe/Rome","France":"Europe/Paris","England":"Europe/London","Scotland":"Europe/London","Portugal":"Europe/Lisbon","Netherlands":"Europe/Amsterdam","Belgium":"Europe/Brussels","Austria":"Europe/Vienna","Greece":"Europe/Athens","Turkey":"Europe/Istanbul","Czech Republic":"Europe/Prague","Denmark":"Europe/Copenhagen","Sweden":"Europe/Stockholm","Norway":"Europe/Oslo","Finland":"Europe/Helsinki","Ireland":"Europe/Dublin","Iceland":"Atlantic/Reykjavik","Switzerland":"Europe/Zurich","Estonia":"Europe/Tallinn","Latvia":"Europe/Riga","Lithuania":"Europe/Vilnius","Hungary":"Europe/Budapest","Romania":"Europe/Bucharest","Bulgaria":"Europe/Sofia","Serbia":"Europe/Belgrade","Slovenia":"Europe/Ljubljana","Japan":"Asia/Tokyo","South Korea":"Asia/Seoul","China":"Asia/Shanghai","Saudi Arabia":"Asia/Riyadh","India":"Asia/Kolkata","Kuwait":"Asia/Kuwait","Thailand":"Asia/Bangkok","Azerbaijan":"Asia/Baku"}
 WFD_MAP={"Österr. 2. Liga":"at.2","Österr. Bundesliga":"at.1","Dutch Eredivisie":"nl.1","English Championship":"en.2","English Premier League":"en.1","Italian Serie B":"it.2","Portuguese Primeira Liga":"pt.1","Scottish Premiership":"sco.1","Segunda División de España":"es.2"}
 def save(path,data):
     temp=path.with_suffix(".tmp")
@@ -36,16 +37,20 @@ def ccby(blob,today):
         try:
             d=day(r["match_date"]); code=LEAGUES.get(r["league"])
             kickoff=r.get("kickoff_utc")
-            if (code or r.get("league")=="poland1") and kickoff:
+            tz=TZ.get(code.split(".")[0]) if code else COUNTRY_TZ.get(r.get("country"))
+            if tz and kickoff:
                 utc=datetime.fromisoformat(kickoff.replace("Z","+00:00"))
                 if not utc.tzinfo:continue
-                d=utc.astimezone(ZoneInfo(TZ[code.split(".")[0]] if code else "Europe/Warsaw")).date()
+                d=utc.astimezone(ZoneInfo(tz)).date()
             if not d or d>=today:continue
             ft=pair(r["ft_result"])
             if ft!=(int(r["home_goals"]),int(r["away_goals"])):continue
             league=FOOT_LEAGUES[code] if code else ("England · National League" if r["country"]=="England" and r["league_name"]=="National League" else f'{r["country"]} · {r["league_name"]} [{r["league"]}]')
-            row=make(d,league,domestic_season(r["season"]),r["home_team"],r["away_team"],ft,pair(r.get("ht_result")),"Devetak CC BY 4.0",date_basis="league-local" if code or r.get("league")=="poland1" else "UTC")
-            if row:rows.append(row)
+            row=make(d,league,domestic_season(r["season"]),r["home_team"],r["away_team"],ft,pair(r.get("ht_result")),"Devetak CC BY 4.0",date_basis="league-local" if tz and kickoff else "UTC",license="CC BY 4.0",attribution=CREDIT,kickoff_utc=kickoff or "")
+            if row:
+                minutes=[int(v) for v in str(r.get("all_goal_times","")).split(",") if v.isdigit() and 1<=int(v)<=130]
+                if sum(ft)==len(minutes) and minutes:row["goal_minutes"]=minutes
+                rows.append(row)
         except (ValueError,TypeError,KeyError):continue
     return rows
 def wfd(blob,today):
@@ -94,7 +99,7 @@ def unique(rows):
         if len({r["score"] for r in group})!=1:continue
         row=dict(group[0]);ht={r["half_time"] for r in group if r["half_time"]}
         row["half_time"]=next(iter(ht)) if len(ht)==1 else ""
-        for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+        for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","stats_home","stats_away"):
             vals=[r[f] for r in group if r.get(f)]
             if vals and all(v==vals[0] for v in vals):row[f]=vals[0]
         for f in ("stats_home","stats_away"):row[f]=merge_stats(group,f)
@@ -114,7 +119,7 @@ def collect(root,output,today):
         if not row:continue
         matches=index.get((row["league"],row["date"],row["home_id"],row["away_id"]),[])
         if len(matches)==1 and matches[0].get("score")==row["score"]:
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","stats_home","stats_away"):
                 if matches[0].get(f):row[f]=matches[0][f]
         rows.append(row)
     from football_deep import caches
@@ -174,7 +179,7 @@ def collect(root,output,today):
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
             r["half_time"]=next(iter(hts)) if len(hts)==1 else ""
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","venue","city","attendance","attribution","license","kickoff_utc"):
+            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","venue","city","attendance","attribution","license","kickoff_utc"):
                 vals=[x[f] for x in [r]+exact if x.get(f)]
                 if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
                 elif vals:r.pop(f,None)

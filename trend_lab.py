@@ -240,7 +240,7 @@ def build(root=ROOT,output=None,today=None,calendar_index=None):
         # Use the unified exact-dated archive, including Ekstraklasa and merged stat conflicts.
         from studio40 import calendar_rows
         team_source=defaultdict(list)
-        for r in calendar_rows(output or root/"_site",calendar_index,str(today-timedelta(days=1826)),str(today)):
+        for r in calendar_rows(output or root/"_site",calendar_index,str(today-timedelta(days=2922)),str(today)):
             if r["sport"] not in COUNTS or r["status"] not in ("FT","AOT","AP") or r["info"].get("partial_goal_only"):continue
             team_source[r["sport"]].append({**r["info"],**{k:r[k] for k in ("date","league","home","away","score","status")}})
     grouped={}
@@ -256,10 +256,13 @@ def build(root=ROOT,output=None,today=None,calendar_index=None):
         leagues=defaultdict(list)
         for r in rows:leagues[r["league"]].append(r)
         files=[]
+        from league_catalog import country_for
+        known_countries={(l.get("sport"),l.get("name")):l.get("country") for l in (calendar_index or {}).get("leagues",{}).values()}
         for i,(league,rs) in enumerate(sorted(leagues.items())):
             file=f"{sport}-{i:03}.json"
             save(out/file,{"sport":sport,"league":league,"checked_at":today.isoformat(),"entities":rs})
-            files.append({"league":league,"file":file,"entities":len(rs)})
+            country=known_countries.get((sport,league)) or (country_for(league) if sport=="football" else {"nba":"USA / Canada","nhl":"USA / Canada","nba_players":"USA / Canada","nhl_players":"USA / Canada","volleyball":"Poland"}.get(sport,"International"))
+            files.append({"league":league,"country":country,"file":file,"entities":len(rs)})
         save(out/(sport+".json"),{"sport":sport,"checked_at":today.isoformat(),"limit":LIMIT,"entities":[],"files":files})
     save(out/"index.json",{"date":today.isoformat(),"sports":reports,"daily":daily_scan(grouped,h.load(root/"data.json"),today),"limit":LIMIT,"observed":observations})
     print("Trend Lab records:",reports)

@@ -76,21 +76,31 @@ def refresh_recent(old,today,fetch=official_recent):
     groups=defaultdict(list)
     for p in old.get("players",[]):groups[p["id"]].extend(p["history"])
     reports=[]
+    keys={pid:{(x["tournament_id"],x["match_num"],x["opponent_id"]):x for x in rs} for pid,rs in groups.items()}
+    # A new calendar year must not cut off corrections to the prior season.
+    years=[today.year]+([today.year-1] if today.month==1 else [])
     for tour in TOURS:
+      for yr in years:
         try:
-            raw,url=fetch(tour,today.year)
-            rows=parse(raw,tour,today.year)
-            rows=[r for r in rows if r["date"]<=today.isoformat()]
+            raw,url=fetch(tour,yr)
+            rows=[r for r in parse(raw,tour,yr) if r["date"]<=today.isoformat()]
             if not rows:raise ValueError("No current rows")
-            added=0
+            added=0;enriched=0
             for r in rows:
-                g=groups[r["id"]];key=(r["tournament_id"],r["match_num"],r["opponent_id"])
-                if any((x["tournament_id"],x["match_num"],x["opponent_id"])==key for x in g):continue
-                g.append(r);added+=1
-                r["source"]=url
-            reports.append({"tour":tour,"source":url,"added_player_rows":added,"status":"ok","latest_tournament_start":max(r["date"] for r in rows)})
+                pid=r["id"];key=(r["tournament_id"],r["match_num"],r["opponent_id"])
+                known=keys.setdefault(pid,{})
+                if key in known:
+                    prev=known[key]
+                    # Supplement missing fields only when the recorded score/result agrees.
+                    if all(prev.get(k)==r.get(k) for k in ("score","won","date")):
+                        for k,v in r.items():
+                            if k in prev and prev[k] is None and v is not None:
+                                prev[k]=v;enriched+=1
+                    continue
+                groups[pid].append(r);known[key]=r;added+=1;r["source"]=url
+            reports.append({"tour":tour,"year":yr,"source":url,"added_player_rows":added,"enriched_fields":enriched,"status":"ok","latest_tournament_start":max(r["date"] for r in rows)})
         except Exception as e:
-            reports.append({"tour":tour,"status":"unavailable","error":str(e)[:160]})
+            reports.append({"tour":tour,"year":yr,"status":"unavailable","error":str(e)[:160]})
     old["players"]=make_players(groups)
     old["recent_checked"]=today.isoformat();old["recent_reports"]=reports
     return old
@@ -416,5 +426,6 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
 
