@@ -726,11 +726,12 @@ def team_rank(hist, fixtures, target, as_of):
     return sorted(out,key=lambda r:(-r["rank_score"],-r["rate"],r["team"]))
 
 def upcoming_rankings(hist,fixtures,today):
-    # Seven dates (today plus six), aligned with the actual fixture collection window.
-    return {(today+timedelta(days=i)).isoformat(): {
-        "match":rank_day(hist,fixtures,today+timedelta(days=i)),
-        "team":team_rank(hist,fixtures,today+timedelta(days=i),today)
-    } for i in range(7)}
+    """Compatibility key for the old UI: only today's ranking is prepared."""
+    return {today.isoformat(): {
+        "match":rank_day(hist,fixtures,today),
+        "team":team_rank(hist,fixtures,today,today)
+    }}
+
 
 def evaluate(snapshots, hist, today):
 

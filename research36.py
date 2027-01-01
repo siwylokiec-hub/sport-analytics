@@ -45,7 +45,7 @@ def unpack(m,a,l):
 def identity(r):return (r["date"],r["lid"],r["hid"],r["aid"])
 def read_rows(output,idx,today,old):
     # Only read shards needed for evaluation / unresolved journal; no full archive transfer.
-    lo=(today-timedelta(days=240)).isoformat();hi=(today+timedelta(days=14)).isoformat()
+    lo=(today-timedelta(days=240)).isoformat();hi=today.isoformat()
     need={x["date"] for day in old.values() for x in day if x.get("status")=="pending"}
     rows=[]
     for month,m in idx["months"].items():
@@ -265,52 +265,71 @@ def build(root,output,idx,today=None):
     risk_journal=old.get("risk39_journal",{})
     relevant={k:journal.get(k,[])+risk_journal.get(k,[]) for k in journal.keys()|risk_journal.keys()}
     rows=read_rows(output,idx,today,relevant);lookup={identity(r):r for r in rows};boxes=pr.player_boxes(root,rows,today);players=pr.history(boxes,today);settle(journal,lookup,today,boxes);settle(risk_journal,lookup,today,boxes)
-    hist,backtest=chronological(rows,today);days={};risk_days={}
+    hist,backtest=chronological(rows,today)
+    day=str(today)
     models={(v["sport"],v["market"]):v for v in backtest};lc=league_baselines(rows,today)
-    for offset in range(14):
-        day=str(today+timedelta(days=offset));matches=[];teams=[];player=[];experimental=[]
+    # First successful issue is immutable for a day; a repeat run only settles it.
+    # Empty days may be retried if the open sources later provide fixtures.
+    new_regular=not journal.get(day)
+    new_risk=not risk_journal.get(day)
+    matches=[];teams=[];player=[];experimental=[]
+    if new_regular or new_risk:
         for r in rows:
             if r["date"]!=day or r["status"]!="NS":continue
-            rr={**r,"as_of":str(today)}
-            a=samples(hist,(r["lid"],r["hid"]),today,str(today));b=samples(hist,(r["lid"],r["aid"]),today,str(today))
-            pick=choose(rr,a,b)
-            if pick:
-                annotate(pick,models,lc);matches.append(pick)
-            teams+=team_choose(rr,a,b,all_fields=True)
-            player+=pr.candidates(rr,players,today,make_pick)
-            experimental.extend(make_pick(rr,*o) for o in market_candidates(rr,a,b,risk=True))
-            experimental.extend(team_choose(rr,a,b,risk=True))
-            experimental.extend(pr.candidates(rr,players,today,make_pick,risk=True))
-        days[day]=rankings({"match":matches,"team":teams,"player":player})
-        risk_days[day]=risk39.select(experimental)
-    if str(today) not in risk_journal and any(risk_days[str(today)].values()):
-        risk_journal[str(today)]=[{**p,"issued":str(today),"pending_reason":"Oczekiwanie na wynik."} for xs in risk_days[str(today)].values() for p in xs]
-    risk_days[str(today)]=risk39.grouped(risk_journal.get(str(today),[]))
-    old["risk39_journal"]=risk_journal
-    save(output/"risk39.json",{"date":str(today),"days":risk_days,"journal":risk_journal,"summary":risk39.summary(risk_journal)})
-    # Freeze first issued lists for each day, not the changing future-day preview.
-    if str(today) not in journal and any(days[str(today)][scope] for scope in SCOPES):
-        # Freeze global and per-sport top ten (deduplicated); never backfill an existing day.
+            rr={**r,"as_of":day}
+            a=samples(hist,(r["lid"],r["hid"]),today,day);b=samples(hist,(r["lid"],r["aid"]),today,day)
+            if new_regular:
+                pick=choose(rr,a,b)
+                if pick:
+                    annotate(pick,models,lc);matches.append(pick)
+                teams+=team_choose(rr,a,b,all_fields=True)
+                player+=pr.candidates(rr,players,today,make_pick)
+            if new_risk:
+                experimental.extend(make_pick(rr,*o) for o in market_candidates(rr,a,b,risk=True))
+                experimental.extend(team_choose(rr,a,b,risk=True))
+                experimental.extend(pr.candidates(rr,players,today,make_pick,risk=True))
+    if new_risk:
+        selected=risk39.select(experimental)
+        if any(selected.values()):
+            risk_journal[day]=[{**p,"issued":day,"pending_reason":"Oczekiwanie na wynik."} for xs in selected.values() for p in xs]
+    if new_regular:
+        ranked=rankings({"match":matches,"team":teams,"player":player})
         issued={}
-        views=[days[str(today)],*days[str(today)]["by_sport"].values()]
+        views=[ranked,*ranked["by_sport"].values()]
         for view in views:
             for scope in SCOPES:
                 for p in view.get(scope,[]):
                     k=(*identity(p),scope,p.get("player_key"),p.get("side"),p["market_code"])
-                    issued[k]={**p,"issued":str(today),"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
-        journal[str(today)]=list(issued.values())
-    # Preserve journal in already versioned insights.json; daily_insights.run preserves this property.
+                    issued[k]={**p,"issued":day,"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
+        # Retain today's per-statistic rankings too, rather than a mutable preview.
+        for scopes in ranked["by_field"].values():
+            for scope,fields in scopes.items():
+                for ps in fields.values():
+                    for p in ps:
+                        k=(*identity(p),scope,p.get("player_key"),p.get("side"),p["market_code"])
+                        issued[k]={**p,"issued":day,"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
+        if issued:journal[day]=list(issued.values())
+    public_journal={k:v for k,v in journal.items() if k<=day}
+    public_risk={k:v for k,v in risk_journal.items() if k<=day}
+    saved=saved_rankings(public_journal.get(day,[]))
+    days={day:saved}
+    risk_days={day:risk39.grouped(public_risk.get(day,[]))}
+    save(output/"risk39.json",{"date":day,"days":risk_days,"journal":public_risk,"summary":risk39.summary(public_risk),"daily_only":True})
+    # Preserve the versioned journal and legacy snapshots. Remove obsolete preview data.
     old["research36_journal"]=journal
+    old["risk39_journal"]=risk_journal
+    old["upcoming_rankings"]=days
+    old.pop("current_preview",None)
     save(root/"insights.36.tmp",old)
     (root/"insights.36.tmp").replace(root/"insights.json")
-    publish={**old,"date":str(today),"today_picks":[p for p in journal.get(str(today),[]) if p.get("scope","match")=="match"],"upcoming_rankings":days,"current_preview":days[str(today)].copy(),"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
-             "pick_history":journal,"legacy_pick_history":old.get("pick_history",{}),"research36_report":report(journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
-             "method":"3.8: min. 15 wyników każdej strony, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
-    # Both issued lists remain frozen; the separately labeled preview can change.
-    days[str(today)]=saved_rankings(journal.get(str(today),[]))
-    publish["today_picks"]=days[str(today)]["match"]
+    publish={**old,"date":day,"today_picks":saved["match"],"upcoming_rankings":days,
+             "daily_only":True,"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
+             "research36_journal":public_journal,"risk39_journal":public_risk,
+             "pick_history":public_journal,"legacy_pick_history":{k:v for k,v in old.get("pick_history",{}).items() if k<=day},
+             "research36_report":report(public_journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
+             "method":"4.4: wyłącznie bieżący dzień; min. 15 wyników, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
     save(output/"insights.json",publish)
-    diagnostics=quality(rows,idx,journal,today,{sp:sorted({f for f,_,_ in lines if f!="for"}) for sp,lines in TEAM_LINES.items()})
+    diagnostics=quality(rows,idx,public_journal,today,{sp:sorted({f for f,_,_ in lines if f!="for"}) for sp,lines in TEAM_LINES.items()})
     diagnostics["sources"]=[]
     poland=load(root/"poland38_report.json")
     if poland:
@@ -320,7 +339,7 @@ def build(root,output,idx,today=None):
         diagnostics["sources"].append({"label":label,"checked":d.get("checked_at") or None,
             "warnings":len(d.get("warnings",[])),"available":bool(d)})
     save(output/"research36_report.json",{"date":str(today),"diagnostics":diagnostics,"journal":publish["research36_report"],"backtest":backtest,"sports":idx.get("coverage",{}),"leagues":[{"name":v["name"],"sport":v["sport"],**v["coverage"]} for v in idx["leagues"].values() if "coverage" in v]})
-    print("Research 3.8:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
+    print("Research 4.4:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
     return publish
 
 

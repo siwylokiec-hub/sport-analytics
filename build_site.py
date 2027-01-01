@@ -497,7 +497,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 4.3: pakiet gotowy.")
+    print("Sport Analytics 4.4: pakiet gotowy.")
 
 
 if __name__ == "__main__":

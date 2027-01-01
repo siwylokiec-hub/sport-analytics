@@ -325,7 +325,7 @@ class Research362Tests(unittest.TestCase):
         rows[0][3]=21
         nba_player_totals(c,columns,rows,"verified")
         self.assertEqual(c[-1],{})
-    def test_preview_does_not_replace_journal(self):
+    def test_rerun_does_not_replace_journal(self):
         from research36 import build
         from match_calendar import save
         from tempfile import TemporaryDirectory
@@ -341,7 +341,8 @@ class Research362Tests(unittest.TestCase):
                 db=build(root,out,{"checked":r["date"],"leagues":{}},date(2027,1,1))
             self.assertEqual(db["today_picks"][0]["home"],"A")
             self.assertEqual(db["today_picks"][0]["status"],"hit")
-            self.assertEqual(db["current_preview"]["match"][0]["home"],"C")
+            self.assertNotIn("current_preview",db)
+            self.assertEqual(set(db["upcoming_rankings"]),{r["date"]})
             self.assertEqual(db["upcoming_rankings"][r["date"]]["match"][0]["home"],"A")
 
 class Research37Tests(unittest.TestCase):
@@ -453,4 +454,5 @@ from test_v40 import V40Tests
 from test_v41 import V41Tests
 from test_v42 import V42Tests
 from test_v43 import V43Tests
+from test_v44 import V44Tests
 if __name__=="__main__":unittest.main()

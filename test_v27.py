@@ -20,7 +20,7 @@ class Expansion(unittest.TestCase):
         h['football'].append(row('A','C',D+timedelta(days=1),'0:0'))
         r=team_rank(h,f,D+timedelta(days=2),D)
         self.assertEqual((r[0]['team'],r[0]['sample'],r[0]['average']),('A',15,2))
-        self.assertEqual(len(upcoming_rankings(h,f,D)),7)
+        self.assertEqual(set(upcoming_rankings(h,f,D)),{str(D)})
         h['football']=h['football'][:14]
         self.assertEqual(team_rank(h,f,D+timedelta(days=2),D),[])
     def test_volleyball(self):
@@ -31,3 +31,4 @@ class Expansion(unittest.TestCase):
         self.assertIsNone(valid_set_score('3:3'))
         data=b'<table><tr><th>Date</th><th>Home</th><th>Away</th><th>Score</th></tr><tr><td>2026-12-29</td><td>A</td><td>B</td><td>3:1</td></tr></table>'
         self.assertEqual(parse_matches(data,D,2026)[0]['score'],'3:1')
+

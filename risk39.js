@@ -21,18 +21,20 @@ function card(p){
 }
 try{
  const res=await fetch("./risk39.json",{cache:"no-store"});if(!res.ok)throw Error("Brak danych");const db=await res.json();
- const dates=[...new Set([...Object.keys(db.journal||{}),...Object.keys(db.days||{})])].sort();
- $("risk-date").replaceChildren(...dates.map(d=>new Option(d,d)));$("risk-date").value=db.date;
- function render(){const day=$("risk-date").value;const issued=db.journal?.[day];const list=db.days?.[day];
- $("risk-status").textContent=issued?"Zapisane prognozy":day>db.date?"Podgląd przyszłego dnia — może się zmienić":"Brak zapisanych prognoz";
+ const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+ const dates=[...new Set([today(),...Object.keys(db.journal||{}).filter(d=>d<=today())])].sort();
+ $("risk-date").replaceChildren(...dates.map(d=>new Option(d,d)));$("risk-date").value=today();
+ function render(){const day=$("risk-date").value;const current=today();const fresh=db.date===current;const issued=day<current||(day===current&&fresh)?db.journal?.[day]:null;
+ $("risk-status").textContent=day===current&&!fresh?"Oczekiwanie na dzisiejszą aktualizację (09:00, Warszawa)":issued?(day===current?"Zapisane prognozy dnia":"Archiwum · zapisane prognozy"):"Brak zapisanych prognoz";
  $("risk-categories").replaceChildren(...bands.map(([key,title,range,desc])=>{
    const sec=el("section",undefined,"risk-group");sec.dataset.band=key;
    const head=el("div",undefined,"risk-heading");head.append(el("h2",title),el("strong",range+" · kurs modelowy"));sec.append(head,el("p",desc));
-   const cards=el("div",undefined,"risk-cards");const rows=issued?issued.filter(p=>p.risk_band===key):list?.[key]||[];
+   const cards=el("div",undefined,"risk-cards");const rows=issued?issued.filter(p=>p.date===day&&p.risk_band===key):[];
    if(rows.length)cards.append(...rows.slice(0,3).map(card));else cards.append(el("p","Brak zdarzeń z odpowiednią próbą danych."));sec.append(cards);return sec;
  }));
  }
  $("risk-date").onchange=render;render();
+ const loadedDay=today();setInterval(()=>{if(today()!==loadedDay||db.date!==today()&&!document.hidden)location.reload()},600000);
  $("risk-journal").replaceChildren(...bands.map(([key,title])=>{const x=db.summary?.[key]||{},h=x.hit||0,m=x.miss||0,a=el("article",undefined,"risk-card");a.append(el("h3",title),el("p","Trafione: "+h+" · nietrafione: "+m),el("p","Oczekujące: "+(x.pending||0)+" · anulowane: "+(x.void||0)),el("strong","Skuteczność: "+(h+m?fmt(100*h/(h+m))+"%":"—")));return a}));
 }catch(e){$("risk-status").textContent="Dane dostępne po udanej aktualizacji workflow."}
 })();

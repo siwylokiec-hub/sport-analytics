@@ -235,7 +235,7 @@ th{
 <p>
     Ranking zdarzeń według statystyk historycznych.
     Procent oznacza częstość w badanej próbce,
-    nie przewidywane prawdopodobieństwo.
+    nie przewidywane prawdopodobieństwo. Nowy ranking tylko na bieżący dzień (czas Warszawy). Poprzednie dni znajdziesz w dzienniku.
 </p>
 
 
@@ -244,9 +244,9 @@ th{
 <div class="toolbar">
 
     <h2 id="rankTitle">Ranking dnia</h2>
-<label>Dzień <select id="rankDate"></select></label>
+<button type="button" id="refreshPicks">Odśwież</button>
 <label><input id="favOnly" type="checkbox"> Tylko ulubione</label>
-<label>Widok <select id="rankView"><option value="preview">Aktualny podgląd</option><option value="saved">Zapisany ranking</option></select></label>
+
 <label>Zakres <select id="scope"><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option><option value="player">Zawodnik NBA</option></select></label>
 
     <label>
@@ -270,7 +270,7 @@ th{
 </div>
 
 <div class="toolbar"><label>Statystyka <select id="field"><option value="">Wszystkie statystyki</option></select></label></div>
-<p id="note"></p>
+<p id="note" role="status"></p><p>Ręczna weryfikacja: <a href="https://www.sofascore.com/pl/" target="_blank" rel="noopener noreferrer">Sofascore</a> · <a href="https://www.flashscore.pl/" target="_blank" rel="noopener noreferrer">Flashscore</a> · <a href="https://superscore.com/" target="_blank" rel="noopener noreferrer">Superscore</a>. Nie są automatycznym źródłem danych.</p>
 
 <div id="picks" class="grid"></div>
 
@@ -551,13 +551,10 @@ function favMatch(r){
 }
 function renderPicks(){
 
-    const selected = $("rankDate").value || db.date;
+    const selected = today();
     const kind = $("scope").value;
-    const group = db.upcoming_rankings?.[selected];
-    const isToday = selected === db.date;
-    $("rankView").disabled = !isToday || !db.current_preview;
-    const preview = !isToday || ($("rankView").value === "preview" && !!db.current_preview);
-    const data = isToday && preview ? db.current_preview : group;
+    const fresh = db.date === selected;
+    const data = fresh ? db.upcoming_rankings?.[selected] : null;
     const sp = $("sport").value;
     const fields = data?.by_field?.[sp]?.[kind] || {};
     const fieldLabels = {for:"Gole / punkty",corners:"Rzuty rożne",shots:"Strzały",accurate_shots:"Strzały celne",yellow_cards:"Żółte kartki",red_cards:"Czerwone kartki",foul_events:"Faule",passes:"Podania",pts:"Punkty zawodnika",reb:"Zbiórki",ast:"Asysty",fg3m:"Trafione trójki",pra:"Punkty + zbiórki + asysty",pts_reb:"Punkty + zbiórki",pts_ast:"Punkty + asysty",reb_ast:"Zbiórki + asysty",stl:"Przechwyty",blk:"Bloki",tov:"Straty",hits:"Uderzenia ciałem",shots_blocked:"Zablokowane strzały",pim:"Minuty kar"};
@@ -570,37 +567,12 @@ function renderPicks(){
     $("field").disabled=kind==="match";
     const field=$("field").value;
     const list = field ? (fields[field]||[]) : sp && data?.by_sport ? (data.by_sport[sp]?.[kind]||[]) : (data?.[kind]||[]);
-    const rows = list.filter(r => (!sp || r.sport === sp) && (!$("favOnly").checked || favMatch(r))).slice(0,10).map((r,i)=>({r,i}));
+    const rows = list.filter(r => r.date === selected && (!sp || r.sport === sp) && (!$("favOnly").checked || favMatch(r))).slice(0,10).map((r,i)=>({r,i}));
 
-    $("rankTitle").textContent =
-
-        "Ranking – "+dateText(selected);
-
-
-    $("note").textContent =
-
-        (preview ? "Podgląd — nie zapisano do dziennika · " : "Zapisana migawka · ") + "Zdarzenia: "
-
-        +Math.min(list.length,10)+"/10"
-
-        +(
-
-            $("sport").value
-
-                ? " · po filtrze: "+rows.length
-
-                : ""
-        )
-
-        +(
-
-            db.date && db.date !== today()
-
-                ? " · wcześniejsza migawka"
-
-                : ""
-        );
-
+    $("rankTitle").textContent = "Typy dnia – "+dateText(selected);
+    $("note").textContent = fresh
+        ? "Zapisany ranking · Zdarzenia: "+rows.length+"/10 · stan na dzień aktualizacji"
+        : "Oczekiwanie na dzisiejszą aktualizację (harmonogram 09:00, Warszawa). Poprzednie typy są w dzienniku.";
 
     $("picks").replaceChildren();
 
@@ -663,7 +635,7 @@ function renderPicks(){
 
                 "p",
 
-                (r.scope === "team" || r.scope === "player" ? "Średnia: "+fmt(r.average)+" · " : "") + (preview ? "Podgląd" : label(r)) + (r.result ? " · "+r.result : "") + (r.observed_value != null ? " · wartość: "+fmt(r.observed_value) : ""),
+                (r.scope === "team" || r.scope === "player" ? "Średnia: "+fmt(r.average)+" · " : "") + label(r) + (r.result ? " · "+r.result : "") + (r.observed_value != null ? " · wartość: "+fmt(r.observed_value) : ""),
 
                 color(r)
             )
@@ -673,7 +645,7 @@ function renderPicks(){
         if(Number.isFinite(r.rate)&&r.rate>=0&&r.rate<=100){
             const meter=E("div",null,"picks43-meter"),fill=E("span");fill.style.width=r.rate+"%";meter.setAttribute("aria-label","Częstość historyczna "+pct(r.rate));meter.append(fill);c.append(meter);
         }
-        if (!preview && r.pending_reason) c.append(E("p",r.pending_reason,"pending"));
+        if (r.pending_reason) c.append(E("p",r.pending_reason,"pending"));
         const d = E("details");
 
 
@@ -723,7 +695,7 @@ function renderPicks(){
 
                 "p",
 
-                "Brak zdarzeń spełniających filtry i wymagania danych."
+                fresh ? "Brak zdarzeń spełniających filtry i wymagania danych." : "Dzisiejsze propozycje nie zostały jeszcze opublikowane."
             )
         );
     }
@@ -734,6 +706,7 @@ function snapshots(){
 
     return Object.entries(($("journalVersion").value==="legacy"?db.legacy_pick_history:db.pick_history) || {})
 
+        .filter(([date])=>date<=today())
         .sort((a,b) => b[0].localeCompare(a[0]))
 
         .flatMap(([date,items]) =>
@@ -745,7 +718,7 @@ function snapshots(){
                     ...r,
 
                     date:r.date || date
-                }))
+                })).filter(r=>r.date<=today())
 
                 : []
         );
@@ -753,8 +726,10 @@ function snapshots(){
 
 
 function refreshHistoryDates(){
+    const previous=$("date").value;
     $("date").replaceChildren(new Option("Wszystkie zapisane dni",""));
     for(const d of [...new Set(snapshots().map(r=>r.date))].sort().reverse())$("date").append(new Option(dateText(d),d));
+    if([...$("date").options].some(o=>o.value===previous))$("date").value=previous;
 }
 $("journalVersion").onchange=()=>{limit=50;refreshHistoryDates();renderHistory();};
 function renderHistory(){
@@ -932,7 +907,7 @@ function renderHistory(){
 }
 
 
-$("rankDate").onchange = $("scope").onchange = $("favOnly").onchange = $("rankView").onchange = $("field").onchange = renderPicks;
+$("scope").onchange = $("favOnly").onchange = $("field").onchange = renderPicks;
 
 $("sport").onchange = () => {
 
@@ -963,61 +938,41 @@ $("more").onclick = () => {
 };
 
 
-fetch("./insights.json",{
-
-    cache:"no-store"
-
-}).then(r => {
-
-    if(!r.ok){
-
-        throw Error(r.status);
+let loading=false;
+let firstLoad=true;
+let displayedDay=today();
+let lastAttempt=0;
+async function fetchPicks(){
+    if(loading)return;
+    loading=true;lastAttempt=Date.now();
+    try{
+        const r=await fetch("./insights.json",{cache:"no-store"});
+        if(!r.ok)throw Error(r.status);
+        db=await r.json();
+        if(firstLoad){
+            if($("sport").value==="football")$("scope").value="team";
+            if($("sport").value==="nba")$("scope").value="player";
+            firstLoad=false;
+        }
+        $("status").textContent="Data aktualizacji: "+dateText(db.date)+" · terminarz: "+fmt(db.fixture_updated_at)
+            +(db.settlements_checked_at?" · rozliczenia sprawdzono: "+new Date(db.settlements_checked_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}):"");
+        refreshHistoryDates();
+    }catch{
+        $("status").textContent="Nie udało się wczytać rankingu. Sprawdź aktualizację GitHub Actions.";
+    }finally{
+        loading=false;renderPicks();renderHistory();
     }
-
-    return r.json();
-
-}).then(x => {
-
-    db = x;
-    for (const day of Object.keys(db.upcoming_rankings || {[db.date]:{}}).sort()) {
-        const o=E("option",dateText(day)); o.value=day; $("rankDate").append(o);
+}
+$("refreshPicks").onclick=fetchPicks;
+function checkDay(){
+    if(displayedDay!==today()){
+        displayedDay=today();renderPicks();
     }
-    $("rankDate").value=db.date;
-    if($("sport").value==="football")$("scope").value="team";
-    if($("sport").value==="nba")$("scope").value="player";
-
-
-    $("status").textContent =
-
-        "Data aktualizacji: "
-
-        +dateText(db.date)
-
-        +" · terminarz: "
-
-        +fmt(db.fixture_updated_at) + (db.settlements_checked_at ? " · rozliczenia sprawdzono: "+new Date(db.settlements_checked_at).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"}) : "");
-
-
-    refreshHistoryDates();
-
-
-    renderPicks();
-
-    renderHistory();
-
-}).catch(() => {
-
-    $("status").textContent =
-
-        "Nie udało się wczytać rankingu. "
-
-        +"Sprawdź aktualizację GitHub Actions.";
-
-    renderPicks();
-
-    renderHistory();
-});
-
+    if(!document.hidden && db.date!==today() && Date.now()-lastAttempt>=600000)fetchPicks();
+}
+document.addEventListener("visibilitychange",checkDay);
+setInterval(checkDay,60000);
+fetchPicks();
 </script>
 
 </body>
