@@ -12,9 +12,9 @@
       "matched_home": 20,
       "matched_away": 20,
       "expected_past_fixtures": 180,
-      "confirmed": 180,
+      "confirmed": 181,
       "conflicts": 0,
-      "latest_result": "2026-12-30",
+      "latest_result": "2027-01-01",
       "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League"
     },
     {
@@ -21332,6 +21332,22 @@
       "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.2.json",
       "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship",
       "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_EFL_Championship?action=history",
+      "half_time": "",
+      "season": "2026-27"
+    },
+    {
+      "date": "2027-01-01",
+      "home": "Leeds United FC",
+      "away": "Everton FC",
+      "score": "3:1",
+      "status": "FT",
+      "league": "Premier League",
+      "source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "license": "CC BY-SA 4.0",
+      "date_basis": "OpenFootball fixture date; not independently verified",
+      "date_source": "https://raw.githubusercontent.com/openfootball/football.json/master/2026-27/en.1.json",
+      "result_source": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League",
+      "attribution": "https://en.wikipedia.org/wiki/2026%E2%80%9327_Premier_League?action=history",
       "half_time": "",
       "season": "2026-27"
     }
