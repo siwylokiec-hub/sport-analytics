@@ -53,7 +53,7 @@ def edge(r):
     winner,loser=(r["home_id"],r["away_id"]) if labs[kinds[0]]=="2/1" else (r["away_id"],r["home_id"])
     return winner,loser,kinds
 def compact(r):
-    return {**{k:r.get(k) for k in ("date","home","away","score","half_time","labels","source","detail_source","round","referee","stats_home","stats_away","season_known","partial_goal_only")},**{k:r[k] for k in ("goal_events","scorer_list","goals_complete","date_basis") if k in r and r[k] is not None}}
+    return {**{k:r.get(k) for k in ("date","home","away","score","half_time","labels","source","detail_source","round","referee","stats_home","stats_away","season_known","partial_goal_only")},**{k:r[k] for k in ("goal_events","scorer_list","goals_complete","date_basis","venue","city","attendance","attribution","license","kickoff_utc") if k in r and r[k] is not None}}
 def paths(graph,winner,loser):
     # Existing loser -> third -> winner; fixture winner -> loser closes it.
     for middle in graph.get(loser,{}):
@@ -311,4 +311,5 @@ def build(root,output,today=None):
     print("Triangle lab:",len(rows),"matches",len(index),"leagues",len(cycles),"cycles",len(fixtures),"future fixtures")
 if __name__=="__main__":
     refresh(ROOT,datetime.now(ZoneInfo("Europe/Warsaw")).date())
+
 

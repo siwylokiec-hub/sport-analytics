@@ -10,6 +10,7 @@ from zoneinfo import ZoneInfo
 
 import history_stats as h
 import update_stats as b
+from polish_clubs import polish_key
 
 ROOT = Path(__file__).resolve().parent
 
@@ -31,6 +32,7 @@ ALIAS = {
 
 
 def norm(name):
+    if (p:=polish_key(name)):return p
     s = unicodedata.normalize("NFKD", str(name))
     s = s.encode("ascii", "ignore").decode().lower()
 
@@ -878,6 +880,7 @@ def run(root=ROOT, today=None):
 
         "pick_history": snapshots,
         "research36_journal": old.get("research36_journal", {}),
+        "risk39_journal": old.get("risk39_journal", {}),
         "upcoming_rankings": upcoming_rankings(hist,fixtures,today),
 
         "method": (
@@ -936,5 +939,6 @@ def run(root=ROOT, today=None):
 
 if __name__ == "__main__":
     run()
+
 
 

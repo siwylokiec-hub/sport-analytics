@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="pl">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sport Analytics — Typy ryzykowne</title><link rel="stylesheet" href="./theme.css">
+<style>
+body{background:#090909;color:#f5f5f5;font:15px/1.6 system-ui,sans-serif;margin:0}main{max-width:1280px;margin:auto;padding:20px}h1{font-size:clamp(26px,4vw,36px);margin:0}h2{font-size:20px;margin:0}h3{margin:.5rem 0;font-size:17px}p{margin:.5rem 0;color:#c3c3cc}.risk-toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:20px 0}.risk-toolbar select{max-width:100%;background:#181818;color:inherit;border:1px solid #444;border-radius:8px;padding:10px;font:inherit}.risk-group{--band:#e6c46c;background:#111;border:1px solid #343434;border-left:4px solid var(--band);border-radius:14px;padding:18px;margin:16px 0}.risk-group[data-band=high]{--band:#ffab70}.risk-group[data-band=very_high]{--band:#ff8b8b}.risk-heading{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.risk-heading h2,.risk-odds{color:var(--band)}.risk-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin-top:12px}.risk-card{background:#191919;border:1px solid #333;border-radius:12px;padding:15px;min-width:0}.risk-info{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.risk-odds{font-weight:750;font-size:26px}.risk-state{font-size:13px;font-weight:650}.risk-state[data-status=hit]{color:#65df9c}.risk-state[data-status=miss]{color:#ff8585}.risk-state[data-status=void]{color:#bbb}.risk-state[data-status=pending]{color:#eac770}.risk-meta{font-size:13px;color:#b8b8c0}.risk-note{background:#151515;padding:14px;border:1px solid #373737;border-radius:12px}.risk-group a{color:#ddd}a{color:#b4a9ff}
+</style></head>
+<body><header><nav></nav></header><main>
+<h1>🎲 Typy ryzykowne</h1>
+<p>Osobna analiza zdarzeń o niższej częstości historycznej. Do trzech prognoz w każdej kategorii.</p>
+<div class="risk-note"><strong>Kurs modelowy ≠ kurs bukmachera</strong><p>Szacunki wynikają z częstości w ostatnich pomiarach, z korektą małej próby. Nie są skalibrowaną prognozą ani ofertą bukmachera. Rzeczywiste kursy: brak zweryfikowanego źródła. Wyższy kurs modelowy oznacza rzadsze zdarzenie, a nie większą opłacalność.</p></div>
+<div class="risk-toolbar"><label for="risk-date">Data</label><select id="risk-date" aria-label="Wybierz dzień"></select><span id="risk-status" role="status">Ładowanie…</span></div>
+<div id="risk-categories"></div>
+<h2>Dziennik skuteczności</h2><p>Obejmuje wyłącznie zapisane prognozy z tej zakładki, bez zmieniania ich po wyniku.</p><div id="risk-journal" class="risk-cards"></div>
+<p><a href="./daily_picks.html">Wróć do zwykłych typów dnia</a></p>
+</main><script src="./risk39.js?v=390"></script></body></html>

@@ -125,7 +125,7 @@ def nba_player_totals(a,columns,rows,source):
     for side,rs in zip(("home","away"),sides):
         key="stats_"+side
         stats=a[-1].get(key,{}) or {};added=[]
-        for field in ("fg3m","ast"):
+        for field in ("fg3m","ast","stl","blk","fgm","fga","fg3a","ftm","fta"):
             v=total(rs,field)
             if field not in a[-1].get(key+"_conflicts",[]) and stats.get(field) is None and v is not None and v==int(v):
                 stats[field]=int(v);added.append(field)
@@ -251,4 +251,5 @@ def calendar_build(root,output,today=None):
     save(dest/"index.json",idx)
     print("Match calendar:",sum(counts.values()),"dated records",len(months),"months",dict(counts),"undated excluded",dict(undated))
     return idx
+
 

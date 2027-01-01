@@ -5,6 +5,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from collections import defaultdict
 from football_expand import DATASET, CREDIT, LEAGUES, TZ, clubkey
+from polish_clubs import polish_key
 from update_stats import FOOT_LEAGUES, Downloader
 from htft_data import pair, day, valid_ht
 
@@ -35,15 +36,15 @@ def ccby(blob,today):
         try:
             d=day(r["match_date"]); code=LEAGUES.get(r["league"])
             kickoff=r.get("kickoff_utc")
-            if code and kickoff:
+            if (code or r.get("league")=="poland1") and kickoff:
                 utc=datetime.fromisoformat(kickoff.replace("Z","+00:00"))
                 if not utc.tzinfo:continue
-                d=utc.astimezone(ZoneInfo(TZ[code.split(".")[0]])).date()
+                d=utc.astimezone(ZoneInfo(TZ[code.split(".")[0]] if code else "Europe/Warsaw")).date()
             if not d or d>=today:continue
             ft=pair(r["ft_result"])
             if ft!=(int(r["home_goals"]),int(r["away_goals"])):continue
             league=FOOT_LEAGUES[code] if code else ("England · National League" if r["country"]=="England" and r["league_name"]=="National League" else f'{r["country"]} · {r["league_name"]} [{r["league"]}]')
-            row=make(d,league,domestic_season(r["season"]),r["home_team"],r["away_team"],ft,pair(r.get("ht_result")),"Devetak CC BY 4.0",date_basis="league-local" if code else "UTC")
+            row=make(d,league,domestic_season(r["season"]),r["home_team"],r["away_team"],ft,pair(r.get("ht_result")),"Devetak CC BY 4.0",date_basis="league-local" if code or r.get("league")=="poland1" else "UTC")
             if row:rows.append(row)
         except (ValueError,TypeError,KeyError):continue
     return rows
@@ -124,7 +125,7 @@ def collect(root,output,today):
     source_status["core"]={"checked":core.get("checked_at"),"rows":len(rows)}
     new_fixtures=[]
     for name,p in caches(root):
-        all_sources.append((name,p.get("rows",[])))
+        all_sources.append((name+("-goals" if name.startswith("incidents-") else ""),p.get("rows",[])))
         if p.get("goals"):all_sources.append((name+"-goals",p["goals"]))
         source_status[name]={"checked":p.get("checked"),"rows":len(p.get("rows",[])),"goal_records":len(p.get("goals",[])),"fixtures":len(p.get("fixtures",[]))}
         if p.get("checked")==str(today):new_fixtures.extend(p.get("fixtures",[]))
@@ -136,6 +137,7 @@ def collect(root,output,today):
     for group,sources in groups.items():
         # A goal-only file excludes 0–0s and cannot define the denominator.
         full=[k for k in sources if not k.endswith("-goals")]
+        if not full and all(k.startswith("incidents-") for k in sources):continue
         prim=max(full or list(sources),key=lambda k:(len({identity(r) for r in sources[k]}),k=="core",k=="devetak"))
         # Largest archive defines old coverage, but newer full sources must not
         # disappear simply because their total record count is smaller.
@@ -172,7 +174,7 @@ def collect(root,output,today):
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
             r["half_time"]=next(iter(hts)) if len(hts)==1 else ""
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source"):
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","detail_source","venue","city","attendance","attribution","license","kickoff_utc"):
                 vals=[x[f] for x in [r]+exact if x.get(f)]
                 if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
                 elif vals:r.pop(f,None)
@@ -191,4 +193,5 @@ def collect(root,output,today):
         if k not in seen and k not in finished:
             seen.add(k);fixtures.append(f)
     return sorted(result,key=lambda r:(r["date"],identity(r))),sorted(fixtures,key=lambda r:(r["date"],r["league"],r["home"])),source_status
+
 

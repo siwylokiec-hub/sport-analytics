@@ -34,13 +34,17 @@ PAGES = [
     ("lamaki_dnia.html", "lamaki_dnia.html", "📊 Łamaki dnia"),
     ("lamaki_dziennik.html", "lamaki_dziennik.html", "Dziennik HT/FT"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
+    ("risk_picks.html", "risk_picks.html", "Typy ryzykowne"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
     ("football_events.html", "football_events.html", "Archiwum wszystkich sportów"),
     ("data_quality.html", "data_quality.html", "Dane i jakość"),
+    ("ekstraklasa.html", "ekstraklasa.html", "Ekstraklasa"),
 ]
 
 ASSETS = [
+    "ekstraklasa.js",
+    "risk39.js",
     "sport_dashboard.css",
     "recent_reversals.js",
     "research36.js",
@@ -173,6 +177,7 @@ def navigation(current):
     primary += item("volleyball.html","🏐 Siatkówka",section=True)
     primary += item("analysis.html","📊 Analizy",section=True)
     primary += item("daily_picks.html","🎯 Typy dnia",section=True)
+    primary += item("risk_picks.html","🎲 Typy ryzykowne",section=True)
     primary += item("lamaki.html","🔄 Łamaki",section=True,parent_active=current in ("lamaki_dziennik.html","triangles.html"))
     primary += item("lamaki_dnia.html","📊 Łamaki dnia",section=True)
     tools = ""
@@ -184,7 +189,7 @@ def navigation(current):
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
     links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk")]
-    if sport == "football":links.extend([("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
+    if sport == "football":links.extend([("ekstraklasa.html","🇵🇱 Ekstraklasa"),("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
     if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
         links.extend([(f"index.html?sport={sport}", "Mecze"),
@@ -308,11 +313,11 @@ def inject(html, page):
     html = html[:m.start()] + header + html[m.end():]
 
     if page in PROFILE_PAGES or page in ("tennis.html","lamaki.html","triangles.html"):
-        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=360"></head>',1)
+        html=html.replace("</head>",'<link rel="stylesheet" href="./sport_dashboard.css?v=380"></head>',1)
     if page == "triangles.html":
-        html=html.replace("</head>",'<script src="./triangle_embed.js?v=360"></script></head>',1)
+        html=html.replace("</head>",'<script src="./triangle_embed.js?v=380"></script></head>',1)
     if page == "lamaki.html":
-        html=html.replace("</body>",'<script src="./triangle_embed.js?v=360"></script></body>',1)
+        html=html.replace("</body>",'<script src="./triangle_embed.js?v=380"></script></body>',1)
     if page in PROFILE_PAGES:
         if 'src="./profile_tools.js"' not in html:
             html = html.replace(
@@ -322,8 +327,8 @@ def inject(html, page):
             )
 
     if page in ("daily_picks.html","analysis.html","data_quality.html","trends.html"):
-        html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=370"></head>',1)
-        html=html.replace("</body>",'<script src="./research36.js?v=370"></script></body>',1)
+        html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=380"></head>',1)
+        html=html.replace("</body>",'<script src="./research36.js?v=380"></script></body>',1)
     if page == "analysis.html":
         html = re.sub(
             r'<p>\s*<a\s+href="legacy\.html"[^>]*>.*?</a>\s*·\s*'
@@ -350,7 +355,7 @@ def inject(html, page):
     if page not in ("index.html","analysis.html","triangles.html","sports_coverage.html"):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
-        html=html.replace(f"./{asset}\"",f"./{asset}?v=360\"")
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=380\"")
     return html
 
 
@@ -437,9 +442,9 @@ def build(root=ROOT):
         if src == "sports_coverage.html":
             html='<!doctype html><html lang="pl"><head><meta charset="utf-8"><title>Bazy NBA i NHL</title><script>location.replace(new URLSearchParams(location.search).get("sport")==="nhl"?"./nhl.html#baza":"./nba.html#baza")</script></head><body><header><nav></nav></header><main><p><a href="./nba.html#baza">Baza NBA</a> · <a href="./nhl.html#baza">Baza NHL</a></p></main></body></html>'
         if src == "triangles.html":
-            html=html.replace('src="triangles.js"','src="triangles.js?v=370"')
+            html=html.replace('src="triangles.js"','src="triangles.js?v=380"')
         if src == "trends.html":
-            html=html.replace('src="trends.js"','src="trends.js?v=370"')
+            html=html.replace('src="trends.js"','src="trends.js?v=380"')
         if src == "daily_picks.html":
             html=html.replace("<!-- VERIFIED_ODDS -->", '<section class="panel" style="padding:18px;margin:18px 0"><h2>Własne linie statystyczne</h2><p>Bez API i bez kluczy: analiza próby, skaner dzień po dniu i test historyczny. Linie nie są kursami bukmacherów.</p><a href="trends.html">Otwórz laboratorium statystyk</a></section>')
 
@@ -456,10 +461,11 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.7: pakiet gotowy.")
+    print("Sport Analytics 3.9: pakiet gotowy.")
 
 
 if __name__ == "__main__":
     build()
+
 
 

@@ -4,6 +4,8 @@ from datetime import date,datetime,timedelta
 from zoneinfo import ZoneInfo
 from pathlib import Path
 import math, json, re
+import player_rank38 as pr
+import risk39
 from daily_insights import wilson, event, MARKETS
 from match_calendar import load, save, FINISHED
 from research37 import quality, weight, blend, calibration_losses, MIN_CALIBRATION, WEIGHTS
@@ -22,6 +24,7 @@ def result(r):
 def match_event(code,r):
     p=result(r)
     if p is None:return None
+    if code.startswith("risk_"):return risk39.event(code,r["sport"],p,r["info"])
     if code.startswith("v_") and (max(p)!=3 or min(p)>2):return None
     if code=="v_o35":return sum(p)>=4
     if code=="v_o45":return sum(p)==5
@@ -60,11 +63,11 @@ def qualified(a,b,latest):
     recent=(date.fromisoformat(latest)-timedelta(days=45)).isoformat()
     return len(a)>=15 and len(b)>=15 and a[0]["date"]>=recent and b[0]["date"]>=recent
 def ratio(xs):return sum(xs)/len(xs) if xs else None
-def market_candidates(r,a,b):
+def market_candidates(r,a,b,risk=False):
     if not qualified(a,b,r["as_of"]):return []
     unique={identity(x):x for x in a+b}
     opts=[]
-    for code,label in MATCH_MARKETS.get(r["sport"],[]):
+    for code,label in (MATCH_MARKETS.get(r["sport"],[])+risk39.events(r["sport"],r["info"]) if risk else MATCH_MARKETS.get(r["sport"],[])):
         if code=="t_o25" and r["info"].get("best_of")!=3:continue
         aa=[v for x in a if (v:=match_event(code,x)) is not None];bb=[v for x in b if (v:=match_event(code,x)) is not None]
         if min(len(aa),len(bb))<15:continue
@@ -75,11 +78,11 @@ def market_candidates(r,a,b):
 def make_pick(r,code,label,hits,n,lower,an,bn,**kw):
     return {**{k:r[k] for k in ("sport","league","country","date","home","away","lid","hid","aid")},
             "market_code":code,"market":label,"hits":hits,"sample":n,"home_n":an,"away_n":bn,
-            "rate":round(100*hits/n,1),"rank_score":round(100*lower,1),"source":r["info"].get("source",""),"status":"pending","method":"3.7",**kw}
+            "rate":round(100*hits/n,1),"rank_score":round(100*lower,1),"source":r["info"].get("source",""),"status":"pending","method":"3.8",**kw}
 def choose(r,a,b):
     options=[make_pick(r,*o) for o in market_candidates(r,a,b) if o[2]/o[3]>=.65 and o[4]>=.50]
     return max(options,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"]),default=None)
-def team_choose(r,a,b):
+def team_choose(r,a,b,all_fields=False,risk=False):
     out=[]
     for side,g,tid in (("home",a,r["hid"]),("away",b,r["aid"])):
         if len(g)<15 or g[0]["date"]<(date.fromisoformat(r["as_of"])-timedelta(days=45)).isoformat():continue
@@ -89,13 +92,19 @@ def team_choose(r,a,b):
             if len(vals)<15:continue
             for direction in ("over","under"):
                 hits=sum((v>=line) if direction=="over" else (v<line) for v in vals);n=len(vals);lower=wilson(hits,n)
-                if hits/n<.65 or lower<.50:continue
+                if not risk and (hits/n<.65 or lower<.50):continue
                 text=f'{r[side]} — {label}: '+(f"min. {line}" if direction=="over" else f"poniżej {line}")
                 opts.append(make_pick(r,f"team_{field}_{direction}_{line}",text,hits,n,lower,len(a),len(b),scope="team",side=side,team=r[side],field=field,line=line,direction=direction,average=round(sum(vals)/n,2)))
-        if opts:out.append(max(opts,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"])))
+        if opts:
+            if risk:out.extend(opts)
+            elif all_fields:
+                by_field=defaultdict(list)
+                for opt in opts:by_field[opt["field"]].append(opt)
+                out.extend(max(v,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"])) for v in by_field.values())
+            else:out.append(max(opts,key=lambda x:(x["rank_score"],x["rate"],x["sample"],x["market_code"])))
     return out
-def order(x):return (-x["rank_score"],-x["rate"],-x["sample"],x["league"],x["home"],x["away"],x["market_code"])
-def settle(journal,lookup,today):
+def order(x):return (-x.get("rank_score",0),-x.get("rate",0),-x.get("sample",0),x["league"],x["home"],x["away"],x["market_code"])
+def settle(journal,lookup,today,boxes=None):
     checked=datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds")
     fields={f:label for lines in TEAM_LINES.values() for f,_,label in lines}
     for entries in journal.values():
@@ -116,7 +125,16 @@ def settle(journal,lookup,today):
             if result(r) is None:
                 p["pending_reason"]="Oczekiwanie na potwierdzony wynik końcowy.";continue
             p["result"]=r["score"]
-            if p.get("scope")=="team":
+            if p.get("scope")=="player":
+                v,source,reason=pr.observed(boxes or {},r,p)
+                if reason=="Potwierdzone zero minut.":
+                    p.update(status="void",settled=str(today),settlement_source=source)
+                    p.pop("pending_reason",None);continue
+                if reason:
+                    p["pending_reason"]=reason;continue
+                p["observed_value"]=v
+                val=v>=p["line"] if p["direction"]=="over" else v<p["line"]
+            elif p.get("scope")=="team":
                 side=p["side"];field=p["field"]
                 v=team_value(r,r["hid"] if side=="home" else r["aid"],field)
                 if v is None:
@@ -130,7 +148,7 @@ def settle(journal,lookup,today):
                 p["pending_reason"]="Wynik nie wystarcza do rozliczenia tego zdarzenia.";continue
             p["status"]="hit" if val else "miss"
             p["settled"]=str(today)
-            p["settlement_source"]=r["info"].get("player_totals_source") if p.get("field") in r["info"].get("player_totals_fields_"+p.get("side",""),[]) else (r["info"].get("stat_sources_"+p.get("side",""),{}) or {}).get(p.get("field")) or r["info"].get("detail_source") or r["info"].get("source","")
+            p["settlement_source"]=source if p.get("scope")=="player" else r["info"].get("player_totals_source") if p.get("field") in r["info"].get("player_totals_fields_"+p.get("side",""),[]) else (r["info"].get("stat_sources_"+p.get("side",""),{}) or {}).get(p.get("field")) or r["info"].get("detail_source") or r["info"].get("source","")
             p.pop("pending_reason",None)
 def report(journal,today):
     flat=[p for rs in journal.values() for p in rs]
@@ -214,14 +232,43 @@ def annotate(p,metrics,lc):
     p["league_baseline"]=round(100*base,1)
     p["model_test_n"]=m["calibrated_n"]
 
+def scope_rank(items,scope,limit=10):
+    # Limit one event per participant for the general ranking, keeping per-field rankings separate.
+    seen=set();out=[]
+    for p in sorted(items,key=order):
+        k=(*identity(p),p.get("player_key") if scope=="player" else p.get("team") if scope=="team" else "")
+        if k in seen:continue
+        seen.add(k);out.append(p)
+        if len(out)==limit:break
+    return out
+
+SCOPES=("match","team","player")
+def rankings(items):
+    output={};by_sport={};by_field={}
+    for scope in SCOPES:
+        rs=items.get(scope,[])
+        output[scope]=scope_rank(rs,scope)
+        for sp in sorted({p["sport"] for p in rs}):
+            by_sport.setdefault(sp,{})[scope]=scope_rank([p for p in rs if p["sport"]==sp],scope)
+        for sp in sorted({p["sport"] for p in rs} | {""}):
+            pool=[p for p in rs if not sp or p["sport"]==sp]
+            for f in sorted({p["field"] for p in pool if p.get("field")}):
+                by_field.setdefault(sp,{}).setdefault(scope,{})[f]=scope_rank([p for p in pool if p.get("field")==f],scope)
+    return {**output,"by_sport":by_sport,"by_field":by_field}
+
+def saved_rankings(entries):
+    return rankings({s:[p for p in entries if p.get("scope","match")==s] for s in SCOPES})
+
 def build(root,output,idx,today=None):
     today=today or date.fromisoformat(idx["checked"])
     old=load(root/"insights.json");journal=old.get("research36_journal",{})
-    rows=read_rows(output,idx,today,journal);lookup={identity(r):r for r in rows};settle(journal,lookup,today)
-    hist,backtest=chronological(rows,today);days={}
+    risk_journal=old.get("risk39_journal",{})
+    relevant={k:journal.get(k,[])+risk_journal.get(k,[]) for k in journal.keys()|risk_journal.keys()}
+    rows=read_rows(output,idx,today,relevant);lookup={identity(r):r for r in rows};boxes=pr.player_boxes(root,rows,today);players=pr.history(boxes,today);settle(journal,lookup,today,boxes);settle(risk_journal,lookup,today,boxes)
+    hist,backtest=chronological(rows,today);days={};risk_days={}
     models={(v["sport"],v["market"]):v for v in backtest};lc=league_baselines(rows,today)
     for offset in range(14):
-        day=str(today+timedelta(days=offset));matches=[];teams=[]
+        day=str(today+timedelta(days=offset));matches=[];teams=[];player=[];experimental=[]
         for r in rows:
             if r["date"]!=day or r["status"]!="NS":continue
             rr={**r,"as_of":str(today)}
@@ -229,29 +276,51 @@ def build(root,output,idx,today=None):
             pick=choose(rr,a,b)
             if pick:
                 annotate(pick,models,lc);matches.append(pick)
-            teams+=team_choose(rr,a,b)
-        days[day]={"match":sorted(matches,key=order)[:10],"team":sorted(teams,key=order)[:10]}
+            teams+=team_choose(rr,a,b,all_fields=True)
+            player+=pr.candidates(rr,players,today,make_pick)
+            experimental.extend(make_pick(rr,*o) for o in market_candidates(rr,a,b,risk=True))
+            experimental.extend(team_choose(rr,a,b,risk=True))
+            experimental.extend(pr.candidates(rr,players,today,make_pick,risk=True))
+        days[day]=rankings({"match":matches,"team":teams,"player":player})
+        risk_days[day]=risk39.select(experimental)
+    if str(today) not in risk_journal and any(risk_days[str(today)].values()):
+        risk_journal[str(today)]=[{**p,"issued":str(today),"pending_reason":"Oczekiwanie na wynik."} for xs in risk_days[str(today)].values() for p in xs]
+    risk_days[str(today)]=risk39.grouped(risk_journal.get(str(today),[]))
+    old["risk39_journal"]=risk_journal
+    save(output/"risk39.json",{"date":str(today),"days":risk_days,"journal":risk_journal,"summary":risk39.summary(risk_journal)})
     # Freeze first issued lists for each day, not the changing future-day preview.
-    if str(today) not in journal and any(days[str(today)].values()):
-        journal[str(today)]=[{**p,"issued":str(today),"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."} for scope in ("match","team") for p in days[str(today)][scope]]
+    if str(today) not in journal and any(days[str(today)][scope] for scope in SCOPES):
+        # Freeze global and per-sport top ten (deduplicated); never backfill an existing day.
+        issued={}
+        views=[days[str(today)],*days[str(today)]["by_sport"].values()]
+        for view in views:
+            for scope in SCOPES:
+                for p in view.get(scope,[]):
+                    k=(*identity(p),scope,p.get("player_key"),p.get("side"),p["market_code"])
+                    issued[k]={**p,"issued":str(today),"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
+        journal[str(today)]=list(issued.values())
     # Preserve journal in already versioned insights.json; daily_insights.run preserves this property.
     old["research36_journal"]=journal
     save(root/"insights.36.tmp",old)
     (root/"insights.36.tmp").replace(root/"insights.json")
-    publish={**old,"date":str(today),"today_picks":[p for p in journal.get(str(today),[]) if p.get("scope")!="team"],"upcoming_rankings":days,"current_preview":days[str(today)].copy(),"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
+    publish={**old,"date":str(today),"today_picks":[p for p in journal.get(str(today),[]) if p.get("scope","match")=="match"],"upcoming_rankings":days,"current_preview":days[str(today)].copy(),"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
              "pick_history":journal,"legacy_pick_history":old.get("pick_history",{}),"research36_report":report(journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
-             "method":"3.7: min. 15 wyników każdej strony, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
+             "method":"3.8: min. 15 wyników każdej strony, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
     # Both issued lists remain frozen; the separately labeled preview can change.
-    days[str(today)]["match"]=publish["today_picks"]
-    days[str(today)]["team"]=[p for p in journal.get(str(today),[]) if p.get("scope")=="team"]
+    days[str(today)]=saved_rankings(journal.get(str(today),[]))
+    publish["today_picks"]=days[str(today)]["match"]
     save(output/"insights.json",publish)
     diagnostics=quality(rows,idx,journal,today,{sp:sorted({f for f,_,_ in lines if f!="for"}) for sp,lines in TEAM_LINES.items()})
     diagnostics["sources"]=[]
+    poland=load(root/"poland38_report.json")
+    if poland:
+        diagnostics["sources"].append({"label":"Ekstraklasa / dodatkowe zdarzenia","checked":poland.get("checked"),"warnings":sum(x.get("state")=="unavailable" for x in poland.get("sources",[])),"available":True})
     for label,path in (("Statystyki meczowe",root/"match_details.json"),("Protokoły zawodników",root/"player_logs/index.json")):
         d=load(path)
         diagnostics["sources"].append({"label":label,"checked":d.get("checked_at") or None,
             "warnings":len(d.get("warnings",[])),"available":bool(d)})
     save(output/"research36_report.json",{"date":str(today),"diagnostics":diagnostics,"journal":publish["research36_report"],"backtest":backtest,"sports":idx.get("coverage",{}),"leagues":[{"name":v["name"],"sport":v["sport"],**v["coverage"]} for v in idx["leagues"].values() if "coverage" in v]})
-    print("Research 3.7:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
+    print("Research 3.8:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
     return publish
+
 

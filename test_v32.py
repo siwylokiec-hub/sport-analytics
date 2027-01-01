@@ -147,7 +147,7 @@ class V35Tests(unittest.TestCase):
             self.assertIn('id="dashboard-profile"',html)
             self.assertIn('class="dashboard-select"',html)
             self.assertIn('class="dashboard-content"',html)
-            self.assertIn('sport_dashboard.css?v=360',html)
+            self.assertIn('sport_dashboard.css?v=380',html)
             self.assertIn('analysis.html?sport='+sport,html)
             self.assertIn('id="player"' if sport=="tennis" else 'id="profile"',html)
         self.assertIn('aria-current="page">📊 Analizy',navigation("analysis.html"))
@@ -447,4 +447,7 @@ class Research37Tests(unittest.TestCase):
             with self.assertRaises(HTTPError):d.raw("https://huggingface.co/test")
             self.assertEqual(call.call_count,1)
 
+from test_v38 import V38Tests
 if __name__=="__main__":unittest.main()
+
+from test_v39 import V39Tests

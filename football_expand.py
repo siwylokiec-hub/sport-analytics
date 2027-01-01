@@ -9,6 +9,7 @@ import update_stats as b
 import history_stats as h
 import daily_insights as di
 import football_refresh as fr
+from polish_clubs import polish_key
 
 ROOT=Path(__file__).resolve().parent
 DATASET="https://raw.githubusercontent.com/ddevetak/football-results-dataset/main/football_results.csv"
@@ -76,6 +77,7 @@ for canonical,variants in fr.ALIASES.items():
     k=ALIASES.get(fr.norm(canonical),fr.norm(canonical))
     for variant in variants:ALIASES.setdefault(fr.norm(variant),k)
 def clubkey(name):
+    if (p:=polish_key(name)):return p
     k=fr.norm(name)
     return ALIASES.get(k,k)
 
@@ -280,3 +282,4 @@ def coverage(root=ROOT,today=None,dl=None):
 if __name__=="__main__":
     import sys
     (current_txt if "--current" in sys.argv else coverage if "--coverage" in sys.argv else history)()
+

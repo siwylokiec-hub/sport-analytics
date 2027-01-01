@@ -235,4 +235,8 @@ def refresh(root=ROOT,today=None,dl=None):
             print("ODC historical",len(rows),"goal progressions",len(goals))
             for w in warnings:print("::warning::",w)
         except Exception as e:print("::warning::ODC archive",str(e)[:140])
-if __name__=="__main__":refresh()
+if __name__=="__main__":
+    refresh()
+    from poland38 import refresh as refresh_poland
+    refresh_poland()
+
