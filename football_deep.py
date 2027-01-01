@@ -12,7 +12,7 @@ ROOT=Path(__file__).resolve().parent
 ODC="https://github.com/schochastics/football-data"
 OPEN="https://github.com/openfootball/football.json"
 SOUTH="https://github.com/openfootball/south-america"
-CREDITS=["https://github.com/datasets/football-datasets — ODC PDDL 1.0; upstream Football-Data.co.uk, data normalized",OPEN+" — CC0",SOUTH+" — CC0",ODC+" — David Schoch, Open Data Commons Attribution License 1.0; https://opendatacommons.org/licenses/by/1-0/ — filtered, normalized, aggregated"]
+CREDITS=["https://github.com/datasets/football-datasets — ODC PDDL 1.0; upstream Football-Data.co.uk, data normalized",OPEN+" — CC0",SOUTH+" — CC0","https://github.com/openfootball/world — CC0",ODC+" — David Schoch, Open Data Commons Attribution License 1.0; https://opendatacommons.org/licenses/by/1-0/ — filtered, normalized, aggregated"]
 GOAL_MAP={
 "eng-premier-league":"en.1","aut-bundesliga":"at.1","ger-bundesliga":"de.1","deu-bundesliga":"de.1","esp-primera-division":"es.1","esp-la-liga":"es.1","ita-serie-a":"it.1","fra-ligue-1":"fr.1","ned-eredivisie":"nl.1","nld-eredivisie":"nl.1","por-primeira-liga":"pt.1","prt-primeira-liga":"pt.1","bel-first-division":"be.1","bel-jupiler-pro-league":"be.1","sco-premiership":"sco.1","sco-premier-league":"sco.1","tur-super-lig":"tr.1","gre-super-league":"gr.1","greece-super-league":"gr.1","sui-super-league":"ch.1","sui-superleague":"ch.1","cze-first-league":"cz.1","pol-ekstraklasa":"pl.1","den-superliga":"dk.1"}
 def cache_write(path,obj):
@@ -221,6 +221,8 @@ def refresh(root=ROOT,today=None,dl=None):
             cache_write(path,{"checked":str(today),"rows":rows,"fixtures":fixtures,"source":url})
             print("Football deep",name,len(rows),len(fixtures))
         except Exception as e:print("::warning::Football deep",name,str(e)[:140])
+    from world40 import refresh as refresh_world
+    refresh_world(root,today,dl)
     rp=folder/"odc-results.json.gz";gp=folder/"odc-goals.json.gz"
     old=cache_read(rp);oldg=cache_read(gp)
     if any(not x.get("checked") or x["checked"]<str(today-timedelta(days=30)) for x in (old,oldg)):

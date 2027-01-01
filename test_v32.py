@@ -448,6 +448,6 @@ class Research37Tests(unittest.TestCase):
             self.assertEqual(call.call_count,1)
 
 from test_v38 import V38Tests
-if __name__=="__main__":unittest.main()
-
 from test_v39 import V39Tests
+from test_v40 import V40Tests
+if __name__=="__main__":unittest.main()

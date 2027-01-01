@@ -64,3 +64,13 @@ header{background:#0b0d12!important}
 .sport-coverage summary{cursor:pointer;color:#c2d3f0;font-weight:650;padding:7px 0}
 .sport-coverage details[open] .table-wrap{margin-top:10px}
 @media(max-width:680px){.coverage-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* 4.0: explicit sport accents; no copied third-party interface. */
+.unified-nav a[data-sport-nav="football"]{--sport-nav-color:#71caa4}
+.unified-nav a[data-sport-nav="nba"]{--sport-nav-color:#f0a36d}
+.unified-nav a[data-sport-nav="nhl"]{--sport-nav-color:#8bbaf0}
+.unified-nav a[data-sport-nav="tennis"]{--sport-nav-color:#c2d66c}
+.unified-nav a[data-sport-nav="dart"]{--sport-nav-color:#e99599}
+.unified-nav a[data-sport-nav]{border-bottom-color:var(--sport-nav-color,#494949)!important}
+.unified-nav a[data-sport-nav].active{color:var(--sport-nav-color,#d4d4d4)!important;background:#192127!important;border-color:var(--sport-nav-color,#494949)!important}

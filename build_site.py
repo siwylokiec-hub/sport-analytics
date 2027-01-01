@@ -35,6 +35,7 @@ PAGES = [
     ("lamaki_dziennik.html", "lamaki_dziennik.html", "Dziennik HT/FT"),
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("risk_picks.html", "risk_picks.html", "Typy ryzykowne"),
+    ("studio40.html", "studio40.html", "Studio"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
     ("football_events.html", "football_events.html", "Archiwum wszystkich sportów"),
@@ -45,6 +46,10 @@ PAGES = [
 ASSETS = [
     "ekstraklasa.js",
     "risk39.js",
+    "studio40.css",
+    "studio40.js",
+    "studio_core.js",
+    "studio_worker.js",
     "sport_dashboard.css",
     "recent_reversals.js",
     "research36.js",
@@ -115,6 +120,13 @@ CSS = """
     border:1px solid #303030;
     color:#d4d4d4;
 }
+.unified-nav a[data-sport-nav="football"]{--sport-accent:#71caa4}
+.unified-nav a[data-sport-nav="nba"]{--sport-accent:#f0a36d}
+.unified-nav a[data-sport-nav="nhl"]{--sport-accent:#8bbaf0}
+.unified-nav a[data-sport-nav="tennis"]{--sport-accent:#c2d66c}
+.unified-nav a[data-sport-nav="dart"]{--sport-accent:#e99599}
+.unified-nav a[data-sport-nav]{border-bottom-color:var(--sport-accent,#494949)}
+.unified-nav a[data-sport-nav].active{color:var(--sport-accent,#d4d4d4);background:#1b2227;border-color:var(--sport-accent,#494949)}
 .unified-nav a.active {
     background:#261f40;
     color:#b7adff;
@@ -176,6 +188,7 @@ def navigation(current):
     primary = item("index.html","📅 Mecze",section=True) + "".join(item(main, label, sport) for sport, (main, _, label, _) in SPORTS.items())
     primary += item("volleyball.html","🏐 Siatkówka",section=True)
     primary += item("analysis.html","📊 Analizy",section=True)
+    primary += item("studio40.html","🔬 Studio",section=True)
     primary += item("daily_picks.html","🎯 Typy dnia",section=True)
     primary += item("risk_picks.html","🎲 Typy ryzykowne",section=True)
     primary += item("lamaki.html","🔄 Łamaki",section=True,parent_active=current in ("lamaki_dziennik.html","triangles.html"))
@@ -188,7 +201,7 @@ def navigation(current):
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
-    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk")]
+    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.0")]
     if sport == "football":links.extend([("ekstraklasa.html","🇵🇱 Ekstraklasa"),("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
     if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
@@ -420,8 +433,6 @@ def build(root=ROOT):
         shutil.copy2(root / asset, output / asset)
     publish_flags(root,output)
 
-    from trend_lab import build as build_trends
-    build_trends(root,output)
 
     build_htft(root, output)
     build_forecasts(output,root)
@@ -429,8 +440,12 @@ def build(root=ROOT):
     build_triangles(root,output)
     from match_calendar import calendar_build
     calendar_index=calendar_build(root,output)
+    from trend_lab import build as build_trends
+    build_trends(root,output,calendar_index=calendar_index)
     from research36 import build as build_research
     build_research(root,output,calendar_index)
+    from studio40 import build as build_studio
+    build_studio(root,output,calendar_index)
     split_sport_views(root,output)
     coverage=read_view(output/"sports_coverage.json")
 
@@ -461,7 +476,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 3.9: pakiet gotowy.")
+    print("Sport Analytics 4.0: pakiet gotowy.")
 
 
 if __name__ == "__main__":

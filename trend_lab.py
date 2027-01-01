@@ -11,10 +11,10 @@ ROOT=Path(__file__).resolve().parent
 LIMIT=250
 SPORTS=("football","nba","nhl","dart","volleyball","tennis","nba_players","nhl_players")
 COUNTS={
- "football":("first_half_goals","second_half_goals","corners","foul_events","yellow_cards","second_yellows","red_cards","shots","accurate_shots","passes","accurate_passes"),
+ "football":("first_half_goals","second_half_goals","corners","foul_events","yellow_cards","second_yellows","red_cards","shots","accurate_shots","passes","accurate_passes","xg","possession","offsides"),
  "nba":("reb","oreb","dreb","ast","stl","blk","tov","pf","fgm","fga","fg3m","fg3a","ftm","fta","fg_pct","fg3_pct","ft_pct"),
- "nhl":("shots","hits","shots_blocked","goals_pp","pim","takeaways","giveaways","faceoff_win_pct"),
- "dart":("dart_avg",)
+ "nhl":("shots","hits","shots_blocked","goals_pp","pim","takeaways","giveaways","faceoff_win_pct","corsi_for","corsi_against","fenwick_for","fenwick_against","xg"),
+ "dart":("dart_avg","first9_avg","checkout_pct","180s")
 }
 PLAYER_FIELDS={"nba_players":("pts","reb","ast","stl","blk","tov","pf","fgm","fga","fg3m","fg3a","ftm","fta","oreb","dreb","minutes","plus_minus"),
 "nhl_players":("goals","assists","points","plus_minus","pim","hits","sog","blocked_shots","faceoff_pct","saves","shots_against","save_pct")}
@@ -74,6 +74,20 @@ def team_groups(sport,rows,today):
                 # Do not mark missing half-time as zero.
                 pass
             values.update(sv)
+            # Known possession estimate / efficiency only from complete relevant fields.
+            if sport=="nba":
+                if all(f in sv for f in ("fga","fta","oreb","tov")):
+                    est=sv["fga"]+.44*sv["fta"]-sv["oreb"]+sv["tov"]
+                    if est>0:values["poss_est"]=round(est,2);values["off_rating_est"]=round(100*own/est,2)
+                if sv.get("fga",0)>0 and all(f in sv for f in ("fgm","fg3m")) and sv["fg3m"]<=sv["fgm"]<=sv["fga"]:
+                    values["efg_pct"]=round(100*(sv["fgm"]+.5*sv["fg3m"])/sv["fga"],2)
+            if sport=="football" and "xg" in sv:values["goals_minus_xg"]=round(own-sv["xg"],2)
+            if sport=="nhl" and sv.get("shots",0)>0:values["shooting_pct"]=round(100*own/sv["shots"],2) if own<=sv["shots"] else None
+            if values.get("shooting_pct") is None:values.pop("shooting_pct",None)
+            if sport=="nhl":
+                for prefix in ("corsi","fenwick"):
+                    a,b=sv.get(prefix+"_for"),sv.get(prefix+"_against")
+                    if a is not None and b is not None and a>=0 and b>=0 and a+b>0:values[prefix+"_pct"]=round(100*a/(a+b),2)
             for field in ("corners","yellow_cards","red_cards","shots","accurate_shots","foul_events"):
                 other_v=num((r.get("stats_"+opp,{}) or {}).get(field))
                 if field in sv and other_v is not None and field not in r.get("stats_"+opp+"_conflicts",[]):values["total_"+field]=sv[field]+other_v
@@ -135,6 +149,8 @@ def player_groups(root,sport,today,known):
                     if all(x in v for x in ("pts","reb","ast","stl","blk")):v["double_double"]=int(sum(v[x]>=10 for x in ("pts","reb","ast","stl","blk"))>=2)
                     for key,a,b in (("fg_pct","fgm","fga"),("fg3_pct","fg3m","fg3a"),("ft_pct","ftm","fta")):
                         if a in v and v.get(b,0)>0 and 0<=v[a]<=v[b]:v[key]=round(100*v[a]/v[b],2)
+                    if v.get("fga",0)>0 and all(k in v for k in ("fgm","fg3m")) and v["fg3m"]<=v["fgm"]<=v["fga"]:v["efg_pct"]=round(100*(v["fgm"]+.5*v["fg3m"])/v["fga"],2)
+                    if all(k in v for k in ("pts","fga","fta")) and v["fga"]+.44*v["fta"]>0:v["ts_pct"]=round(100*v["pts"]/(2*(v["fga"]+.44*v["fta"])),2)
                 else:
                     # Zero time on ice or unknown participation is not a played match.
                     toi=r.get("toi");m=re.fullmatch(r"(\d+):(\d{2})",str(toi or ""))
@@ -215,14 +231,22 @@ def observed(rows,today):
             if abs(change)>=.25:out.append({"name":p["name"],"team":p["league"],"metric":metric,"last5":round(a,2),"prior15":round(b,2),"change":round(100*change,1),"last_date":games[0]["date"]})
     return sorted(out,key=lambda r:abs(r["change"]),reverse=True)[:30]
 
-def build(root=ROOT,output=None,today=None):
+def build(root=ROOT,output=None,today=None,calendar_index=None):
     today=today or datetime.now(ZoneInfo("Europe/Warsaw")).date()
     out=(output or root/"_site")/"trend_data"
     source=h.load(root/"match_details.json").get("matches",{})
+    team_source=source
+    if calendar_index is not None:
+        # Use the unified exact-dated archive, including Ekstraklasa and merged stat conflicts.
+        from studio40 import calendar_rows
+        team_source=defaultdict(list)
+        for r in calendar_rows(output or root/"_site",calendar_index,str(today-timedelta(days=1826)),str(today)):
+            if r["sport"] not in COUNTS or r["status"] not in ("FT","AOT","AP") or r["info"].get("partial_goal_only"):continue
+            team_source[r["sport"]].append({**r["info"],**{k:r[k] for k in ("date","league","home","away","score","status")}})
     grouped={}
     reports={};observations={}
     for sport in SPORTS:
-        if sport in COUNTS:g=team_groups(sport,source.get(sport,[]),today)
+        if sport in COUNTS:g=team_groups(sport,team_source.get(sport,[]),today)
         elif sport=="volleyball":g=volleyball_groups(h.load(root/"volleyball_stats.json"),today)
         elif sport=="tennis":g=tennis_groups(h.load(root/"tennis_stats.json"),today)
         else:g=player_groups(root,sport,today,total_known(source.get(sport.split("_")[0],[])))
@@ -240,4 +264,5 @@ def build(root=ROOT,output=None,today=None):
     save(out/"index.json",{"date":today.isoformat(),"sports":reports,"daily":daily_scan(grouped,h.load(root/"data.json"),today),"limit":LIMIT,"observed":observations})
     print("Trend Lab records:",reports)
 if __name__=="__main__":build()
+
 

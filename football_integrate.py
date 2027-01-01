@@ -67,7 +67,7 @@ def run(root=ROOT,today=None):
     hp=root/"history.json";dp=root/"data.json";hist=h.load(hp);data=h.load(dp)
     records=[];recent=[];fixtures=[]
     for name,p in caches(root):
-        if not name.startswith(("openfootball","south","pddl-stats","poland-")):continue
+        if not name.startswith(("openfootball","south","pddl-stats","poland-","world40")):continue
         for r in p.get("rows",[]):
             d=b.iso_day(r["date"])
             if not today-timedelta(days=365*3)<=d<=today:continue
