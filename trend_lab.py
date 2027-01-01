@@ -64,9 +64,10 @@ def team_groups(sport,rows,today):
             own,other=sc[i],sc[1-i]
             values={"for":own,"against":other,"total":own+other,"margin":own-other,"won":int(own>other)}
             if sport=="football":
-                values.update(btts=int(min(sc)>0),clean_sheet=int(other==0))
+                values.update(btts=int(min(sc)>0),clean_sheet=int(other==0),draw=int(own==other),home_ft_win=int(sc[0]>sc[1]),away_ft_win=int(sc[1]>sc[0]))
                 if ht and all(a<=b for a,b in zip(ht,sc)):
                     values.update(first_half_goals=ht[i],second_half_goals=own-ht[i],ht_total=sum(ht),second_half_total=sum(sc)-sum(ht),
+                                  half_against=ht[1-i],second_against=other-ht[1-i],half_won=int(ht[i]>ht[1-i]),second_won=int(own-ht[i]>other-ht[1-i]),both_halves_goal=int(ht[i]>0 and own-ht[i]>0),match_both_halves_goal=int(sum(ht)>0 and sum(sc)>sum(ht)),home_ht_win=int(ht[0]>ht[1]),away_ft_win=int(sc[1]>sc[0]),
                                   htft_reversal=int((ht[i]<ht[1-i] and own>other) or (ht[i]>ht[1-i] and own<other)),
                                   comeback=int(ht[i]<ht[1-i] and own>other),lost_lead=int(ht[i]>ht[1-i] and own<other))
             sv=metric_map(r.get("stats_"+side,{}) or {},[f for f in COUNTS.get(sport,()) if f not in r.get("stats_"+side+"_conflicts",[])])
@@ -93,6 +94,12 @@ def team_groups(sport,rows,today):
                 if field in sv and other_v is not None and field not in r.get("stats_"+opp+"_conflicts",[]):values["total_"+field]=sv[field]+other_v
             row={"date":r["date"],"opponent":r[opp],"opponent_id":di.club_id(sport,league,r[opp]),"venue":side,"score":f"{own}:{other}","v":values,"archive":bool(r.get("archive")),"game_type":game_type(sport,r)}
             entity(g,league,name,di.club_id(sport,league,name)).append(row)
+    # Only spacing between dated league matches, not all competitions or full rest.
+    for profile in g.values():
+        dated=sorted({r["date"] for r in profile["games"]})
+        gaps={b:(date.fromisoformat(b)-date.fromisoformat(a)).days for a,b in zip(dated,dated[1:])}
+        for r in profile["games"]:
+            if r["date"] in gaps:r["v"]["league_gap_days"]=gaps[r["date"]]
     return g
 def volleyball_groups(db,today):
     g={}
@@ -146,7 +153,8 @@ def player_groups(root,sport,today,known):
                     if all(x in v for x in ("pts","reb","ast")):v["pra"]=v["pts"]+v["reb"]+v["ast"]
                     for key,a,b in (("pts_reb","pts","reb"),("pts_ast","pts","ast"),("reb_ast","reb","ast")):
                         if a in v and b in v:v[key]=v[a]+v[b]
-                    if all(x in v for x in ("pts","reb","ast","stl","blk")):v["double_double"]=int(sum(v[x]>=10 for x in ("pts","reb","ast","stl","blk"))>=2)
+                    if all(x in v for x in ("pts","reb","ast","stl","blk")):
+                        doubles=sum(v[x]>=10 for x in ("pts","reb","ast","stl","blk"));v["double_double"]=int(doubles>=2);v["triple_double"]=int(doubles>=3)
                     for key,a,b in (("fg_pct","fgm","fga"),("fg3_pct","fg3m","fg3a"),("ft_pct","ftm","fta")):
                         if a in v and v.get(b,0)>0 and 0<=v[a]<=v[b]:v[key]=round(100*v[a]/v[b],2)
                     if v.get("fga",0)>0 and all(k in v for k in ("fgm","fg3m")) and v["fg3m"]<=v["fgm"]<=v["fga"]:v["efg_pct"]=round(100*(v["fgm"]+.5*v["fg3m"])/v["fga"],2)

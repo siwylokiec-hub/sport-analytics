@@ -36,6 +36,7 @@ PAGES = [
     ("daily_picks.html", "daily_picks.html", "Typy dnia · TOP 10"),
     ("risk_picks.html", "risk_picks.html", "Typy ryzykowne"),
     ("studio40.html", "studio40.html", "Studio"),
+    ("rules42.html", "rules42.html", "Kreator zależności"),
     ("insights.html", "leagues.html", "Ligi i kluby"),
     ("match_center.html", "match_center.html", "Centrum meczowe"),
     ("football_events.html", "football_events.html", "Archiwum wszystkich sportów"),
@@ -48,6 +49,9 @@ ASSETS = [
     "risk39.js",
     "studio40.css",
     "layout41.css",
+    "layout42.css",
+    "rules42_core.js",
+    "rules42.js",
     "studio40.js",
     "studio_core.js",
     "studio_worker.js",
@@ -188,6 +192,7 @@ def navigation(current):
         return f'<a href="./{url}"{attr}>{label}</a>'
     overview = item("index.html","📅 Mecze",section=True) + item("analysis.html","📊 Analizy",section=True)
     overview += item("studio40.html","🔬 Studio",section=True,parent_active=current=="trends.html")
+    overview += item("rules42.html","🧩 Kreator",section=True)
     sports = "".join(item(main,label,sport) for sport,(main,_,label,_) in SPORTS.items())
     sports += item("volleyball.html","🏐 Siatkówka",sport="volleyball")
     reports = item("daily_picks.html","🎯 Typy dnia",section=True)
@@ -206,7 +211,7 @@ def navigation(current):
 
 def sport_tools(sport, current):
     main, archive, _, _ = SPORTS[sport]
-    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.1")]
+    links = [(main+"#dashboard-profile", "Profil"), (main+("#dashboard-compare" if sport=="tennis" else "#compare-v18"), "Porównywarka / H2H"), (main+("#dashboard-favorites" if sport=="tennis" else "#profile-favorites-v18"), "Ulubione"), (archive, "Archiwum"), (f"analysis.html?sport={sport}", "Analizy"), (f"trends.html?sport={sport}", "Laboratorium statystyk"), (f"studio40.html?sport={sport}", "Studio 4.2"), (f"rules42.html?sport={sport}", "Kreator zależności")]
     if sport == "football":links.extend([("ekstraklasa.html","🇵🇱 Ekstraklasa"),("triangles.html?tab=matches","Baza wszystkich lig"),("triangles.html","Trójkąty"),("football_coverage.html","Kompletność lig")])
     if sport in ("nba","nhl"):links.append((main+"#baza","Baza i sezony"))
     if sport != "tennis":
@@ -295,7 +300,7 @@ def inject(html, page):
                 1
             )
 
-    html = html.replace("</head>", CSS + '\n<link rel="stylesheet" href="./dashboard26.css">\n<link rel="stylesheet" href="./layout41.css?v=410">\n</head>', 1)
+    html = html.replace("</head>", CSS + '\n<link rel="stylesheet" href="./dashboard26.css">\n<link rel="stylesheet" href="./layout41.css?v=410">\n<link rel="stylesheet" href="./layout42.css?v=420">\n</head>', 1)
 
     m = re.search(
         r"<header\b[^>]*>.*?</header>",
@@ -482,7 +487,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 4.1: pakiet gotowy.")
+    print("Sport Analytics 4.2: pakiet gotowy.")
 
 
 if __name__ == "__main__":

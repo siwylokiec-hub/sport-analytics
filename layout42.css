@@ -1,0 +1,103 @@
+/* Original Sport Analytics 4.2 skin. No external fonts or images. */
+body[data-layout="41"]{padding-left:0!important;background:#080b10!important;color:#e8eef5;--r42-bg:#0d131e;--r42-panel:#111a26;--r42-line:#243344;--r42-muted:#9aabba;--r42-accent:#6de1a8;--r42-cyan:#55d5e0;color-scheme:dark}
+body[data-layout="41"]>header{position:relative!important;top:auto!important;min-height:0!important;background:#0c111a!important;border-bottom:1px solid #263243!important;padding:0!important;z-index:5}
+body[data-layout="41"]>header>div{max-width:none!important;margin:0!important;padding:0!important}
+body[data-layout="41"]>header .brand{display:none!important}
+body[data-layout="41"] .workspace-nav{position:static!important;display:flex!important;flex-direction:row!important;align-items:center!important;flex-wrap:wrap!important;width:100%!important;max-width:1600px;margin:auto!important;gap:6px 18px!important;padding:11px 22px!important;background:transparent!important;border:0!important;overflow:visible!important}
+body[data-layout="41"] .workspace-nav .workspace-brand{display:block!important;line-height:1!important;letter-spacing:-.03em;padding:8px 0!important;margin-right:8px;font-size:16px!important;color:#f1f7ff!important}
+.workspace-brand span{color:#65dfb2!important;font-size:10px!important;letter-spacing:.18em!important;margin-top:4px}
+body[data-layout="41"] .workspace-nav .nav-group{flex:none;gap:3px}
+body[data-layout="41"] .workspace-nav .nav-caption{font-size:10px!important;letter-spacing:.08em;text-transform:uppercase;padding-left:4px!important;color:#8c9aaa}
+body[data-layout="41"] .workspace-nav .nav-items{display:flex;flex-direction:row;gap:3px}
+body[data-layout="41"] .workspace-nav .nav-items a{font-size:12px!important;font-weight:650!important;line-height:1.2;min-height:32px!important;padding:8px 7px!important;white-space:nowrap!important;color:#c5d1df!important;border:1px solid transparent!important;background:transparent!important;border-radius:6px!important}
+body[data-layout="41"] .workspace-nav .nav-items a.active{background:#16312b!important;border-color:#376b58!important;color:#91efbf!important}
+body[data-layout="41"] .workspace-nav .nav-items a:hover{background:#192637!important;border-color:#32465b!important}
+body[data-layout="41"] main{max-width:1536px!important;margin:0 auto!important;padding:22px 26px!important}
+body[data-layout="41"] h1{font-size:clamp(23px,3vw,34px)!important;letter-spacing:-.035em;color:#f1f5fb}
+body[data-layout="41"] h2{letter-spacing:-.02em}
+body[data-layout="41"] .calendar-workspace{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:12px;align-items:start}
+body[data-layout="41"] .calendar-workspace .cal-controls{position:static;grid-column:1/-1;max-height:none;overflow:visible;margin:0!important;padding:13px 15px;background:#101925;border-color:#263346;border-radius:10px}
+body[data-layout="41"] .calendar-workspace .calendar-filters{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body[data-layout="41"] .calendar-workspace .sport-strip{display:flex;flex-wrap:nowrap;margin:8px 0;gap:5px;padding-top:8px}
+body[data-layout="41"] .calendar-workspace .sport-strip button{min-height:35px;padding:7px 10px}
+body[data-layout="41"] .calendar-workspace .date-strip{margin:8px 0}
+body[data-layout="41"] .calendar-workspace .date-strip button{min-height:38px;flex-basis:64px}
+body[data-layout="41"] .calendar-workspace .date-line{justify-content:center;gap:10px}
+body[data-layout="41"] .calendar-workspace .date-center{flex:0 1 270px;display:flex;flex-direction:row}
+body[data-layout="41"] .calendar-workspace .date-center input{min-height:34px;padding:5px}
+body[data-layout="41"] .calendar-workspace .cal-options{display:flex;gap:12px;margin-top:8px}
+body[data-layout="41"] .calendar-results-pane{grid-column:1;min-width:0}
+body[data-layout="41"] .calendar-workspace:has(.calendar-results-pane):not(:has(.dash42-side)){grid-template-columns:minmax(0,1fr)}
+body[data-layout="41"] .cal-group{background:#0e1621;border:1px solid #243447;border-radius:9px;overflow:hidden;margin-bottom:12px}
+body[data-layout="41"] .league-heading{background:#18283a!important;border:0!important;min-height:46px;padding:8px 12px!important}
+body[data-layout="41"] .league-country{color:#97b9d1!important;font-size:11px!important;letter-spacing:.045em;font-weight:750!important}
+body[data-layout="41"] .league-name strong{font-size:14px!important}
+body[data-layout="41"] .flag-disc{width:28px!important;height:28px!important}
+body[data-layout="41"] .match-line{border-color:#243244!important}
+body[data-layout="41"] .match-open{background:transparent!important;border:0!important;min-height:54px!important;padding:7px 9px!important}
+body[data-layout="41"] .match-open:hover{background:#1b2b3d!important}
+body[data-layout="41"] .match-teams{font-size:13px;font-weight:600;gap:4px}
+body[data-layout="41"] .match-score{font-variant-numeric:tabular-nums}
+.dash42-kpis,.r42-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.dash42-kpi,.r42-kpi{position:relative;display:grid;gap:5px;min-width:0;padding:15px 16px;background:linear-gradient(125deg,#142334,#101923);border:1px solid #2a4051;border-radius:10px;overflow:hidden}
+.dash42-kpi:first-child,.r42-kpi:first-child{border-top:2px solid #5bdda9}
+.dash42-kpi small,.r42-kpi small{color:#a7bacb;font-size:12px;font-weight:650}
+.dash42-kpi strong,.r42-kpi strong{font-size:clamp(22px,3vw,32px);line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.035em;color:#eef8ff}
+.dash42-kpi span,.r42-kpi span{color:#91abbd;font-size:12px;overflow-wrap:anywhere}
+.dash42-side{grid-column:2;display:grid;gap:12px;min-width:0}
+.dash42-panel,.r42-panel{background:#101925;border:1px solid #28394c;border-radius:10px;padding:15px;min-width:0}
+.dash42-panel h2,.r42-panel h2{font-size:17px!important;margin:0 0 12px!important}
+.dash42-panel p,.r42-panel p{font-size:13px;color:#a8b9ca}
+.dash42-side button,.dash42-side a{display:block;width:100%;text-align:left;padding:9px 0!important;border:0!important;background:none!important;border-bottom:1px solid #253345!important;border-radius:0!important;color:#d4e4f4!important;font-size:13px}
+.dash42-panel a:last-child{border-bottom:0!important}
+body[data-layout="41"] .studio-workspace{display:block}
+body[data-layout="41"] .studio-tabs{position:static;display:flex;flex-direction:row;overflow-x:auto;background:#101925;padding:7px;gap:6px;border-radius:9px;border:1px solid #26384b;margin-bottom:12px}
+body[data-layout="41"] .studio-tabs button{min-height:35px;white-space:nowrap;text-align:center;padding:8px 12px}
+body[data-layout="41"] .studio-tabs button[aria-pressed=true]{color:#a4f6cc!important;background:#19392e!important;border-color:#44886a!important}
+body[data-layout="41"] .studio-panel,body[data-layout="41"] .studio-card{background:#101925!important;border-color:#27394b!important;border-radius:10px!important}
+body[data-layout="41"][data-profile-sport] .dashboard-workspace{grid-template-columns:minmax(0,1fr);background:#101925}
+body[data-layout="41"][data-profile-sport] .dashboard-select{position:static;min-height:0;padding:13px;border:0;border-bottom:1px solid #2a3948;background:#101925}
+body[data-layout="41"][data-profile-sport] .dashboard-select h2{margin-bottom:10px}
+body[data-layout="41"][data-profile-sport] .dashboard-select .filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:9px}
+.r42-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px}
+.r42-heading p{color:#a7b9cd;margin:5px 0}
+.r42-work{display:grid;grid-template-columns:340px minmax(0,1fr);gap:12px;align-items:start}
+.r42-results{display:grid;gap:12px;min-width:0}
+.r42-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:9px 0 16px}
+.r42-fields label,.r42-panel>label{display:grid;gap:5px;color:#b8c6d6;font-size:12px}
+.r42-fields input,.r42-fields select,.r42-rule input,.r42-rule select,.r42-panel>label select,.r42-actions input{min-width:0;width:100%;background:#0b1420!important;border:1px solid #314356!important;color:#eef5ff;padding:8px;border-radius:6px;min-height:36px}
+.r42-panel button{cursor:pointer;background:#192a3a!important;border:1px solid #334b60!important;color:#dce7f1;border-radius:6px;padding:8px 10px;font-size:13px}
+.r42-panel button.r42-primary{background:#69dca5!important;color:#072218!important;font-weight:750;border-color:#69dca5!important}
+.r42-rule{display:grid;grid-template-columns:minmax(0,1fr) 56px 66px auto;gap:5px;margin:8px 0;align-items:center}
+.r42-actions{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin:10px 0}
+.r42-actions input{flex:1}
+.r42-sequence{display:flex;gap:4px;flex-wrap:wrap}
+.r42-sequence span{display:grid;place-items:center;width:22px;height:24px;border-radius:4px;font-weight:700}
+.r42-hit,.r42-form-w{color:#7ee6ad;background:#1a3e32}.r42-miss,.r42-form-p{color:#ff909c;background:#49252d}.r42-unknown,.r42-form-r{color:#b4c0cf;background:#303846}
+.r42-scroll{overflow:auto;max-height:520px}
+.r42-scroll table{width:100%;border-collapse:collapse;font-size:12px}
+.r42-scroll th,.r42-scroll td{padding:9px;border-bottom:1px solid #2a3a4d;text-align:left;white-space:nowrap}
+.r42-scroll th{position:sticky;top:0;background:#1b2c3d;color:#d1e4f2}
+#r-periods{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.r42-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.r42-compare>div{padding:13px;border-radius:10px;background:#101e2b;border:1px solid #324a60}
+.r42-compare>div:last-child{border-color:#34614f}
+.r42-compare strong{display:block;color:#6cdce6;font-size:22px}
+.r42-compare>div:last-child strong{color:#75e0a6}
+.r42-form{display:flex;gap:4px;flex-wrap:wrap;margin-top:8px}
+.r42-form span{padding:3px 6px;border-radius:4px;font-size:12px;font-weight:700}
+@media(max-width:1050px){body[data-layout="41"] .workspace-nav{gap:7px 12px!important;padding:8px 14px!important}body[data-layout="41"] main{padding:16px!important}.r42-work{grid-template-columns:300px minmax(0,1fr)}.r42-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){body[data-layout="41"] .workspace-nav{flex-wrap:nowrap!important;overflow-x:auto!important;align-items:stretch!important;scrollbar-width:thin}body[data-layout="41"] .workspace-nav .workspace-brand{align-self:center}body[data-layout="41"] main{padding:12px!important}body[data-layout="41"] .calendar-workspace{grid-template-columns:minmax(0,1fr)}.dash42-side{grid-column:1;grid-template-columns:1fr 1fr}.dash42-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}body[data-layout="41"] .calendar-workspace .calendar-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.r42-work{grid-template-columns:minmax(0,1fr)}.r42-heading{align-items:flex-start}.r42-kpi,.dash42-kpi{padding:11px}.r42-compare{gap:6px}}
+@media(max-width:440px){.dash42-side{grid-template-columns:1fr}.r42-rule{grid-template-columns:minmax(0,1fr) 55px 58px auto}.r42-rule button{padding:6px}.dash42-kpi strong{font-size:24px}}
+@media print{body.rules42-page,body.rules42-page main{background:white!important;color:black!important}body.rules42-page header,.r42-work>section,.r42-actions,#r-compare{display:none!important}.r42-work{display:block}.r42-panel,.r42-kpi,.r42-scroll th{background:white!important;color:black!important;border-color:#bbb!important}.r42-panel *, .r42-kpi *{color:black!important}.r42-scroll{max-height:none;overflow:visible}.r42-panel{break-inside:avoid}.r42-scroll td{white-space:normal}}
+.r42-goalmap{background:#111c28;border:1px solid #2a4354;border-radius:10px;padding:12px;margin:12px 0;overflow:auto}
+.r42-goalgrid{display:grid;grid-template-columns:minmax(105px,1.8fr) repeat(7,minmax(45px,1fr));gap:4px;min-width:465px}
+.r42-goalgrid span{font-size:12px;padding:8px 4px;text-align:center;border-radius:4px;background:#1a2939}
+.r42-goalgrid .r42-goalhead{background:transparent;color:#9eb3c5;font-size:10px}
+.r42-goalgrid .r42-goalhot{background:#1b6a4d;color:#d9ffec;font-weight:800}
+.r42-goalgrid .r42-goalzero{color:#a1b0bd}
+.dash42-week-row{display:grid!important;grid-template-columns:42px minmax(0,1fr) 30px;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+.dash42-week-row[aria-pressed=true]{color:#a1f2c8!important}
+.dash42-week-track{height:6px;border-radius:4px;background:#1f3345;overflow:hidden}
+.dash42-week-bar{height:100%;display:block;background:linear-gradient(90deg,#388dad,#64dfa8);border-radius:4px}
+.dash42-week-row strong{text-align:right;font-size:12px}

@@ -1,0 +1,14 @@
+const assert=require("node:assert/strict"),C=require("./rules42_core");
+const rows=[{date:"2026-03-03",venue:"home",opponent_id:"B",v:{a:4,b:2}},{date:"2026-03-02",venue:"away",opponent_id:"B",v:{a:3}},{date:"2026-03-01",venue:"home",opponent_id:"C",v:{a:2,b:5}}];
+const q={rules:[{metric:"a",op:">=",line:3},{metric:"b",op:">=",line:2}],mode:"AND",window:15};
+let r=C.analyze(rows,q);assert.equal(r.n,2);assert.equal(r.k,1);assert.equal(r.missing,1);assert.equal(r.streak,1);
+r=C.analyze(rows,{...q,mode:"OR"});assert.equal(r.k,2);assert.equal(r.n,2);assert.equal(r.longest,1);
+assert.equal(C.analyze(rows,{...q,venue:"home",opp:"C"}).k,0);
+assert.equal(C.analyze(rows,{...q,from:"2026-03-02"}).n,1);
+assert.equal(C.rank([{name:"A",games:rows}],q,15).length,0);
+assert.equal(C.rank([{name:"A",games:rows}],q,2).length,1);
+assert.throws(()=>C.analyze(rows,{...q,rules:[{metric:"a",op:">=",line:NaN}]}));
+assert.match(C.csv([["=cmd",1,"a;b"]]),/^"'=cmd";"1";"a;b"/);
+assert.deepEqual(C.parse("ostatnie 20 meczów, rożne powyżej 8,5"),{window:20,rules:[{metric:"corners",op:">",line:8.5}]});
+assert.equal(C.parse("losowy tekst"),null);
+console.log("Rules42: OK");
