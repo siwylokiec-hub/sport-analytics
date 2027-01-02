@@ -882,6 +882,8 @@ def run(root=ROOT, today=None):
         "pick_history": snapshots,
         "research36_journal": old.get("research36_journal", {}),
         "risk39_journal": old.get("risk39_journal", {}),
+        "journal45_rejected":old.get("journal45_rejected",{}),
+        "risk45_rejected":old.get("risk45_rejected",{}),
         "upcoming_rankings": upcoming_rankings(hist,fixtures,today),
 
         "method": (

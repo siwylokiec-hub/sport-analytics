@@ -455,4 +455,5 @@ from test_v41 import V41Tests
 from test_v42 import V42Tests
 from test_v43 import V43Tests
 from test_v44 import V44Tests
+from test_v45 import V45Tests
 if __name__=="__main__":unittest.main()

@@ -71,5 +71,5 @@ class V44Tests(unittest.TestCase):
         self.assertIn("const selected = today()",html)
         self.assertIn("db.date === selected",html)
         js=Path("risk39.js").read_text()
-        self.assertIn("filter(d=>d<=today())",js)
+        self.assertIn("day<=current",js)
         self.assertNotIn("db.days",js)

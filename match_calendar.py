@@ -189,6 +189,9 @@ def calendar_build(root,output,today=None):
     for s,rows in load(root/"archive_extra.json").get("matches",{}).items():
         if s in SPORTS:
             for r in rows:add(s,r)
+    for filename in ("football_txt.json","football_openligadb.json","football_wiki_results.json"):
+        for r in load(root/filename).get("matches",[]):
+            if isinstance(r,dict) and r.get("status") in FINISHED:add("football",r)
     raw=load(root/"data.json")
     for s in SPORTS:
         rs=raw.get(s,[])
@@ -220,9 +223,9 @@ def calendar_build(root,output,today=None):
     recent=(date.fromisoformat(today)-timedelta(days=45)).isoformat()
     for m,rr in sorted(month.items()):
         rows=sorted(rr.values(),key=lambda x:(x[0],x[1],x[9],x[2],x[3]))
-        days=Counter();parts={};batches=defaultdict(list)
+        days=Counter();sport_days=defaultdict(Counter);parts={};batches=defaultdict(list)
         for a in rows:
-            d=f"{m}-{a[0]:02}";s=leagues[a[1]]["sport"];counts[s]+=1;days[a[0]]+=1
+            d=f"{m}-{a[0]:02}";s=leagues[a[1]]["sport"];counts[s]+=1;days[a[0]]+=1;sport_days[s][a[0]]+=1
             first=min(first,d) if first else d;last=max(last,d) if last else d
             for record in (coverage[s],league_coverage[a[1]]):
                 if a[5] in FINISHED and not a[-1].get("partial_goal_only"):
@@ -241,7 +244,7 @@ def calendar_build(root,output,today=None):
             if a[5] in FINISHED and not a[-1].get("partial_goal_only") and not a[-1].get("triangle"):
                 hist[a[1]].append([d,a[2],a[3],a[4],a[7],a[8],a[-1].get("stats_home",{}),a[-1].get("stats_away",{}),a[-1].get("half_time","")])
         for part,items in batches.items():save(dest/part,items)
-        months[m]={"days":dict(days),"matches":len(rows),"parts":parts}
+        months[m]={"days":dict(days),"sport_days":{s:dict(v) for s,v in sport_days.items()},"matches":len(rows),"parts":parts}
     for lid,rr in hist.items():
         save(dest/"history"/(lid+".json"),rr)
         leagues[lid]["history"]=True

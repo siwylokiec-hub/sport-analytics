@@ -279,7 +279,7 @@ th{
 
 <section class="panel">
 
-<h2>Historia i rozliczenia rankingu</h2><p>Dzisiejsze oczekujące mecze nie są zaległością. Wybierz wcześniejszą datę, aby sprawdzić nierozliczone zdarzenia.</p><label>Metoda <select id="journalVersion"><option value="current">3.6–3.8 · od wdrożenia</option><option value="legacy">Starsze migawki (inna metoda)</option></select></label>
+<h2>Historia i rozliczenia rankingu</h2><p>Dziennik pokazuje wybrany wcześniejszy dzień. Dzisiejsze typy są wyłącznie powyżej. Po 3 dniach bez wiarygodnych danych typ trafia do kategorii „Brak danych” i nadal jest sprawdzany przy aktualizacjach.</p><label>Metoda <select id="journalVersion"><option value="current">Aktualny dziennik</option><option value="legacy">Starsze migawki (inna metoda)</option></select></label>
 
 <div class="toolbar">
 
@@ -290,7 +290,7 @@ th{
         <select id="date">
 
             <option value="">
-                Wszystkie zapisane dni
+                Wczoraj
             </option>
 
         </select>
@@ -309,7 +309,7 @@ th{
 
             <option value="miss">Niezgodne</option>
 
-            <option value="pending">Nierozliczone</option><option value="void">Anulowane / przełożone</option>
+            <option value="pending">Oczekujące na potwierdzenie</option><option value="unverified">Brak danych do rozliczenia</option><option value="void">Anulowane / przełożone</option>
 
         </select>
 
@@ -317,7 +317,7 @@ th{
 
 </div>
 
-<label>Zakres dziennika <select id="historyScope"><option value="">Wszystko</option><option value="match">Cały mecz</option><option value="team">Pojedyncza drużyna</option><option value="player">Zawodnik NBA</option></select></label>
+<label>Zakres dziennika <select id="historyScope"><option value="match">Cały mecz · TOP 10</option><option value="">Wszystkie zapisane propozycje</option><option value="team">Pojedyncza drużyna</option><option value="player">Zawodnik NBA</option></select></label>
 <div class="metrics" id="metrics"></div>
 
 <p>
@@ -354,7 +354,10 @@ th{
 </p>
 
 <p>
-    Zapisany ranking jest pierwszą dzienną migawką. Aktualny podgląd jest przeliczany przy każdej aktualizacji, obejmuje tylko nadchodzące mecze i nie trafia do dziennika. Kolejne 14 dni (w tym dzisiaj) są wyłącznie podglądem poza zapisaną migawką dzisiejszą. Brak danych nie jest liczony jako niezgodność. Dla pojedynczej drużyny minimum 15 spotkań, maksymalnie 20; nie są to zweryfikowane linie bukmacherskie. Dziennik rozlicza listy meczowe, drużynowe i zawodników. Wyniki metod 3.6, 3.7 i 3.8 są oznaczone oddzielnie. Udział zawodnika w przyszłym meczu niepotwierdzony. Filtrowanie podglądu nie zmienia zapisanej migawki. Starszy dziennik pozostaje w archiwum danych.
+    Ranking publikowany jest tylko na bieżący dzień. Nie ma podglądu przyszłych dat.
+    Zapisane propozycje są ponownie weryfikowane podczas aktualizacji.
+    Dawne zdarzenia bez potwierdzenia nie są liczone jako nietrafione.
+    Linie własne, nie kursy bukmacherskie. Udział zawodnika niepotwierdzony.
     Jeśli mniej niż 10 zdarzeń spełnia warunki,
     lista pozostaje krótsza.
     Nie uwzględnia kursów.
@@ -484,7 +487,7 @@ const status = r => r.status === "hit"
     : r.status === "miss"
 
     ? "miss"
-    : r.status === "void" ? "void" : "pending";
+    : r.status === "void" ? "void" : r.status === "unverified" || (r.status==="pending" && r.date<=pastDate(3)) ? "unverified" : "pending";
 
 
 const label = r => status(r) === "hit"
@@ -494,7 +497,7 @@ const label = r => status(r) === "hit"
     : status(r) === "miss"
 
     ? "Niezgodny"
-    : status(r) === "void" ? "Anulowany / przełożony" : "Nierozliczony";
+    : status(r) === "void" ? "Anulowany / przełożony" : status(r)==="unverified" ? "Brak danych do rozliczenia" : "Oczekujący";
 
 
 const color = r => status(r) === "hit"
@@ -702,11 +705,16 @@ function renderPicks(){
 }
 
 
+function pastDate(days){
+    const d=new Date(today()+"T12:00:00Z");
+    d.setUTCDate(d.getUTCDate()-days);
+    return d.toISOString().slice(0,10);
+}
 function snapshots(){
 
     return Object.entries(($("journalVersion").value==="legacy"?db.legacy_pick_history:db.pick_history) || {})
 
-        .filter(([date])=>date<=today())
+        .filter(([date])=>date<today())
         .sort((a,b) => b[0].localeCompare(a[0]))
 
         .flatMap(([date,items]) =>
@@ -718,7 +726,7 @@ function snapshots(){
                     ...r,
 
                     date:r.date || date
-                })).filter(r=>r.date<=today())
+                })).filter(r=>r.date===date && (!r.issued || r.issued===date))
 
                 : []
         );
@@ -727,16 +735,16 @@ function snapshots(){
 
 function refreshHistoryDates(){
     const previous=$("date").value;
-    $("date").replaceChildren(new Option("Wszystkie zapisane dni",""));
+    $("date").replaceChildren(new Option("Wczoraj",""),new Option("Wszystkie minione dni","all"));
     for(const d of [...new Set(snapshots().map(r=>r.date))].sort().reverse())$("date").append(new Option(dateText(d),d));
     if([...$("date").options].some(o=>o.value===previous))$("date").value=previous;
 }
 $("journalVersion").onchange=()=>{limit=50;refreshHistoryDates();renderHistory();};
 function renderHistory(){
 
-    const rows = snapshots().filter(r =>
+    let rows = snapshots().filter(r =>
 
-        (!$("date").value || r.date === $("date").value)
+        ($("date").value==="all" || r.date === ($("date").value || pastDate(1)))
         && (!$("historyScope").value || (r.scope||"match")===$("historyScope").value)
 
         && (
@@ -747,6 +755,20 @@ function renderHistory(){
         )
     );
 
+
+    // In a selected scope, the journal counts the actual top ten per day,
+    // not every alternative market saved for field/sport filters.
+    if($("historyScope").value){
+        const byDay=new Map();
+        for(const r of rows){if(!byDay.has(r.date))byDay.set(r.date,[]);byDay.get(r.date).push(r)}
+        rows=[...byDay.values()].flatMap(ps=>{
+            const seen=new Set();
+            return ps.sort((a,b)=>(b.rank_score||0)-(a.rank_score||0)||(b.rate||0)-(a.rate||0)||(b.sample||0)-(a.sample||0)||[a.league,a.home,a.away,a.market_code].join("|").localeCompare([b.league,b.home,b.away,b.market_code].join("|"))).filter(p=>{
+                const key=JSON.stringify([p.lid||p.league,p.hid||p.home,p.aid||p.away,p.scope==="player"?p.player_key:p.scope==="team"?p.team:""]);
+                if(seen.has(key))return false;seen.add(key);return true;
+            }).slice(0,10);
+        });
+    }
 
     const h = rows.filter(r =>
 
@@ -784,13 +806,14 @@ function renderHistory(){
 
         metric(
 
-            "Nierozliczone",
+            "Oczekujące (minione mecze)",
 
             rows.filter(r=>status(r)==="pending").length,
 
             "pending"
         ),
 
+        metric("Brak danych",rows.filter(r=>status(r)==="unverified").length),
         metric("Anulowane / przełożone",rows.filter(r=>status(r)==="void").length),
         metric(
 

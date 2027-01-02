@@ -36,12 +36,16 @@ def merge(existing,incoming):
                 for f in ("stats_home","stats_away"):
                     v=merge_stats(both,f)
                     if v:base[f]=v
-                for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc"):
+                for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc","detail_license"):
                     vals=[x[f] for x in both if x.get(f)]
                     if vals and all(v==vals[0] for v in vals):base[f]=vals[0]
                     elif vals:base.pop(f,None)
-                if any(r.get("stats_home") or r.get("stats_away") for r in same):base["detail_source"]=next((r.get("detail_source") or r.get("source") for r in same),base.get("source"))
-            elif base.get("status")=="NS" and scores:
+                detailed=next((r for r in same if r.get("stats_home") or r.get("stats_away")),None)
+                if detailed:
+                    base["detail_source"]=detailed.get("detail_source") or detailed.get("source")
+                    if detailed.get("detail_license"):base["detail_license"]=detailed["detail_license"]
+                    if detailed.get("attribution"):base["attribution"]=detailed["attribution"]
+            elif base.get("status") in ("NS","UNKNOWN") and scores:
                 r=next(r for r in rr if r.get("status")=="FT");base.update({x:v for x,v in r.items() if x not in ("home","away")})
             continue
         r=dict(next((r for r in rr if r.get("status")=="FT"),rr[0]))
@@ -51,12 +55,15 @@ def merge(existing,incoming):
             r["half_time"]=next(iter(ht)) if len(ht)==1 else ""
             for f in ("stats_home","stats_away"):
                 r[f]=merge_stats(same,f)
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc"):
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc","detail_license"):
                 vals=[x[f] for x in same if x.get(f)]
                 if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
                 elif vals:r.pop(f,None)
             detailed=next((x for x in same if x.get("stats_home") or x.get("stats_away")),None)
-            if detailed:r["detail_source"]=detailed.get("detail_source") or detailed.get("source")
+            if detailed:
+                r["detail_source"]=detailed.get("detail_source") or detailed.get("source")
+                if detailed.get("detail_license"):r["detail_license"]=detailed["detail_license"]
+                if detailed.get("attribution"):r["attribution"]=detailed["attribution"]
         for side in ("home","away"):
             labels=names.get((r["league"],clubkey(r[side])),set())
             if len(labels)==1:r[side]=next(iter(labels))
@@ -67,14 +74,14 @@ def run(root=ROOT,today=None):
     hp=root/"history.json";dp=root/"data.json";hist=h.load(hp);data=h.load(dp)
     records=[];recent=[];fixtures=[]
     for name,p in caches(root):
-        if not name.startswith(("openfootball","south","pddl-stats","poland-","world40")):continue
+        if not name.startswith(("openfootball","south","pddl-stats","poland-","world40","eleven45-")):continue
         for r in p.get("rows",[]):
             d=b.iso_day(r["date"])
             if not today-timedelta(days=365*3)<=d<=today:continue
             ft=pair(r["score"]);ht=pair(r.get("half_time"))
             if not ft:continue
             x=b.record("football",d,r["home"],r["away"],r["score"],"FT",r["source"],r.get("license") or ("ODC PDDL 1.0; Football-Data.co.uk" if name.startswith("pddl") else "CC0"),league=r["league"],half_time=r.get("half_time") if valid_ht(ht,ft) else "",stats_home=r.get("stats_home") or {},stats_away=r.get("stats_away") or {},detail_source=r.get("detail_source") or r["source"],date_basis="league-local")
-            for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc"):
+            for f in ("scorer_list","goal_events","goals_complete","referee","round","venue","city","attendance","attribution","kickoff_utc","detail_license"):
                 if r.get(f):x[f]=r[f]
             records.append(x)
             if d>=today-timedelta(days=90):recent.append(dict(x))
@@ -82,7 +89,7 @@ def run(root=ROOT,today=None):
         if p.get("checked")!=str(today):continue
         for r in p.get("fixtures",[]):
             if today<=b.iso_day(r["date"])<today+timedelta(days=14):
-                fixtures.append(b.record("football",r["date"],r["home"],r["away"],"","NS",r["source"],r.get("license") or "CC0",league=r["league"],round=r.get("round",""),time=r.get("time",""),date_basis="league-local"))
+                fixtures.append(b.record("football",r["date"],r["home"],r["away"],"","NS",r["source"],r.get("license") or "CC0",league=r["league"],round=r.get("round",""),time=r.get("time",""),date_basis="league-local",kickoff_utc=r.get("kickoff_utc",""),attribution=r.get("attribution","")))
     old=hist.setdefault("matches",{}).setdefault("football",[])
     added=merge(old,records);hist["matches"]["football"]=sorted(old,key=lambda r:r["date"])
     hist.setdefault("team_stats",{})["football"]=h.team_stats(old)

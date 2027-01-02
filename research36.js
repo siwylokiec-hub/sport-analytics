@@ -26,11 +26,12 @@ table(dest,["Sport / kraj / liga","Najstarszy wynik","Lata z wynikami / luki","W
 query.addEventListener("input",filterQuality);filterQuality();
 }
 if(document.querySelector("#rankTitle")){
-panel.append(el("h2","Skuteczność zapisanego rankingu 3.8"),el("p","Dziennik utrwala pierwszą listę w dniu publikacji. Nie uzupełniamy prognoz wstecz. Wyniki bez danych pozostają nierozliczone."));
-const hdr=["Okres / kategoria","Zgodne","Niezgodne","Nierozliczone","Anulowane","Odsetek"], row=(label,v)=>[label,v.hit,v.miss,v.pending,v.void,v.rate==null?"—":v.rate+"%"];
-table(panel,hdr,Object.entries(db.journal.periods).map(([k,v])=>row(k==="3650"||k==="all"?"Cały dziennik":k+" dni",v)));
+const full=detail("Pełny raport wszystkich zapisanych propozycji (również dodatkowych filtrów)");
+full.append(el("p","Raport obejmuje wszystkie zarchiwizowane propozycje, nie tylko TOP 10 dnia. Brak danych nie jest porażką."));
+const hdr=["Okres / kategoria","Zgodne","Niezgodne","Oczekujące","Brak danych","Anulowane","Odsetek"], row=(label,v)=>[label,v.hit,v.miss,v.pending,v.unverified??0,v.void,v.rate==null?"—":v.rate+"%"];
+table(full,hdr,Object.entries(db.journal.periods).map(([k,v])=>row(k==="3650"||k==="all"?"Cały dziennik":k+" dni",v)));
 for(const [key,label] of [["sports","Według sportu"],["leagues","Według ligi"],["markets","Według zdarzenia"],["scopes","Cały mecz / drużyna / zawodnik"],["methods","Wersje metod"]]){const d=detail(label);table(d,hdr,(db.journal[key]||[]).map(v=>row(({team:"Pojedyncza drużyna",player:"Zawodnik",match:"Cały mecz"})[v.label]||names[v.label]||v.label,v)))}
-if(db.journal.yesterday){const y=db.journal.yesterday;panel.append(el("h3","Wczoraj · "+y.date));table(panel,hdr,[row("Wyniki",y)]);}
+if(db.journal.yesterday){const y=db.journal.yesterday;full.append(el("h3","Wczoraj · "+y.date));table(full,hdr,[row("Wyniki",y)]);}
 const d=detail("Test historyczny · wcześniejsze dni → późniejsze dni");d.append(el("p","Brier: mniej = lepiej. Porównanie estymatora częstości ze średnią ligi dla tych samych meczów. Kalibracja wybiera udział średniej ligi i częstości próbki wyłącznie na podstawie wcześniejszych dni. Aktywacja wymaga min. 100 zweryfikowanych obserwacji i niższego Brier niż baza. To retrospekcja na obecnej bazie, nie dowód zysku."));
 table(d,["Sport","Zdarzenie","Próba","Brier próby","Brier ligi","Brier kalibracji","Próba z kalibracją","Model aktywny","Zgodne / zakwalifikowane"],db.backtest.map(v=>[names[v.sport]||v.sport,v.market,v.n,v.brier,v.baseline,v.calibrated_brier??"—",v.calibrated_n??"—",v.active?"Tak":"Nie",v.hits+" / "+v.qualified]));
 }

@@ -158,7 +158,7 @@ def report(journal,today):
         return [{"label":k,**summary(v)} for k,v in sorted(out.items())]
     def summary(v):
         h,m=v["hit"],v["miss"]
-        return {"hit":h,"miss":m,"pending":v["pending"],"void":v["void"],"n":h+m,"rate":round(h/(h+m)*100,1) if h+m else None}
+        return {"hit":h,"miss":m,"pending":v["pending"],"void":v["void"],"unverified":v["unverified"],"n":h+m,"rate":round(h/(h+m)*100,1) if h+m else None}
     def count(xs):return summary(Counter(p.get("status","pending") for p in xs))
     periods={}
     for days in (1,7,30,90):
@@ -260,9 +260,16 @@ def saved_rankings(entries):
     return rankings({s:[p for p in entries if p.get("scope","match")==s] for s in SCOPES})
 
 def build(root,output,idx,today=None):
+    from journal45 import clean,public
     today=today or date.fromisoformat(idx["checked"])
     old=load(root/"insights.json");journal=old.get("research36_journal",{})
     risk_journal=old.get("risk39_journal",{})
+    journal,invalid=clean(journal,today)
+    risk_journal,invalid_risk=clean(risk_journal,today)
+    # Quarantine old forward-dated / malformed entries; never promote them later.
+    for key,rejected in (("journal45_rejected",invalid),("risk45_rejected",invalid_risk)):
+        dst=old.setdefault(key,{})
+        for d,ps in rejected.items():dst.setdefault(d,[]).extend(ps)
     relevant={k:journal.get(k,[])+risk_journal.get(k,[]) for k in journal.keys()|risk_journal.keys()}
     rows=read_rows(output,idx,today,relevant);lookup={identity(r):r for r in rows};boxes=pr.player_boxes(root,rows,today);players=pr.history(boxes,today);settle(journal,lookup,today,boxes);settle(risk_journal,lookup,today,boxes)
     hist,backtest=chronological(rows,today)
@@ -309,8 +316,8 @@ def build(root,output,idx,today=None):
                         k=(*identity(p),scope,p.get("player_key"),p.get("side"),p["market_code"])
                         issued[k]={**p,"issued":day,"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
         if issued:journal[day]=list(issued.values())
-    public_journal={k:v for k,v in journal.items() if k<=day}
-    public_risk={k:v for k,v in risk_journal.items() if k<=day}
+    public_journal=public(journal,today)
+    public_risk=public(risk_journal,today)
     saved=saved_rankings(public_journal.get(day,[]))
     days={day:saved}
     risk_days={day:risk39.grouped(public_risk.get(day,[]))}
@@ -322,12 +329,12 @@ def build(root,output,idx,today=None):
     old.pop("current_preview",None)
     save(root/"insights.36.tmp",old)
     (root/"insights.36.tmp").replace(root/"insights.json")
-    publish={**old,"date":day,"today_picks":saved["match"],"upcoming_rankings":days,
+    publish={**{k:v for k,v in old.items() if k not in ("journal45_rejected","risk45_rejected")},"date":day,"today_picks":saved["match"],"upcoming_rankings":days,
              "daily_only":True,"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
              "research36_journal":public_journal,"risk39_journal":public_risk,
-             "pick_history":public_journal,"legacy_pick_history":{k:v for k,v in old.get("pick_history",{}).items() if k<=day},
+             "pick_history":public_journal,"legacy_pick_history":{k:v for k,v in clean(old.get("pick_history",{}),today)[0].items()},
              "research36_report":report(public_journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
-             "method":"4.4: wyłącznie bieżący dzień; min. 15 wyników, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
+             "method":"4.5: wyłącznie bieżący dzień; min. 15 wyników, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
     save(output/"insights.json",publish)
     diagnostics=quality(rows,idx,public_journal,today,{sp:sorted({f for f,_,_ in lines if f!="for"}) for sp,lines in TEAM_LINES.items()})
     diagnostics["sources"]=[]
@@ -339,7 +346,7 @@ def build(root,output,idx,today=None):
         diagnostics["sources"].append({"label":label,"checked":d.get("checked_at") or None,
             "warnings":len(d.get("warnings",[])),"available":bool(d)})
     save(output/"research36_report.json",{"date":str(today),"diagnostics":diagnostics,"journal":publish["research36_report"],"backtest":backtest,"sports":idx.get("coverage",{}),"leagues":[{"name":v["name"],"sport":v["sport"],**v["coverage"]} for v in idx["leagues"].values() if "coverage" in v]})
-    print("Research 4.4:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
+    print("Research 4.5:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
     return publish
 
 

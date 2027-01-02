@@ -10,7 +10,7 @@ class V43Tests(unittest.TestCase):
         self.assertIn("top43",html)
         self.assertIn("rail43-icon",html)
         self.assertIn("layout43.css?v=430",html)
-        self.assertIn("match_calendar.js?v=430",html)
+        self.assertIn("match_calendar.js?v=450",html)
         self.assertIn('aria-current="page" title="Mecze"',navigation("index.html"))
         self.assertEqual(navigation("index.html").count('aria-current="page"'),1)
         self.assertIn('href="./rules42.html"',html)

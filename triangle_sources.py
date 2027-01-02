@@ -99,7 +99,7 @@ def unique(rows):
         if len({r["score"] for r in group})!=1:continue
         row=dict(group[0]);ht={r["half_time"] for r in group if r["half_time"]}
         row["half_time"]=next(iter(ht)) if len(ht)==1 else ""
-        for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+        for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","detail_license","attribution","stats_home","stats_away"):
             vals=[r[f] for r in group if r.get(f)]
             if vals and all(v==vals[0] for v in vals):row[f]=vals[0]
         for f in ("stats_home","stats_away"):row[f]=merge_stats(group,f)
@@ -119,7 +119,7 @@ def collect(root,output,today):
         if not row:continue
         matches=index.get((row["league"],row["date"],row["home_id"],row["away_id"]),[])
         if len(matches)==1 and matches[0].get("score")==row["score"]:
-            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","stats_home","stats_away"):
+            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","detail_license","attribution","stats_home","stats_away"):
                 if matches[0].get(f):row[f]=matches[0][f]
         rows.append(row)
     from football_deep import caches
@@ -179,7 +179,7 @@ def collect(root,output,today):
             if any(x["score"]!=r["score"] for x in exact):continue
             hts={x["half_time"] for x in [r]+exact if x["half_time"]}
             r["half_time"]=next(iter(hts)) if len(hts)==1 else ""
-            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","venue","city","attendance","attribution","license","kickoff_utc"):
+            for f in ("scorer_list","goal_events","goal_minutes","goals_complete","referee","round","detail_source","detail_license","venue","city","attendance","attribution","license","kickoff_utc"):
                 vals=[x[f] for x in [r]+exact if x.get(f)]
                 if vals and all(v==vals[0] for v in vals):r[f]=vals[0]
                 elif vals:r.pop(f,None)
