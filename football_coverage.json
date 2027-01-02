@@ -3796,9 +3796,9 @@
       "table_state": "ok"
     },
     "Ligue 1": {
-      "total": 2518,
+      "total": 2552,
       "current": 197,
-      "ht": 2411,
+      "ht": 2451,
       "minutes": 840,
       "last_result": "2026-12-13",
       "fixtures": 9,
@@ -3812,7 +3812,7 @@
     "Eredivisie": {
       "total": 1895,
       "current": 151,
-      "ht": 1815,
+      "ht": 1829,
       "minutes": 464,
       "last_result": "2026-12-20",
       "fixtures": 10,
@@ -4866,7 +4866,7 @@
     "Primeira Liga": {
       "total": 1952,
       "current": 141,
-      "ht": 1758,
+      "ht": 1788,
       "minutes": 227,
       "last_result": "2026-12-27",
       "fixtures": 9,
@@ -9571,7 +9571,7 @@
     "Ligue 2": {
       "total": 1678,
       "current": 118,
-      "ht": 1615,
+      "ht": 1629,
       "minutes": 551,
       "last_result": "2026-11-07",
       "fixtures": 0,
@@ -10461,12 +10461,12 @@
       "table_state": "ok"
     },
     "Greek Super League": {
-      "total": 584,
-      "current": 0,
-      "ht": 553,
+      "total": 619,
+      "current": 35,
+      "ht": 595,
       "minutes": 216,
-      "last_result": null,
-      "fixtures": 0,
+      "last_result": "2026-09-20",
+      "fixtures": 7,
       "standings": [
         {
           "position": 1,
@@ -11229,12 +11229,12 @@
       "table_state": "ok"
     },
     "Scottish Premiership": {
-      "total": 335,
-      "current": 0,
-      "ht": 318,
-      "minutes": 118,
-      "last_result": null,
-      "fixtures": 0,
+      "total": 383,
+      "current": 42,
+      "ht": 371,
+      "minutes": 130,
+      "last_result": "2026-09-20",
+      "fixtures": 12,
       "standings": [
         {
           "position": 1,
@@ -11400,11 +11400,11 @@
       "table_state": "ok"
     },
     "Süper Lig": {
-      "total": 1422,
-      "current": 0,
-      "ht": 1365,
+      "total": 1458,
+      "current": 36,
+      "ht": 1410,
       "minutes": 661,
-      "last_result": null,
+      "last_result": "2026-09-07",
       "fixtures": 0,
       "standings": [
         {
