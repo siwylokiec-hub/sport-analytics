@@ -12,7 +12,7 @@ from triangle_sources import merge_stats
 
 SPORTS=("football","nba","nhl","dart","volleyball","tennis")
 FINISHED={"FT","AOT","AP"}
-DETAIL_FIELDS=("stat_sources_home","stat_sources_away","stats_home_conflicts","stats_away_conflicts","source","detail_source","detail_license","license","half_time","stats_home","stats_away","scorer_list","goal_events","goal_minutes","goals_complete","lineups","referee","round","venue","city","attendance","date_basis","kickoff_utc","event_id","surface","tournament","best_of","supplement_source","supplement_license","attribution","labels","season_known")
+DETAIL_FIELDS=("stat_sources_home","stat_sources_away","stats_home_conflicts","stats_away_conflicts","source","detail_source","detail_license","license","half_time","stats_home","stats_away","scorer_list","goal_events","goal_minutes","goals_complete","lineups","referee","round","venue","city","attendance","date_basis","kickoff_utc","event_id","surface","tournament","best_of","supplement_source","supplement_license","attribution","labels","season_known","fixture_precision","fixture_checked")
 # Array shape versioned in the index, reconstructed by calendar.js.
 FIELDS=("day","league_id","home","away","score","status","season","home_id","away_id","time","detail")
 def load(p):
@@ -98,6 +98,12 @@ def merged(old,new):
         if "labels" in c:c["labels"]={**c["labels"],"HTFT":None}
     if bi.get("triangle") or ai.get("triangle"):c["triangle"]=True
     if ai.get("rich") or bi.get("rich"):c["rich"]=True
+    if ai.get("fixture_precision")=="verified" or bi.get("fixture_precision")=="verified":
+        verified_info=ai if ai.get("fixture_precision")=="verified" else bi
+        for f in ("fixture_precision","fixture_checked","kickoff_utc","source","attribution"):
+            if verified_info.get(f):c[f]=verified_info[f]
+    elif c.get("fixture_precision")=="round" and (a[9] or b[9] or c.get("kickoff_utc")):
+        c.pop("fixture_precision",None)
     a[-1]=c
     if not a[9]:a[9]=b[9]
     return a
@@ -157,7 +163,10 @@ def calendar_build(root,output,today=None):
     today=str(today or datetime.now(ZoneInfo("Europe/Warsaw")).date())
     dest=output/"calendar_data"
     month=defaultdict(dict);leagues={};counts=Counter();undated=Counter();tri=load(output/"triangle_data/index.json")
+    from schedule46 import corrections,normalize
+    verified=corrections(root,date.fromisoformat(today))
     def add(s,r,season=None):
+        if s=="football":r=normalize(r,verified)
         if not exact_date(r):
             undated[s]+=1;return
         a=entry(s,r,today,season)
@@ -202,6 +211,7 @@ def calendar_build(root,output,today=None):
     for p in tri.get("fixtures",[]):
         r=p.get("fixture",{})
         if r:
+            r=normalize(r,verified)
             add("football",r)
             d=r.get("date","")
             lid=league_id("football",r["league"])
@@ -215,6 +225,32 @@ def calendar_build(root,output,today=None):
     # Explicit, source-verified tennis matches are separate from approximate tournament dates.
     for r in load(root/"tennis_stats.json").get("exact_matches",[]):
         add("tennis",r)
+    for r in verified.values():
+        d=r["date"];lid=league_id("football",r["league"]);fid=team_id("football",r["home"]);aid=team_id("football",r["away"])
+        # If the raw data has an explicitly terminal event nearby, do not resurrect it.
+        blocked=False
+        for offset in range(-3,4):
+            q=(date.fromisoformat(d)+timedelta(days=offset)).isoformat()
+            a=month.get(q[:7],{}).get((int(q[-2:]),lid,fid,aid))
+            if a and a[5] not in ("NS","UNKNOWN"):blocked=True;break
+        if blocked:
+            key=(int(d[-2:]),lid,fid,aid)
+            old=month.get(d[:7],{}).get(key)
+            if old and old[5] in ("NS","UNKNOWN"):month[d[:7]].pop(key,None)
+        elif d>=today:add("football",r)
+    # Independently merged archive shards can carry an old round-day placeholder.
+    # Drop only the provisional copy when there is exactly one nearby timed day.
+    timed=defaultdict(set)
+    for m,entries in month.items():
+        for a in entries.values():
+            if leagues[a[1]]["sport"]=="football" and a[5]=="NS" and (a[9] or a[-1].get("kickoff_utc")):
+                timed[(a[1],a[7],a[8])].add(date.fromisoformat(f"{m}-{a[0]:02}"))
+    for m,entries in month.items():
+        for key,a in list(entries.items()):
+            if a[5]!="NS" or a[-1].get("fixture_precision")!="round":continue
+            day=date.fromisoformat(f"{m}-{a[0]:02}")
+            nearby={d for d in timed[(a[1],a[7],a[8])] if abs((d-day).days)<=3}
+            if len(nearby)==1 and day not in nearby:del entries[key]
     enrich_nba_logs(root,month,leagues,today)
     months={};hist=defaultdict(list);first=None;last=None
     coverage=defaultdict(lambda:{"finished":0,"detailed":0,"first_result":None,"last_result":None,"last_detail":None,"upcoming":0,"next_fixture":None,"last_fixture":None,"conflicts":0})

@@ -45,6 +45,14 @@ def merge(existing,incoming):
                     base["detail_source"]=detailed.get("detail_source") or detailed.get("source")
                     if detailed.get("detail_license"):base["detail_license"]=detailed["detail_license"]
                     if detailed.get("attribution"):base["attribution"]=detailed["attribution"]
+            elif base.get("status")=="NS" and not scores:
+                # The TXT mirror may include a time omitted by the JSON file.
+                timed=[r for r in rr if r.get("status")=="NS" and (r.get("kickoff_utc") or r.get("time"))]
+                stamps={(r.get("kickoff_utc") or "",r.get("time") or "") for r in timed}
+                if len(stamps)==1 and not (base.get("kickoff_utc") or base.get("time")):
+                    for f in ("time","kickoff_utc","source","license","fixture_precision","fixture_checked","attribution"):
+                        if timed[0].get(f):base[f]=timed[0][f]
+                    if base.get("fixture_precision")=="round":base.pop("fixture_precision",None)
             elif base.get("status") in ("NS","UNKNOWN") and scores:
                 r=next(r for r in rr if r.get("status")=="FT");base.update({x:v for x,v in r.items() if x not in ("home","away")})
             continue
@@ -94,6 +102,9 @@ def run(root=ROOT,today=None):
     added=merge(old,records);hist["matches"]["football"]=sorted(old,key=lambda r:r["date"])
     hist.setdefault("team_stats",{})["football"]=h.team_stats(old)
     current=data.setdefault("football",[]);n=merge(current,recent+fixtures);data["football"]=sorted(current,key=lambda r:r["date"])
+    from schedule46 import corrections,apply,resolve_provisional
+    current=resolve_provisional(apply(current,corrections(root,today),today))
+    data["football"]=sorted(current,key=lambda r:r["date"])
     state=data.setdefault("source_status",{}).setdefault("football",{})
     state["rows"]=len(current)
     state["latest_result"]=max((r["date"] for r in current if r.get("status")=="FT" and pair(r.get("score"))),default=None)

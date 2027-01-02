@@ -70,6 +70,7 @@ ALIASES = {
     "union berlin":"1 fc union berlin","koln":"1 fc koln","cologne":"1 fc koln",
     "atletico madrid":"atletico de madrid","atletico":"atletico de madrid",
     "athletic bilbao":"athletic club","inter milan":"inter","internazionale":"inter",
+    "saint johnstone":"st johnstone","saint mirren":"st mirren","hearts":"heart of midlothian","morton":"greenock morton",
     "juventus":"juventus","ac milan":"milan","as roma":"roma",
 }
 # Existing manually verified aliases are safe across these recognized club labels.

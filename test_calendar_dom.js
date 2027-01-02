@@ -53,7 +53,7 @@ if(process.env.SA_ANALYSIS_HOME==="1"){
  find($("cal-results"),x=>x.tag==="button"&&x.textContent==="Statystyki meczu").onclick();await pause();
  assert(find($("detail-tabs"),x=>x.textContent==="Statystyki").attrs["aria-pressed"]==="true");
  $("detail-close").onclick();
- $("cal-date").onchange({target:{value:"2027-01-03"}});await pause();
+ $("cal-date").onchange({target:{value:"2027-06-03"}});await pause();
  assert($("cal-results").textContent.includes("Brak potwierdzonych spotkań"));
  console.log("Automatic analysis cards: all sports default, data present without clicking, full sample, modal and empty date OK");return;
 }
@@ -67,5 +67,5 @@ b=find($("cal-results"),x=>x.className==="match-open");b.onclick();await pause()
 find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="Analiza").onclick();await pause();assert($("detail-body").textContent.includes("Porównanie przedmeczowe"));find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="Forma").onclick();await pause();assert($("detail-body").textContent.includes("wcześniejsze spotkania"));
 find($("detail-tabs"),x=>x.tag==="button"&&x.textContent==="H2H").onclick();await pause();assert($("detail-body").textContent.includes("Mecze bezpośrednie"));
 $("detail-close").onclick();assert(!$("cal-dialog").open);find($("cal-results"),x=>x.className==="match-star").onclick();$("cal-favonly").checked=true;$("cal-favonly").onchange();assert.equal($("cal-count").textContent,"1 spotkań · 1 lig");$("cal-favonly").checked=false;
-$("cal-date").onchange({target:{value:"2027-01-03"}});await pause();assert($("cal-results").textContent.includes("Brak potwierdzonych spotkań"));console.log("Calendar DOM simulation passed: historical/future dates, details, form, H2H, favorites, empty state");})().catch(e=>{console.error(e);process.exit(1)});
+$("cal-date").onchange({target:{value:"2027-06-03"}});await pause();assert($("cal-results").textContent.includes("Brak potwierdzonych spotkań"));console.log("Calendar DOM simulation passed: historical/future dates, details, form, H2H, favorites, empty state");})().catch(e=>{console.error(e);process.exit(1)});
 

@@ -884,6 +884,7 @@ def run(root=ROOT, today=None):
         "risk39_journal": old.get("risk39_journal", {}),
         "journal45_rejected":old.get("journal45_rejected",{}),
         "risk45_rejected":old.get("risk45_rejected",{}),
+        "risk46_excluded":old.get("risk46_excluded",{}),
         "upcoming_rankings": upcoming_rankings(hist,fixtures,today),
 
         "method": (

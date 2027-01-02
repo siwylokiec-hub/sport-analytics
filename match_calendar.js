@@ -20,7 +20,7 @@ const longDate=s=>dt(s).toLocaleDateString("pl-PL",{timeZone:"UTC",weekday:"long
 const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Europe/Warsaw",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 const scorePair=s=>/^\d+:\d+$/.test(s||"")?s.split(":").map(Number):null;
 const done=r=>["FT","AOT","AP"].includes(r.status);
-const statusText=r=>({FT:"Koniec",AOT:"Po dogrywce",AP:"Po karnych",NS:"Planowany",POST:"Przełożony",CANC:"Odwołany",ABD:"Przerwany",CONFLICT:"Sprzeczne dane",UNKNOWN:"Niepotwierdzony"})[r.status]||"Niepotwierdzony";
+const statusText=r=>r.status==="NS"&&r.info?.fixture_precision==="round"?"Termin orientacyjny":({FT:"Koniec",AOT:"Po dogrywce",AP:"Po karnych",NS:"Planowany",POST:"Przełożony",CANC:"Odwołany",ABD:"Przerwany",CONFLICT:"Sprzeczne dane",UNKNOWN:"Niepotwierdzony"})[r.status]||"Niepotwierdzony";
 const sideClass=(r,i)=>{const p=done(r)&&scorePair(r.score);return !p?"":p[0]===p[1]?"cal-draw":p[i]>p[1-i]?"cal-win":"cal-loss"};
 const resKey=r=>JSON.stringify([r.date,r.lid,r.hid,r.aid]);
 const teamKey=(r,i)=>JSON.stringify([r.sport,r.lid,i?r.aid:r.hid]);
@@ -85,7 +85,7 @@ function dash42(){
 }
 function render(){++cardGeneration;dash42();const q=normal($("cal-search").value),filter=$("cal-filter").value,country=$("cal-country").value,lid=$("cal-league").value;
 const list=rows.filter(r=>(!sport||r.sport===sport)&&(!country||country===r.country)&&(!lid||lid===r.lid)&&(!q||normal(r.home+" "+r.away+" "+r.league).includes(q))&&(!$("cal-favonly").checked||favorite(r))&&(!$("cal-rich").checked||r.info.rich||Object.keys(r.info.stats_home||{}).length||Object.keys(r.info.stats_away||{}).length)&&(!filter||(filter==="finished"?done(r):filter==="upcoming"?r.status==="NS":!done(r)&&r.status!=="NS")));
-$("cal-title").textContent=longDate(selected);$("cal-count").textContent=list.length+" spotkań · "+new Set(list.map(r=>r.lid)).size+" lig";const root=$("cal-results");root.replaceChildren();
+$("cal-title").textContent=longDate(selected);$("cal-count").textContent=list.length+" spotkań · "+new Set(list.map(r=>r.lid)).size+" lig"+(list.some(r=>r.info.fixture_precision==="round")?" · "+list.filter(r=>r.info.fixture_precision==="round").length+" orientacyjnych":"");const root=$("cal-results");root.replaceChildren();
 if(!list.length){const a=empty(rows.length?"Brak spotkań pasujących do filtrów.":"Brak potwierdzonych spotkań w bazie dla tej daty.",rows.length?"Zmień filtry lub dyscyplinę.":selected>idx.checked?"Terminarze obejmują tylko opublikowane daty.":"Nie oznacza to, że tego dnia na pewno nie było meczów.");if(!rows.length){for(const [dir,lab] of [[-1,"Poprzedni dzień z danymi"],[1,"Następny dzień z danymi"]]){const n=nearest(dir);if(n)a.append(btn(lab+" · "+n,()=>chooseDate(n)))}}root.append(a)}
 list.sort((a,b)=>Object.keys(sportNames).indexOf(a.sport)-Object.keys(sportNames).indexOf(b.sport)||cn(a.country).localeCompare(cn(b.country),"pl")||a.league.localeCompare(b.league,"pl")||(timeOf(a)||"99").localeCompare(timeOf(b)||"99")||a.home.localeCompare(b.home,"pl"));if(analysisHome){renderAnalysisCards(list,root);$("cal-more").hidden=list.length<=limit;return}const totalByLeague=new Map();for(const r of list)totalByLeague.set(r.lid,(totalByLeague.get(r.lid)||0)+1);const groups=new Map();for(const r of list){if(!groups.has(r.lid))groups.set(r.lid,[]);groups.get(r.lid).push(r)}
 let lastSport="";

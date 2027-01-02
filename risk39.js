@@ -32,11 +32,11 @@ try{
      const sec=el("section",undefined,"risk-group");sec.dataset.band=key;
      const head=el("div",undefined,"risk-heading");head.append(el("h2",title),el("strong",range+" · kurs modelowy"));sec.append(head,el("p",desc));
      const cards=el("div",undefined,"risk-cards");const rows=list.filter(p=>p.risk_band===key);
-     if(rows.length)cards.append(...rows.slice(0,3).map(card));else cards.append(el("p","Brak zapisanych zdarzeń."));sec.append(cards);return sec;
+     if(rows.length)cards.append(...rows.slice(0,3).map(card));else cards.append(el("p","Brak innych kwalifikujących się spotkań."));sec.append(cards);return sec;
    });
  }
  const fresh=db.date===current;
- $("risk-status").textContent=fresh?"Typy na "+current:"Oczekiwanie na aktualizację "+current+" (09:00, Warszawa)";
+ $("risk-status").textContent=fresh?"Typy na "+current+" · bez powtórzeń ze zwykłymi typami dnia":"Oczekiwanie na aktualizację "+current+" (09:00, Warszawa)";
  $("risk-categories").replaceChildren(...groups(fresh?issued(current):[]));
  $("risk-history").replaceChildren(...Array.from({length:7},(_,i)=>{
    const day=past(i+1),ps=issued(day),details=el("details",undefined,"risk-archive");

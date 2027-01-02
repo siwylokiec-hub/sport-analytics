@@ -278,11 +278,14 @@ def build(root,output,idx,today=None):
     # First successful issue is immutable for a day; a repeat run only settles it.
     # Empty days may be retried if the open sources later provide fixtures.
     new_regular=not journal.get(day)
-    new_risk=not risk_journal.get(day)
+    prior_risk=risk_journal.get(day,[])
+    already_excluded={risk39.match_key(p) for p in journal.get(day,[])}
+    risk_duplicates=len({risk39.match_key(p) for p in prior_risk})!=len(prior_risk)
+    new_risk=not prior_risk or new_regular or risk_duplicates or any(risk39.match_key(p) in already_excluded for p in prior_risk)
     matches=[];teams=[];player=[];experimental=[]
     if new_regular or new_risk:
         for r in rows:
-            if r["date"]!=day or r["status"]!="NS":continue
+            if r["date"]!=day or r["status"]!="NS" or r["info"].get("fixture_precision")=="round":continue
             rr={**r,"as_of":day}
             a=samples(hist,(r["lid"],r["hid"]),today,day);b=samples(hist,(r["lid"],r["aid"]),today,day)
             if new_regular:
@@ -295,10 +298,6 @@ def build(root,output,idx,today=None):
                 experimental.extend(make_pick(rr,*o) for o in market_candidates(rr,a,b,risk=True))
                 experimental.extend(team_choose(rr,a,b,risk=True))
                 experimental.extend(pr.candidates(rr,players,today,make_pick,risk=True))
-    if new_risk:
-        selected=risk39.select(experimental)
-        if any(selected.values()):
-            risk_journal[day]=[{**p,"issued":day,"pending_reason":"Oczekiwanie na wynik."} for xs in selected.values() for p in xs]
     if new_regular:
         ranked=rankings({"match":matches,"team":teams,"player":player})
         issued={}
@@ -316,12 +315,24 @@ def build(root,output,idx,today=None):
                         k=(*identity(p),scope,p.get("player_key"),p.get("side"),p["market_code"])
                         issued[k]={**p,"issued":day,"pending_reason":"Oczekiwanie na potwierdzony wynik końcowy."}
         if issued:journal[day]=list(issued.values())
+    # Give every saved regular view priority (match, team, player and field filters).
+    excluded={risk39.match_key(p) for p in journal.get(day,[])}
+    if new_risk:
+        retained=[p for xs in risk39.select([],excluded,prior_risk).values() for p in xs]
+        removed=[p for p in prior_risk if p not in retained]
+        if removed:
+            old.setdefault("risk46_excluded",{}).setdefault(day,[]).extend(removed)
+        # Existing valid entries are frozen; fill vacant places only from other events.
+        selected=risk39.select(experimental,excluded,retained)
+        published=[p if p in retained else {**p,"issued":day,"pending_reason":"Oczekiwanie na wynik."} for xs in selected.values() for p in xs]
+        if published:risk_journal[day]=published
+        else:risk_journal.pop(day,None)
     public_journal=public(journal,today)
     public_risk=public(risk_journal,today)
     saved=saved_rankings(public_journal.get(day,[]))
     days={day:saved}
     risk_days={day:risk39.grouped(public_risk.get(day,[]))}
-    save(output/"risk39.json",{"date":day,"days":risk_days,"journal":public_risk,"summary":risk39.summary(public_risk),"daily_only":True})
+    save(output/"risk39.json",{"date":day,"days":risk_days,"journal":public_risk,"summary":risk39.summary(public_risk),"daily_only":True,"separate_matches":True,"excluded_regular_matches":len(excluded)})
     # Preserve the versioned journal and legacy snapshots. Remove obsolete preview data.
     old["research36_journal"]=journal
     old["risk39_journal"]=risk_journal
@@ -329,12 +340,12 @@ def build(root,output,idx,today=None):
     old.pop("current_preview",None)
     save(root/"insights.36.tmp",old)
     (root/"insights.36.tmp").replace(root/"insights.json")
-    publish={**{k:v for k,v in old.items() if k not in ("journal45_rejected","risk45_rejected")},"date":day,"today_picks":saved["match"],"upcoming_rankings":days,
+    publish={**{k:v for k,v in old.items() if k not in ("journal45_rejected","risk45_rejected","risk46_excluded")},"date":day,"today_picks":saved["match"],"upcoming_rankings":days,
              "daily_only":True,"settlements_checked_at":datetime.now(ZoneInfo("Europe/Warsaw")).isoformat(timespec="seconds"),
              "research36_journal":public_journal,"risk39_journal":public_risk,
              "pick_history":public_journal,"legacy_pick_history":{k:v for k,v in clean(old.get("pick_history",{}),today)[0].items()},
              "research36_report":report(public_journal,today),"research36_backtest":backtest,"research36_coverage":idx.get("coverage",{}),
-             "method":"4.5: wyłącznie bieżący dzień; min. 15 wyników, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
+             "method":"4.6: wyłącznie bieżący dzień; min. 15 wyników, deduplikacja, próba 120 dni, Wilson. Linie własne, nie kursy."}
     save(output/"insights.json",publish)
     diagnostics=quality(rows,idx,public_journal,today,{sp:sorted({f for f,_,_ in lines if f!="for"}) for sp,lines in TEAM_LINES.items()})
     diagnostics["sources"]=[]
@@ -346,7 +357,7 @@ def build(root,output,idx,today=None):
         diagnostics["sources"].append({"label":label,"checked":d.get("checked_at") or None,
             "warnings":len(d.get("warnings",[])),"available":bool(d)})
     save(output/"research36_report.json",{"date":str(today),"diagnostics":diagnostics,"journal":publish["research36_report"],"backtest":backtest,"sports":idx.get("coverage",{}),"leagues":[{"name":v["name"],"sport":v["sport"],**v["coverage"]} for v in idx["leagues"].values() if "coverage" in v]})
-    print("Research 4.5:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
+    print("Research 4.6:",len(rows),"recent records,",len(publish["today_picks"]),"daily picks,",len(backtest),"walk-forward comparisons")
     return publish
 
 

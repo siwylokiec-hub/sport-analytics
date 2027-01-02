@@ -12,34 +12,37 @@ class V44Tests(unittest.TestCase):
         day=str(TODAY); tomorrow=TODAY+timedelta(days=1); next_day=str(tomorrow)
         current=row(TODAY,sp="football",status="NS",score="")
         future=row(tomorrow,sp="football",home="C",away="D",status="NS",score="")
+        risk_current=row(TODAY,sp="football",home="E",away="F",status="NS",score="")
+        risk_future=row(tomorrow,sp="football",home="G",away="H",status="NS",score="")
         finished={**current,"status":"FT","score":"2:1"}
+        risk_finished={**risk_current,"status":"FT","score":"2:1"}
         def choose(r,a,b):
-            return make_pick(r,"f_o25","min. 3",18,20,.7,20,20)
+            return make_pick(r,"f_o25","min. 3",18,20,.7,20,20) if r["home"] in ("A","C") else None
         def risk(r,a,b,risk=False):
-            return [("f_o25","min. 3",8,20,.25,20,20)] if risk else []
+            return [("f_o25","min. 3",8,20,.25,20,20)] if risk and r["home"] in ("E","G") else []
         with TemporaryDirectory() as t:
             root=Path(t);out=root/"out"
             idx={"checked":day,"leagues":{}}
-            with patch("research36.read_rows",return_value=[current,future]) as read,patch("research36.chronological",return_value=({},[])),patch("research36.choose",side_effect=choose) as select,patch("research36.market_candidates",side_effect=risk) as risk_select,patch("research36.team_choose",return_value=[]),patch("research36.pr.candidates",return_value=[]):
+            with patch("research36.read_rows",return_value=[current,risk_current,future,risk_future]) as read,patch("research36.chronological",return_value=({},[])),patch("research36.choose",side_effect=choose) as select,patch("research36.market_candidates",side_effect=risk) as risk_select,patch("research36.team_choose",return_value=[]),patch("research36.pr.candidates",return_value=[]):
                 db=build(root,out,idx,TODAY)
                 self.assertEqual(list(db["upcoming_rankings"]),[day])
                 self.assertEqual(list(db["pick_history"]),[day])
                 self.assertNotIn("current_preview",db)
                 self.assertTrue(db["daily_only"])
-                self.assertEqual(select.call_count,1)
-                self.assertEqual(risk_select.call_count,1)
+                self.assertEqual(select.call_count,2)
+                self.assertEqual(risk_select.call_count,2)
                 rd=load(out/"risk39.json")
                 self.assertEqual(list(rd["days"]),[day])
                 self.assertEqual(rd["journal"][day][0]["date"],day)
-                read.return_value=[finished,future]
+                read.return_value=[finished,risk_finished,future,risk_future]
                 db=build(root,out,idx,TODAY)
-                self.assertEqual(select.call_count,1)
-                self.assertEqual(risk_select.call_count,1)
+                self.assertEqual(select.call_count,2)
+                self.assertEqual(risk_select.call_count,2)
                 self.assertEqual(db["today_picks"][0]["status"],"hit")
                 self.assertEqual(load(out/"risk39.json")["journal"][day][0]["status"],"hit")
                 db=build(root,out,idx,tomorrow)
-                self.assertEqual(select.call_count,2)
-                self.assertEqual(risk_select.call_count,2)
+                self.assertEqual(select.call_count,4)
+                self.assertEqual(risk_select.call_count,4)
                 self.assertEqual(list(db["upcoming_rankings"]),[next_day])
                 self.assertEqual(set(db["pick_history"]),{day,next_day})
                 self.assertEqual(db["today_picks"][0]["home"],"C")

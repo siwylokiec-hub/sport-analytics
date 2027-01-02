@@ -361,7 +361,7 @@ def inject(html, page):
 
     if page in ("daily_picks.html","analysis.html","data_quality.html","trends.html"):
         html=html.replace("</head>",'<link rel="stylesheet" href="./research36.css?v=380"></head>',1)
-        html=html.replace("</body>",'<script src="./research36.js?v=450"></script></body>',1)
+        html=html.replace("</body>",'<script src="./research36.js?v=460"></script></body>',1)
     if page == "analysis.html":
         html = re.sub(
             r'<p>\s*<a\s+href="legacy\.html"[^>]*>.*?</a>\s*·\s*'
@@ -389,7 +389,7 @@ def inject(html, page):
         html=html.replace("</body>",'<script src="./country_filter.js"></script>\n</body>',1)
     html = html.replace("</head>",'<link rel="stylesheet" href="./layout43.css?v=430"></head>',1)
     for asset in ("match_calendar.js","match_calendar.css","dashboard26.css","profile_tools.js","match_details.js","archive_all.js"):
-        html=html.replace(f"./{asset}\"",f"./{asset}?v=450\"")
+        html=html.replace(f"./{asset}\"",f"./{asset}?v=460\"")
     return html
 
 
@@ -497,7 +497,7 @@ def build(root=ROOT):
     (output / ".nojekyll").touch()
     validate(output)
 
-    print("Sport Analytics 4.5: pakiet gotowy.")
+    print("Sport Analytics 4.6: pakiet gotowy.")
 
 
 if __name__ == "__main__":

@@ -197,6 +197,9 @@ def collect(root,output,today):
         k=(f["league"],f["date"],f["home_id"],f["away_id"])
         if k not in seen and k not in finished:
             seen.add(k);fixtures.append(f)
+    from schedule46 import corrections,apply,resolve_provisional
+    fixtures=resolve_provisional(apply(fixtures,corrections(root,today),today))
+    fixtures=[dict(r,season=r.get("season") or season(day(r["date"])),home_id=clubkey(r["home"]),away_id=clubkey(r["away"])) for r in fixtures if r.get("status")=="NS" and (r["league"],r["date"],clubkey(r["home"]),clubkey(r["away"])) not in finished]
     return sorted(result,key=lambda r:(r["date"],identity(r))),sorted(fixtures,key=lambda r:(r["date"],r["league"],r["home"])),source_status
 
 

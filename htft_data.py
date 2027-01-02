@@ -83,7 +83,8 @@ def collect(core,sources,extra):
         if not k or d<checked or k in confirmed or r.get("status")!="NS" or k in seen: continue
         seen.add(k)
         fixtures.append({"date":r["date"],"league":r["league"],"home":r["home"],"away":r["away"],
-                         "home_id":k[2],"away_id":k[3],"status":"NS","source":r.get("source",""),"date_basis":r.get("date_basis","league-local")})
+                         "home_id":k[2],"away_id":k[3],"status":"NS","source":r.get("source",""),"date_basis":r.get("date_basis","league-local"),
+                         **{f:r[f] for f in ("time","kickoff_utc","fixture_precision","fixture_checked","attribution") if r.get(f)}})
     return {"checked_at":checked.isoformat(),"matches":{"football":out},"fixtures":fixtures,
             "ht_enriched":enriched,"source_conflicts":conflicts}
 
@@ -95,3 +96,4 @@ def build_htft(root,output):
     payload=collect(core,sources,read(root,"archive_extra.json"))
     (output/"htft_data.json").write_text(json.dumps(payload,ensure_ascii=False,separators=(",",":")),encoding="utf-8")
     print("HT/FT:",len(payload["matches"]["football"]),"matches,",payload["ht_enriched"],"HT enriched,",payload["source_conflicts"],"conflicts")
+

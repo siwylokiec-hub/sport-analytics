@@ -52,17 +52,42 @@ def enrich(p):
             "model_probability":round(100*prob,1),"bookmaker_odds":None,
             "odds_kind":"historical-frequency-model"}
 
-def select(items):
-    result={k:[] for k in BANDS};seen=set()
-    pool=[q for p in items if (q:=enrich(p))]
+def match_key(p):
+    # Same event across scopes, statistics, league aliases and reversed display order.
+    if p.get("sport")=="football":
+        from football_expand import clubkey
+        names=(clubkey(p.get("home","")),clubkey(p.get("away","")))
+    else:names=(p.get("hid") or p.get("home",""),p.get("aid") or p.get("away",""))
+    return (p.get("date"),p.get("sport"),*sorted(names))
+
+def select(items,excluded=(),retained=()):
+    result={k:[] for k in BANDS};seen=set(excluded)
+    for p in retained:
+        k=p.get("risk_band");match=match_key(p)
+        if k not in result or match in seen or len(result[k])>=3:continue
+        result[k].append(p);seen.add(match)
+    pool=[q for p in items if match_key(p) not in seen and (q:=enrich(p))]
     # Rank by sample support and historical lower bound, then stable keys.
     pool.sort(key=lambda p:(-p["sample"],-p["rank_score"],p["league"],p["home"],p["away"],p["market_code"],p.get("player_key","")))
+    # Match each remaining category slot to a unique event. Augmenting paths
+    # prevent an event that fits several bands from needlessly leaving another empty.
+    options={k:{} for k in BANDS}
     for p in pool:
-        k=p["risk_band"];match=(p["date"],p["lid"],p["hid"],p["aid"])
-        # One distinct match per category; the same event cannot fill multiple slots.
-        key=(k,match)
-        if key in seen or len(result[k])>=3:continue
-        result[k].append(p);seen.add(key)
+        match=match_key(p)
+        if match not in seen:options[p["risk_band"]].setdefault(match,p)
+    slots=[(k,i) for k in BANDS for i in range(len(result[k]),3)]
+    owners={};assigned={}
+    def place(slot,visited):
+        for match,p in options[slot[0]].items():
+            if match in visited:continue
+            visited.add(match)
+            old=owners.get(match)
+            if old is None or place(old,visited):
+                owners[match]=slot;assigned[slot]=p;return True
+        return False
+    for slot in slots:place(slot,set())
+    for slot in slots:
+        if slot in assigned:result[slot[0]].append(assigned[slot])
     return result
 
 def grouped(entries):
