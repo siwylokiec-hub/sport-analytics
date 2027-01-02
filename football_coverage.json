@@ -3,9 +3,9 @@
   "date": "2027-01-02",
   "leagues": {
     "Premier League": {
-      "total": 2691,
-      "current": 259,
-      "ht": 2611,
+      "total": 2696,
+      "current": 264,
+      "ht": 2621,
       "minutes": 1136,
       "last_result": "2027-01-01",
       "fixtures": 19,
@@ -8982,7 +8982,7 @@
       "total": 2334,
       "current": 183,
       "ht": 2331,
-      "minutes": 1990,
+      "minutes": 2013,
       "last_result": "2026-12-20",
       "fixtures": 0,
       "standings": [],
@@ -8993,10 +8993,10 @@
       "table_state": "unavailable"
     },
     "Segunda División": {
-      "total": 2232,
+      "total": 2242,
       "current": 150,
-      "ht": 2124,
-      "minutes": 676,
+      "ht": 2134,
+      "minutes": 802,
       "last_result": "2026-11-09",
       "fixtures": 0,
       "standings": [
@@ -9296,8 +9296,8 @@
     "Serie B": {
       "total": 1943,
       "current": 110,
-      "ht": 1890,
-      "minutes": 556,
+      "ht": 1893,
+      "minutes": 761,
       "last_result": "2026-11-08",
       "fixtures": 0,
       "standings": [
@@ -9569,10 +9569,10 @@
       "table_state": "ok"
     },
     "Ligue 2": {
-      "total": 1670,
+      "total": 1678,
       "current": 118,
-      "ht": 1607,
-      "minutes": 482,
+      "ht": 1615,
+      "minutes": 551,
       "last_result": "2026-11-07",
       "fixtures": 0,
       "standings": [
